@@ -1,0 +1,32 @@
+[gd_scene format=3 uid="uid://dekrrorx6oc63"]
+
+[ext_resource type="Script" uid="uid://cbv0gl5jr8qig" path="res://Player/Player.gd" id="1_script"]
+[ext_resource type="Texture2D" uid="uid://du3g5iq258o4t" path="res://Player/spaceAstronauts_009.png" id="2_tex009"]
+
+[sub_resource type="SpriteFrames" id="SpriteFrames_player"]
+animations = [{
+"frames": [{
+"duration": 1.0,
+"texture": ExtResource("2_tex009")
+}],
+"loop": true,
+"name": &"default",
+"speed": 10.0
+}]
+
+[sub_resource type="CapsuleShape2D" id="CapsuleShape2D_player"]
+radius = 13.0
+height = 44.0
+
+[node name="Player" type="CharacterBody2D" unique_id=1029601685]
+collision_layer = 2
+script = ExtResource("1_script")
+
+[node name="AnimatedSprite2D" type="AnimatedSprite2D" parent="." unique_id=376972626]
+sprite_frames = SubResource("SpriteFrames_player")
+autoplay = "default"
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="." unique_id=210862011]
+visible = false
+position = Vector2(-8, 0)
+shape = SubResource("CapsuleShape2D_player")

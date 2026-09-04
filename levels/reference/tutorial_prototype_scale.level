@@ -1,0 +1,91 @@
+# Tutorial. Converted from TypingGamePrototype Tutorial.tscn 2026-09-04, then hand-fixed:
+# Room4 bottom row filled, corridors widened to 2, door + computer at exit corridor, Hallway room added.
+# origin offset applied: prototype cell (-1,-37) -> grid (0,0)
+[meta]
+name = Tutorial
+seed = 20260904
+wall_thickness = 2
+void_is_solid = true
+camera_zoom = 1.0
+catalog = res://tiles/catalogs/scifi_01.json
+tileset = res://tiles/scifi_01_tileset.tres
+
+[rooms]
+# name = x y w h
+Room1 = 2 38 14 8 nofill
+Room2 = 2 21 14 8 nofill
+Room3 = 34 18 14 8 nofill
+Hallway = 16 24 18 2 nofill
+Room4 = 38 5 15 8 nofill
+
+[grid]
+# '.' floor  ' ' void  P player  E exit  D door  c doorlock computer
+# h heart  g grenade  t spawn trigger  1-9 spawn marker (digit = wave)
+# H hazard floor  V vent floor  G grate floor  '#' forced wall
+
+
+                                              E.
+                                              ..
+                                              DD
+                                      .1...c......1..
+                                      .......1.......
+                                      ...............
+                                      ...............
+                                      ...............
+                                      ...............
+                                      ........t......
+                                      2......g2....2.
+                                              ..
+                                              ..
+                                              ..
+                                              ..
+                                              ..
+                                  1...........1.
+                                  ..............
+                                  ..............
+  ......1.......                  .......g......
+  ..............                  ..............
+  ..............                  ..............
+  ..............     .........    ..............
+  ................t..t........1h..1...........1.
+  ..............
+  ..............
+  2......t.....2
+        ..
+        ..
+        ..
+        ..
+        ..
+        ..
+        ..
+        ..
+        ..
+  1......1....1.
+  ..............
+  ..............
+  ..............
+  ..............
+  ..............
+  .......P......
+  ..............
+
+
+[end]
+
+[entities]
+# type name x y [key=value]
+# arrow Room1/Arrow 9 38
+# arrow Room2/Arrow 16 25
+# arrow Room3/ArrowGrenade 41 22
+# arrow Room4/ArrowComputer 43 5
+# arrow Room4/ArrowExit 46 5
+# arrow Hallway/ArrowHeart 31 25
+exit_width Exit 2
+# arrow Prompts/ArrowsToMove 1 37
+# prompt ArrowsToMove text="Arrow Keys or Shift-WASD to Move"
+# prompt TypeToShoot text="Type to Shoot"
+# prompt TypeToShoot2 text="Type to Shoot"
+# prompt OpenDoor text="Access Computer to Open Airlock"
+# prompt GetGrenade text="Pick up grenade"
+# prompt GetHeart text="Iincrease health"
+# prompt UseGrenade text="Press Enter to use grenade"

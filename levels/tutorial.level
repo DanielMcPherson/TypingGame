@@ -1,0 +1,102 @@
+# Tutorial at the new scale. Same topology as the prototype tutorial:
+# start room -> corridor up -> second room -> long fight hallway -> third room
+# with the grenade -> corridor up -> fourth room with the door-lock computer ->
+# exit corridor. Rooms are 28x13 (fullscreen at 1920x1080 with walls), hallways 3 wide.
+#
+# Rooms fill their own rectangles with floor, so the grid only draws corridors and
+# entity markers. Build with --debug to print the full derived shape.
+[meta]
+name = Tutorial
+seed = 20260904
+wall_top = 2
+wall_bottom = 1
+wall_left = 1
+wall_right = 1
+void_is_solid = true
+camera_zoom = 1.0
+catalog = res://tiles/catalogs/scifi_01.json
+tileset = res://tiles/scifi_01_tileset.tres
+
+[rooms]
+# Name = x y w h [nofill] [camera=center|follow|lockv]
+Room4 = 62 8 28 13
+Room3 = 60 29 28 13
+Room2 = 2 29 28 13
+Hallway = 30 34 30 3 camera=lockv
+Room1 = 2 52 28 13
+
+[grid]
+# '.' floor  ' ' void  P player  E exit  D door  c doorlock computer
+# h heart  g grenade  t spawn trigger  1-9 spawn marker (digit = wave)
+# H hazard floor  V vent floor  G grate floor  '#' forced wall
+
+
+                                                                           .E.
+                                                                           ...
+                                                                           ...
+                                                                           ...
+                                                                           ...
+                                                                           DDD
+                                                                        c
+                                                                  1                 1
+                                                                           1
+
+
+
+
+
+
+
+                                                                             2
+                                                                2                t     2
+
+                                                                                ...
+                                                                                ...
+                                                                                ...
+                                                                                ...
+                                                                                ...
+                                                                                ...
+                                                                                ...
+                                                                                ...
+
+               1                                                         1
+                                                               1                    1
+
+
+
+                                t                 1     h                g
+
+
+
+                                                               1                    1
+     2         t          2
+
+              ...
+              ...
+              ...
+              ...
+              ...
+              ...
+              ...
+              ...
+              ...
+              ...
+
+     1         1          1
+
+
+
+
+
+
+
+               P
+
+
+
+
+[end]
+
+[entities]
+# type name x y [key=value]
+exit_width Exit 3

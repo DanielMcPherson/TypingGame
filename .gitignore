@@ -1,0 +1,11 @@
+# Godot 4+ specific ignores
+.godot/
+/android/
+
+# Exported builds
+/Exports/
+
+# Editor backup files
+*~
+.DS_Store
+__pycache__/

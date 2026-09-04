@@ -1,0 +1,2144 @@
+[gd_scene format=4]
+
+[ext_resource type="TileSet" path="res://tiles/scifi_01_tileset.tres" id="1_u2vrs"]
+
+[node name="ContactSheet" type="Node2D" unique_id=881572371]
+
+[node name="Sheet" type="TileMapLayer" parent="." unique_id=706394241]
+tile_map_data = PackedByteArray("AAAAAAAAAAAAAAAAAAACAAAAAAABAAAAAAAEAAAAAAACAAAAAAAGAAAAAAADAAAAAAAIAAAAAAAEAAAAAAAKAAAAAAAFAAAAAAAMAAAAAAAGAAAAAAAOAAAAAAAHAAAAAAAAAAIAAAAAAAEAAAACAAIAAAABAAEAAAAEAAIAAAACAAEAAAAGAAIAAAADAAEAAAAIAAIAAAAEAAEAAAAKAAIAAAAFAAEAAAAMAAIAAAAGAAEAAAAOAAIAAAAHAAEAAAAAAAQAAAAAAAIAAAACAAQAAAABAAIAAAAEAAQAAAACAAIAAAAGAAQAAAADAAIAAAAIAAQAAAAEAAIAAAAKAAQAAAAFAAIAAAAMAAQAAAAGAAIAAAAOAAQAAAAHAAIAAAAAAAYAAAAAAAMAAAACAAYAAAABAAMAAAAEAAYAAAACAAMAAAAGAAYAAAADAAMAAAAIAAYAAAAEAAMAAAAKAAYAAAAFAAMAAAAMAAYAAAAGAAMAAAAOAAYAAAAHAAMAAAAAAAgAAAAAAAQAAAACAAgAAAABAAQAAAAEAAgAAAACAAQAAAAGAAgAAAADAAQAAAAIAAgAAAAEAAQAAAAKAAgAAAAFAAQAAAAMAAgAAAAGAAQAAAAOAAgAAAAHAAQAAAAAAAoAAAAAAAUAAAACAAoAAAABAAUAAAAEAAoAAAACAAUAAAAGAAoAAAADAAUAAAAIAAoAAAAEAAUAAAAKAAoAAAAFAAUAAAAMAAoAAAAGAAUAAAAOAAoAAAAHAAUAAAAAAAwAAAAAAAYAAAACAAwAAAABAAYAAAAEAAwAAAACAAYAAAAGAAwAAAADAAYAAAAIAAwAAAAEAAYAAAAKAAwAAAAFAAYAAAAMAAwAAAAGAAYAAAAOAAwAAAAHAAYAAAAAAA4AAAAAAAcAAAACAA4AAAABAAcAAAAEAA4AAAACAAcAAAAGAA4AAAADAAcAAAAIAA4AAAAEAAcAAAAKAA4AAAAFAAcAAAAMAA4AAAAGAAcAAAAOAA4AAAAHAAcAAAAAABAAAAAAAAgAAAACABAAAAABAAgAAAAEABAAAAACAAgAAAAGABAAAAADAAgAAAAIABAAAAAEAAgAAAAKABAAAAAFAAgAAAAMABAAAAAGAAgAAAAOABAAAAAHAAgAAAAAABIAAAAAAAkAAAAAABQAAAAAAAoAAAACABQAAAABAAoAAAAEABQAAAACAAoAAAAGABQAAAADAAoAAAAIABQAAAAEAAoAAAAKABQAAAAFAAoAAAAMABQAAAAGAAoAAAAOABQAAAAHAAoAAAAAABgAAAAAAAwAAAACABgAAAABAAwAAAAEABgAAAACAAwAAAAGABgAAAADAAwAAAAAABoAAAAAAA0AAAACABoAAAABAA0AAAAEABoAAAACAA0AAAAGABoAAAADAA0AAAAAABwAAAAAAA4AAAACABwAAAABAA4AAAAEABwAAAACAA4AAAAGABwAAAADAA4AAAAIABwAAAAEAA4AAAAKABwAAAAFAA4AAAAMABwAAAAGAA4AAAAOABwAAAAHAA4AAAAAAB4AAAAAAA8AAAACAB4AAAABAA8AAAAAACAAAAAAABAAAAACACAAAAABABAAAAAEACAAAAACABAAAAAKACIAAAAFABEAAAAMACIAAAAGABEAAAAOACIAAAAHABEAAAAAACQAAAAAABIAAAACACQAAAABABIAAAAEACQAAAACABIAAAAGACQAAAADABIAAAAMACQAAAAGABIAAAAOACQAAAAHABIAAAAAACYAAAAAABMAAAACACYAAAABABMAAAAEACYAAAACABMAAAAGACYAAAADABMAAAAIACYAAAAEABMAAAAKACYAAAAFABMAAAAMACYAAAAGABMAAAAOACYAAAAHABMAAAAAACgAAAAAABQAAAACACgAAAABABQAAAAEACgAAAACABQAAAAGACgAAAADABQAAAAIACgAAAAEABQAAAAKACgAAAAFABQAAAAMACgAAAAGABQAAAAOACgAAAAHABQAAAAAACoAAAAAABUAAAACACoAAAABABUAAAAEACoAAAACABUAAAAGACoAAAADABUAAAAIACoAAAAEABUAAAAKACoAAAAFABUAAAAMACoAAAAGABUAAAAOACoAAAAHABUAAAAAACwAAAAAABYAAAACACwAAAABABYAAAAEACwAAAACABYAAAAGACwAAAADABYAAAAIACwAAAAEABYAAAAKACwAAAAFABYAAAAMACwAAAAGABYAAAAOACwAAAAHABYAAAAGAC4AAAADABcAAAAIAC4AAAAEABcAAAAKAC4AAAAFABcAAAAMAC4AAAAGABcAAAA=")
+tile_set = ExtResource("1_u2vrs")
+
+[node name="Contexts" type="TileMapLayer" parent="." unique_id=1601156780]
+tile_map_data = PackedByteArray("AAAUAAAAAAAAAA4AAAAVAAAAAAAAAA4AAAAWAAAAAAAAAA4AAAAUAAEAAAAAAA4AAAAWAAEAAAAAAA4AAAAUAAIAAAAAAA4AAAAVAAIAAAAAAA4AAAAWAAIAAAAAAA4AAAAVAAEAAAAFAAIAAAAiAAAAAAAAAA4AAAAjAAAAAAAAAA4AAAAkAAAAAAAAAA4AAAAiAAEAAAAAAA4AAAAkAAEAAAAAAA4AAAAiAAIAAAAAAA4AAAAjAAIAAAAAAAAAAAAkAAIAAAAAAA4AAAAjAAEAAAAHAAEAAAAwAAAAAAAAAA4AAAAxAAAAAAAAAA4AAAAyAAAAAAAAAA4AAAAwAAEAAAAAAA4AAAAyAAEAAAAAAAAAAAAwAAIAAAAAAA4AAAAxAAIAAAAAAA4AAAAyAAIAAAAAAA4AAAAxAAEAAAAFAAAAAAA+AAAAAAAAAA4AAAA/AAAAAAAAAA4AAABAAAAAAAAAAA4AAAA+AAEAAAAAAA4AAABAAAEAAAAAAAAAAAA+AAIAAAAAAA4AAAA/AAIAAAAAAAAAAABAAAIAAAAAAA4AAAA/AAEAAAAFAAYAAABMAAAAAAAAAA4AAABNAAAAAAAAAA4AAABOAAAAAAAAAA4AAABMAAEAAAAAAA4AAABOAAEAAAAAAAAAAABMAAIAAAAAAA4AAABNAAIAAAAAAAAAAABOAAIAAAAAAAAAAABNAAEAAAADAAMAAABaAAAAAAAAAA4AAABbAAAAAAAAAA4AAABcAAAAAAAAAA4AAABaAAEAAAAAAAAAAABcAAEAAAAAAA4AAABaAAIAAAAAAA4AAABbAAIAAAAAAA4AAABcAAIAAAAAAA4AAABbAAEAAAAHAAAAAAAUAAYAAAAAAA4AAAAVAAYAAAAAAA4AAAAWAAYAAAAAAA4AAAAUAAcAAAAAAAAAAAAWAAcAAAAAAA4AAAAUAAgAAAAAAA4AAAAVAAgAAAAAAAAAAAAWAAgAAAAAAA4AAAAVAAcAAAAGAAYAAAAiAAYAAAAAAA4AAAAjAAYAAAAAAA4AAAAkAAYAAAAAAA4AAAAiAAcAAAAAAAAAAAAkAAcAAAAAAA4AAAAiAAgAAAAAAAAAAAAjAAgAAAAAAAAAAAAkAAgAAAAAAA4AAAAjAAcAAAABAAMAAAAwAAYAAAAAAA4AAAAxAAYAAAAAAA4AAAAyAAYAAAAAAA4AAAAwAAcAAAAAAAAAAAAyAAcAAAAAAAAAAAAwAAgAAAAAAA4AAAAxAAgAAAAAAA4AAAAyAAgAAAAAAA4AAAAxAAcAAAAGAAAAAAA+AAYAAAAAAA4AAAA/AAYAAAAAAA4AAABAAAYAAAAAAA4AAAA+AAcAAAAAAAAAAABAAAcAAAAAAAAAAAA+AAgAAAAAAA4AAAA/AAgAAAAAAAAAAABAAAgAAAAAAA4AAAA/AAcAAAAAAAYAAABMAAYAAAAAAA4AAABNAAYAAAAAAA4AAABOAAYAAAAAAA4AAABMAAcAAAAAAAAAAABOAAcAAAAAAAAAAABMAAgAAAAAAA4AAABNAAgAAAAAAAAAAABOAAgAAAAAAAAAAABNAAcAAAADAAYAAABaAAYAAAAAAA4AAABbAAYAAAAAAA4AAABcAAYAAAAAAA4AAABaAAcAAAAAAAAAAABcAAcAAAAAAAAAAABaAAgAAAAAAAAAAABbAAgAAAAAAAAAAABcAAgAAAAAAA4AAABbAAcAAAAEAAYAAAAUAAwAAAAAAA4AAAAVAAwAAAAAAA4AAAAWAAwAAAAAAA4AAAAUAA0AAAAAAAAAAAAWAA0AAAAAAAAAAAAUAA4AAAAAAAAAAAAVAA4AAAAAAAAAAAAWAA4AAAAAAAAAAAAVAA0AAAACAAUAAAAiAAwAAAAAAA4AAAAjAAwAAAAAAAAAAAAkAAwAAAAAAA4AAAAiAA0AAAAAAA4AAAAkAA0AAAAAAA4AAAAiAA4AAAAAAA4AAAAjAA4AAAAAAA4AAAAkAA4AAAAAAA4AAAAjAA0AAAAHAAMAAAAwAAwAAAAAAA4AAAAxAAwAAAAAAAAAAAAyAAwAAAAAAA4AAAAwAA0AAAAAAA4AAAAyAA0AAAAAAA4AAAAwAA4AAAAAAA4AAAAxAA4AAAAAAAAAAAAyAA4AAAAAAA4AAAAxAA0AAAAHAAIAAAA+AAwAAAAAAA4AAAA/AAwAAAAAAAAAAABAAAwAAAAAAA4AAAA+AA0AAAAAAA4AAABAAA0AAAAAAAAAAAA+AA4AAAAAAA4AAAA/AA4AAAAAAA4AAABAAA4AAAAAAA4AAAA/AA0AAAAAAAgAAABMAAwAAAAAAA4AAABNAAwAAAAAAAAAAABOAAwAAAAAAA4AAABMAA0AAAAAAA4AAABOAA0AAAAAAAAAAABMAA4AAAAAAA4AAABNAA4AAAAAAAAAAABOAA4AAAAAAA4AAABNAA0AAAAAAAcAAABaAAwAAAAAAA4AAABbAAwAAAAAAAAAAABcAAwAAAAAAA4AAABaAA0AAAAAAA4AAABcAA0AAAAAAAAAAABaAA4AAAAAAA4AAABbAA4AAAAAAAAAAABcAA4AAAAAAAAAAABbAA0AAAABAAcAAAAUABIAAAAAAA4AAAAVABIAAAAAAAAAAAAWABIAAAAAAA4AAAAUABMAAAAAAAAAAAAWABMAAAAAAA4AAAAUABQAAAAAAA4AAAAVABQAAAAAAA4AAAAWABQAAAAAAA4AAAAVABMAAAACAAgAAAAiABIAAAAAAA4AAAAjABIAAAAAAAAAAAAkABIAAAAAAA4AAAAiABMAAAAAAAAAAAAkABMAAAAAAA4AAAAiABQAAAAAAA4AAAAjABQAAAAAAAAAAAAkABQAAAAAAA4AAAAjABMAAAAHAAYAAAAwABIAAAAAAA4AAAAxABIAAAAAAAAAAAAyABIAAAAAAA4AAAAwABMAAAAAAAAAAAAyABMAAAAAAA4AAAAwABQAAAAAAAAAAAAxABQAAAAAAAAAAAAyABQAAAAAAA4AAAAxABMAAAACAAcAAAA+ABIAAAAAAA4AAAA/ABIAAAAAAAAAAABAABIAAAAAAA4AAAA+ABMAAAAAAAAAAABAABMAAAAAAAAAAAA+ABQAAAAAAA4AAAA/ABQAAAAAAA4AAABAABQAAAAAAA4AAAA/ABMAAAABAAgAAABMABIAAAAAAA4AAABNABIAAAAAAAAAAABOABIAAAAAAA4AAABMABMAAAAAAAAAAABOABMAAAAAAAAAAABMABQAAAAAAA4AAABNABQAAAAAAAAAAABOABQAAAAAAA4AAABNABMAAAAEAAAAAABaABIAAAAAAA4AAABbABIAAAAAAAAAAABcABIAAAAAAA4AAABaABMAAAAAAAAAAABcABMAAAAAAAAAAABaABQAAAAAAA4AAABbABQAAAAAAAAAAABcABQAAAAAAAAAAABbABMAAAAGAAgAAAAUABgAAAAAAA4AAAAVABgAAAAAAAAAAAAWABgAAAAAAA4AAAAUABkAAAAAAAAAAAAWABkAAAAAAAAAAAAUABoAAAAAAAAAAAAVABoAAAAAAAAAAAAWABoAAAAAAA4AAAAVABkAAAADAAgAAAAiABgAAAAAAA4AAAAjABgAAAAAAAAAAAAkABgAAAAAAA4AAAAiABkAAAAAAAAAAAAkABkAAAAAAAAAAAAiABoAAAAAAAAAAAAjABoAAAAAAAAAAAAkABoAAAAAAAAAAAAjABkAAAAGAAMAAAAwABgAAAAAAA4AAAAxABgAAAAAAAAAAAAyABgAAAAAAAAAAAAwABkAAAAAAA4AAAAyABkAAAAAAAAAAAAwABoAAAAAAA4AAAAxABoAAAAAAA4AAAAyABoAAAAAAA4AAAAxABkAAAADAAEAAAA+ABgAAAAAAA4AAAA/ABgAAAAAAAAAAABAABgAAAAAAAAAAAA+ABkAAAAAAA4AAABAABkAAAAAAAAAAAA+ABoAAAAAAA4AAAA/ABoAAAAAAAAAAABAABoAAAAAAA4AAAA/ABkAAAACAAYAAABMABgAAAAAAA4AAABNABgAAAAAAAAAAABOABgAAAAAAAAAAABMABkAAAAAAA4AAABOABkAAAAAAAAAAABMABoAAAAAAA4AAABNABoAAAAAAAAAAABOABoAAAAAAAAAAABNABkAAAADAAQAAABQABgAAAAAAA4AAABRABgAAAAAAAAAAABSABgAAAAAAAAAAABQABkAAAAAAA4AAABSABkAAAAAAAAAAABQABoAAAAAAA4AAABRABoAAAAAAAAAAABSABoAAAAAAAAAAABRABkAAAAEAAIAAABaABgAAAAAAA4AAABbABgAAAAAAAAAAABcABgAAAAAAAAAAABaABkAAAAAAA4AAABcABkAAAAAAAAAAABaABoAAAAAAAAAAABbABoAAAAAAAAAAABcABoAAAAAAAAAAABbABkAAAAEAAIAAAAUAB4AAAAAAA4AAAAVAB4AAAAAAAAAAAAWAB4AAAAAAAAAAAAUAB8AAAAAAAAAAAAWAB8AAAAAAAAAAAAUACAAAAAAAA4AAAAVACAAAAAAAA4AAAAWACAAAAAAAA4AAAAVAB8AAAAEAAgAAAAiAB4AAAAAAA4AAAAjAB4AAAAAAAAAAAAkAB4AAAAAAAAAAAAiAB8AAAAAAAAAAAAkAB8AAAAAAAAAAAAiACAAAAAAAA4AAAAjACAAAAAAAAAAAAAkACAAAAAAAA4AAAAjAB8AAAAEAAcAAAAwAB4AAAAAAA4AAAAxAB4AAAAAAAAAAAAyAB4AAAAAAAAAAAAwAB8AAAAAAAAAAAAyAB8AAAAAAAAAAAAwACAAAAAAAA4AAAAxACAAAAAAAAAAAAAyACAAAAAAAAAAAAAxAB8AAAAGAAEAAAA+AB4AAAAAAA4AAAA/AB4AAAAAAAAAAABAAB4AAAAAAAAAAAA+AB8AAAAAAAAAAABAAB8AAAAAAAAAAAA+ACAAAAAAAAAAAAA/ACAAAAAAAAAAAABAACAAAAAAAA4AAAA/AB8AAAAHAAgAAABMAB4AAAAAAA4AAABNAB4AAAAAAAAAAABOAB4AAAAAAAAAAABMAB8AAAAAAAAAAABOAB8AAAAAAAAAAABMACAAAAAAAAAAAABNACAAAAAAAAAAAABOACAAAAAAAAAAAABNAB8AAAADAAUAAABQAB4AAAAAAA4AAABRAB4AAAAAAAAAAABSAB4AAAAAAAAAAABQAB8AAAAAAAAAAABSAB8AAAAAAAAAAABQACAAAAAAAAAAAABRACAAAAAAAAAAAABSACAAAAAAAAAAAABRAB8AAAAEAAMAAABaAB4AAAAAAAAAAABbAB4AAAAAAAAAAABcAB4AAAAAAA4AAABaAB8AAAAAAAAAAABcAB8AAAAAAA4AAABaACAAAAAAAA4AAABbACAAAAAAAA4AAABcACAAAAAAAA4AAABbAB8AAAABAAEAAAAUACQAAAAAAAAAAAAVACQAAAAAAAAAAAAWACQAAAAAAA4AAAAUACUAAAAAAAAAAAAWACUAAAAAAA4AAAAUACYAAAAAAA4AAAAVACYAAAAAAAAAAAAWACYAAAAAAA4AAAAVACUAAAABAAYAAAAiACQAAAAAAAAAAAAjACQAAAAAAAAAAAAkACQAAAAAAA4AAAAiACUAAAAAAAAAAAAkACUAAAAAAA4AAAAiACYAAAAAAAAAAAAjACYAAAAAAAAAAAAkACYAAAAAAA4AAAAjACUAAAAAAAIAAAAmACQAAAAAAAAAAAAnACQAAAAAAAAAAAAoACQAAAAAAA4AAAAmACUAAAAAAAAAAAAoACUAAAAAAA4AAAAmACYAAAAAAAAAAAAnACYAAAAAAAAAAAAoACYAAAAAAA4AAAAnACUAAAABAAQAAAAwACQAAAAAAAAAAAAxACQAAAAAAAAAAAAyACQAAAAAAA4AAAAwACUAAAAAAAAAAAAyACUAAAAAAA4AAAAwACYAAAAAAAAAAAAxACYAAAAAAAAAAAAyACYAAAAAAAAAAAAxACUAAAABAAQAAAA+ACQAAAAAAAAAAAA/ACQAAAAAAAAAAABAACQAAAAAAA4AAAA+ACUAAAAAAAAAAABAACUAAAAAAAAAAAA+ACYAAAAAAA4AAAA/ACYAAAAAAA4AAABAACYAAAAAAA4AAAA/ACUAAAAFAAgAAABMACQAAAAAAAAAAABNACQAAAAAAAAAAABOACQAAAAAAA4AAABMACUAAAAAAAAAAABOACUAAAAAAAAAAABMACYAAAAAAA4AAABNACYAAAAAAAAAAABOACYAAAAAAA4AAABNACUAAAADAAcAAABaACQAAAAAAAAAAABbACQAAAAAAAAAAABcACQAAAAAAA4AAABaACUAAAAAAAAAAABcACUAAAAAAAAAAABaACYAAAAAAA4AAABbACYAAAAAAAAAAABcACYAAAAAAAAAAABbACUAAAAAAAkAAAAUACoAAAAAAAAAAAAVACoAAAAAAAAAAAAWACoAAAAAAA4AAAAUACsAAAAAAAAAAAAWACsAAAAAAAAAAAAUACwAAAAAAAAAAAAVACwAAAAAAAAAAAAWACwAAAAAAA4AAAAVACsAAAAFAAEAAAAiACoAAAAAAAAAAAAjACoAAAAAAAAAAAAkACoAAAAAAA4AAAAiACsAAAAAAAAAAAAkACsAAAAAAAAAAAAiACwAAAAAAAAAAAAjACwAAAAAAAAAAAAkACwAAAAAAAAAAAAjACsAAAABAAUAAAAmACoAAAAAAAAAAAAnACoAAAAAAAAAAAAoACoAAAAAAA4AAAAmACsAAAAAAAAAAAAoACsAAAAAAAAAAAAmACwAAAAAAAAAAAAnACwAAAAAAAAAAAAoACwAAAAAAAAAAAAnACsAAAAAAAMAAAAwACoAAAAAAAAAAAAxACoAAAAAAAAAAAAyACoAAAAAAAAAAAAwACsAAAAAAA4AAAAyACsAAAAAAAAAAAAwACwAAAAAAA4AAAAxACwAAAAAAAAAAAAyACwAAAAAAAAAAAAxACsAAAAEAAIAAAA+ACoAAAAAAAAAAAA/ACoAAAAAAAAAAABAACoAAAAAAAAAAAA+ACsAAAAAAA4AAABAACsAAAAAAAAAAAA+ACwAAAAAAAAAAAA/ACwAAAAAAAAAAABAACwAAAAAAAAAAAA/ACsAAAAEAAIAAABMACoAAAAAAAAAAABNACoAAAAAAAAAAABOACoAAAAAAAAAAABMACsAAAAAAAAAAABOACsAAAAAAAAAAABMACwAAAAAAA4AAABNACwAAAAAAA4AAABOACwAAAAAAA4AAABNACsAAAAAAAoAAABQACoAAAAAAAAAAABRACoAAAAAAAAAAABSACoAAAAAAAAAAABQACsAAAAAAAAAAABSACsAAAAAAAAAAABQACwAAAAAAA4AAABRACwAAAAAAA4AAABSACwAAAAAAA4AAABRACsAAAAHAAoAAABUACoAAAAAAAAAAABVACoAAAAAAAAAAABWACoAAAAAAAAAAABUACsAAAAAAAAAAABWACsAAAAAAAAAAABUACwAAAAAAA4AAABVACwAAAAAAA4AAABWACwAAAAAAA4AAABVACsAAAADAAoAAABYACoAAAAAAAAAAABZACoAAAAAAAAAAABaACoAAAAAAAAAAABYACsAAAAAAAAAAABaACsAAAAAAAAAAABYACwAAAAAAA4AAABZACwAAAAAAA4AAABaACwAAAAAAA4AAABZACsAAAABAAoAAABcACoAAAAAAAAAAABdACoAAAAAAAAAAABeACoAAAAAAAAAAABcACsAAAAAAAAAAABeACsAAAAAAAAAAABcACwAAAAAAAAAAABdACwAAAAAAA4AAABeACwAAAAAAA4AAABdACsAAAAEAAoAAABgACoAAAAAAAAAAABhACoAAAAAAAAAAABiACoAAAAAAAAAAABgACsAAAAAAAAAAABiACsAAAAAAAAAAABgACwAAAAAAAAAAABhACwAAAAAAA4AAABiACwAAAAAAA4AAABhACsAAAACAAAAAABbACoAAAAAAAAAAABbACwAAAAAAA4AAABbACsAAAACAAoAAABfACoAAAAAAAAAAABfACwAAAAAAA4AAABfACsAAAACAAAAAABjACoAAAAAAAAAAABkACoAAAAAAAAAAABkACsAAAAAAAAAAABjACwAAAAAAA4AAABkACwAAAAAAAAAAABjACsAAAAEAAoAAAAUADAAAAAAAAAAAAAVADAAAAAAAAAAAAAWADAAAAAAAAAAAAAUADEAAAAAAAAAAAAWADEAAAAAAAAAAAAUADIAAAAAAA4AAAAVADIAAAAAAAAAAAAWADIAAAAAAA4AAAAVADEAAAAGAAIAAAAiADAAAAAAAAAAAAAjADAAAAAAAAAAAAAkADAAAAAAAAAAAAAiADEAAAAAAAAAAAAkADEAAAAAAAAAAAAiADIAAAAAAA4AAAAjADIAAAAAAAAAAAAkADIAAAAAAAAAAAAjADEAAAAEAAEAAAAmADAAAAAAAAAAAAAnADAAAAAAAAAAAAAoADAAAAAAAAAAAAAmADEAAAAAAAAAAAAoADEAAAAAAAAAAAAmADIAAAAAAA4AAAAnADIAAAAAAAAAAAAoADIAAAAAAAAAAAAnADEAAAADAAAAAAAqADAAAAAAAAAAAAArADAAAAAAAAAAAAAsADAAAAAAAAAAAAAqADEAAAAAAAAAAAAsADEAAAAAAAAAAAAqADIAAAAAAA4AAAArADIAAAAAAAAAAAAsADIAAAAAAAAAAAArADEAAAAFAAcAAAAwADAAAAAAAAAAAAAxADAAAAAAAAAAAAAyADAAAAAAAAAAAAAwADEAAAAAAAAAAAAyADEAAAAAAAAAAAAwADIAAAAAAAAAAAAxADIAAAAAAA4AAAAyADIAAAAAAA4AAAAxADEAAAACAAoAAAA+ADAAAAAAAAAAAAA/ADAAAAAAAAAAAABAADAAAAAAAAAAAAA+ADEAAAAAAAAAAABAADEAAAAAAAAAAAA+ADIAAAAAAAAAAAA/ADIAAAAAAA4AAABAADIAAAAAAAAAAAA/ADEAAAABAAoAAABCADAAAAAAAAAAAABDADAAAAAAAAAAAABEADAAAAAAAAAAAABCADEAAAAAAAAAAABEADEAAAAAAAAAAABCADIAAAAAAAAAAABDADIAAAAAAA4AAABEADIAAAAAAAAAAABDADEAAAACAAAAAABMADAAAAAAAAAAAABNADAAAAAAAAAAAABOADAAAAAAAAAAAABMADEAAAAAAAAAAABOADEAAAAAAAAAAABMADIAAAAAAAAAAABNADIAAAAAAAAAAABOADIAAAAAAA4AAABNADEAAAAAAAEAAABQADAAAAAAAAAAAABRADAAAAAAAAAAAABSADAAAAAAAAAAAABQADEAAAAAAAAAAABSADEAAAAAAAAAAABQADIAAAAAAAAAAABRADIAAAAAAAAAAABSADIAAAAAAA4AAABRADEAAAABAAAAAABUADAAAAAAAAAAAABVADAAAAAAAAAAAABWADAAAAAAAAAAAABUADEAAAAAAAAAAABWADEAAAAAAAAAAABUADIAAAAAAAAAAABVADIAAAAAAAAAAABWADIAAAAAAA4AAABVADEAAAAGAAcAAABaADAAAAAAAAAAAABbADAAAAAAAAAAAABcADAAAAAAAAAAAABaADEAAAAAAAAAAABcADEAAAAAAAAAAABaADIAAAAAAAAAAABbADIAAAAAAAAAAABcADIAAAAAAAAAAABbADEAAAAAAAAAAAA=")
+tile_set = ExtResource("1_u2vrs")
+
+[node name="Labels" type="Node2D" parent="." unique_id=1313262158]
+
+[node name="@Label@2" type="Label" parent="Labels" unique_id=374986233]
+offset_top = 64.0
+offset_bottom = 64.0
+theme_override_font_sizes/font_size = 14
+text = "0:0 g1"
+
+[node name="@Label@3" type="Label" parent="Labels" unique_id=376580412]
+offset_left = 128.0
+offset_top = 64.0
+offset_right = 128.0
+offset_bottom = 64.0
+theme_override_font_sizes/font_size = 14
+text = "1:0 g2"
+
+[node name="@Label@4" type="Label" parent="Labels" unique_id=2007829116]
+offset_left = 256.0
+offset_top = 64.0
+offset_right = 256.0
+offset_bottom = 64.0
+theme_override_font_sizes/font_size = 14
+text = "2:0 g3"
+
+[node name="@Label@5" type="Label" parent="Labels" unique_id=1005740594]
+offset_left = 384.0
+offset_top = 64.0
+offset_right = 384.0
+offset_bottom = 64.0
+theme_override_font_sizes/font_size = 14
+text = "3:0 g4"
+
+[node name="@Label@6" type="Label" parent="Labels" unique_id=1845439242]
+offset_left = 512.0
+offset_top = 64.0
+offset_right = 512.0
+offset_bottom = 64.0
+theme_override_font_sizes/font_size = 14
+text = "4:0 g5"
+
+[node name="@Label@7" type="Label" parent="Labels" unique_id=1755376380]
+offset_left = 640.0
+offset_top = 64.0
+offset_right = 640.0
+offset_bottom = 64.0
+theme_override_font_sizes/font_size = 14
+text = "5:0 g6"
+
+[node name="@Label@8" type="Label" parent="Labels" unique_id=223146291]
+offset_left = 768.0
+offset_top = 64.0
+offset_right = 768.0
+offset_bottom = 64.0
+theme_override_font_sizes/font_size = 14
+text = "6:0 g7"
+
+[node name="@Label@9" type="Label" parent="Labels" unique_id=1833425266]
+offset_left = 896.0
+offset_top = 64.0
+offset_right = 896.0
+offset_bottom = 64.0
+theme_override_font_sizes/font_size = 14
+text = "7:0 g8"
+
+[node name="@Label@10" type="Label" parent="Labels" unique_id=468110690]
+offset_top = 192.0
+offset_bottom = 192.0
+theme_override_font_sizes/font_size = 14
+text = "0:1 g9"
+
+[node name="@Label@11" type="Label" parent="Labels" unique_id=68325718]
+offset_left = 128.0
+offset_top = 192.0
+offset_right = 128.0
+offset_bottom = 192.0
+theme_override_font_sizes/font_size = 14
+text = "1:1 g10"
+
+[node name="@Label@12" type="Label" parent="Labels" unique_id=773075918]
+offset_left = 256.0
+offset_top = 192.0
+offset_right = 256.0
+offset_bottom = 192.0
+theme_override_font_sizes/font_size = 14
+text = "2:1 g11"
+
+[node name="@Label@13" type="Label" parent="Labels" unique_id=255590531]
+offset_left = 384.0
+offset_top = 192.0
+offset_right = 384.0
+offset_bottom = 192.0
+theme_override_font_sizes/font_size = 14
+text = "3:1 g12"
+
+[node name="@Label@14" type="Label" parent="Labels" unique_id=187342945]
+offset_left = 512.0
+offset_top = 192.0
+offset_right = 512.0
+offset_bottom = 192.0
+theme_override_font_sizes/font_size = 14
+text = "4:1 g13"
+
+[node name="@Label@15" type="Label" parent="Labels" unique_id=1050706535]
+offset_left = 640.0
+offset_top = 192.0
+offset_right = 640.0
+offset_bottom = 192.0
+theme_override_font_sizes/font_size = 14
+text = "5:1 g14"
+
+[node name="@Label@16" type="Label" parent="Labels" unique_id=918431507]
+offset_left = 768.0
+offset_top = 192.0
+offset_right = 768.0
+offset_bottom = 192.0
+theme_override_font_sizes/font_size = 14
+text = "6:1 g15"
+
+[node name="@Label@17" type="Label" parent="Labels" unique_id=948216599]
+offset_left = 896.0
+offset_top = 192.0
+offset_right = 896.0
+offset_bottom = 192.0
+theme_override_font_sizes/font_size = 14
+text = "7:1 g16"
+
+[node name="@Label@18" type="Label" parent="Labels" unique_id=647216593]
+offset_top = 320.0
+offset_bottom = 320.0
+theme_override_font_sizes/font_size = 14
+text = "0:2 g17"
+
+[node name="@Label@19" type="Label" parent="Labels" unique_id=37400600]
+offset_left = 128.0
+offset_top = 320.0
+offset_right = 128.0
+offset_bottom = 320.0
+theme_override_font_sizes/font_size = 14
+text = "1:2 g18"
+
+[node name="@Label@20" type="Label" parent="Labels" unique_id=1243662609]
+offset_left = 256.0
+offset_top = 320.0
+offset_right = 256.0
+offset_bottom = 320.0
+theme_override_font_sizes/font_size = 14
+text = "2:2 g19"
+
+[node name="@Label@21" type="Label" parent="Labels" unique_id=836564377]
+offset_left = 384.0
+offset_top = 320.0
+offset_right = 384.0
+offset_bottom = 320.0
+theme_override_font_sizes/font_size = 14
+text = "3:2 g20"
+
+[node name="@Label@22" type="Label" parent="Labels" unique_id=2080881719]
+offset_left = 512.0
+offset_top = 320.0
+offset_right = 512.0
+offset_bottom = 320.0
+theme_override_font_sizes/font_size = 14
+text = "4:2 g21"
+
+[node name="@Label@23" type="Label" parent="Labels" unique_id=243935161]
+offset_left = 640.0
+offset_top = 320.0
+offset_right = 640.0
+offset_bottom = 320.0
+theme_override_font_sizes/font_size = 14
+text = "5:2 g22"
+
+[node name="@Label@24" type="Label" parent="Labels" unique_id=1822556519]
+offset_left = 768.0
+offset_top = 320.0
+offset_right = 768.0
+offset_bottom = 320.0
+theme_override_font_sizes/font_size = 14
+text = "6:2 g23"
+
+[node name="@Label@25" type="Label" parent="Labels" unique_id=2083804881]
+offset_left = 896.0
+offset_top = 320.0
+offset_right = 896.0
+offset_bottom = 320.0
+theme_override_font_sizes/font_size = 14
+text = "7:2 g24"
+
+[node name="@Label@26" type="Label" parent="Labels" unique_id=2074888092]
+offset_top = 448.0
+offset_bottom = 448.0
+theme_override_font_sizes/font_size = 14
+text = "0:3 g25"
+
+[node name="@Label@27" type="Label" parent="Labels" unique_id=363880510]
+offset_left = 128.0
+offset_top = 448.0
+offset_right = 128.0
+offset_bottom = 448.0
+theme_override_font_sizes/font_size = 14
+text = "1:3 g26"
+
+[node name="@Label@28" type="Label" parent="Labels" unique_id=838264785]
+offset_left = 256.0
+offset_top = 448.0
+offset_right = 256.0
+offset_bottom = 448.0
+theme_override_font_sizes/font_size = 14
+text = "2:3 g27"
+
+[node name="@Label@29" type="Label" parent="Labels" unique_id=2050300555]
+offset_left = 384.0
+offset_top = 448.0
+offset_right = 384.0
+offset_bottom = 448.0
+theme_override_font_sizes/font_size = 14
+text = "3:3 g28"
+
+[node name="@Label@30" type="Label" parent="Labels" unique_id=1041393628]
+offset_left = 512.0
+offset_top = 448.0
+offset_right = 512.0
+offset_bottom = 448.0
+theme_override_font_sizes/font_size = 14
+text = "4:3 g29"
+
+[node name="@Label@31" type="Label" parent="Labels" unique_id=40551683]
+offset_left = 640.0
+offset_top = 448.0
+offset_right = 640.0
+offset_bottom = 448.0
+theme_override_font_sizes/font_size = 14
+text = "5:3 g30"
+
+[node name="@Label@32" type="Label" parent="Labels" unique_id=1560738343]
+offset_left = 768.0
+offset_top = 448.0
+offset_right = 768.0
+offset_bottom = 448.0
+theme_override_font_sizes/font_size = 14
+text = "6:3 g31"
+
+[node name="@Label@33" type="Label" parent="Labels" unique_id=1313947347]
+offset_left = 896.0
+offset_top = 448.0
+offset_right = 896.0
+offset_bottom = 448.0
+theme_override_font_sizes/font_size = 14
+text = "7:3 g32"
+
+[node name="@Label@34" type="Label" parent="Labels" unique_id=1344933014]
+offset_top = 576.0
+offset_bottom = 576.0
+theme_override_font_sizes/font_size = 14
+text = "0:4 g33"
+
+[node name="@Label@35" type="Label" parent="Labels" unique_id=2036945058]
+offset_left = 128.0
+offset_top = 576.0
+offset_right = 128.0
+offset_bottom = 576.0
+theme_override_font_sizes/font_size = 14
+text = "1:4 g34"
+
+[node name="@Label@36" type="Label" parent="Labels" unique_id=1941163570]
+offset_left = 256.0
+offset_top = 576.0
+offset_right = 256.0
+offset_bottom = 576.0
+theme_override_font_sizes/font_size = 14
+text = "2:4 g35"
+
+[node name="@Label@37" type="Label" parent="Labels" unique_id=853553149]
+offset_left = 384.0
+offset_top = 576.0
+offset_right = 384.0
+offset_bottom = 576.0
+theme_override_font_sizes/font_size = 14
+text = "3:4 g36"
+
+[node name="@Label@38" type="Label" parent="Labels" unique_id=1947792752]
+offset_left = 512.0
+offset_top = 576.0
+offset_right = 512.0
+offset_bottom = 576.0
+theme_override_font_sizes/font_size = 14
+text = "4:4 g37"
+
+[node name="@Label@39" type="Label" parent="Labels" unique_id=493968219]
+offset_left = 640.0
+offset_top = 576.0
+offset_right = 640.0
+offset_bottom = 576.0
+theme_override_font_sizes/font_size = 14
+text = "5:4 g38"
+
+[node name="@Label@40" type="Label" parent="Labels" unique_id=482379521]
+offset_left = 768.0
+offset_top = 576.0
+offset_right = 768.0
+offset_bottom = 576.0
+theme_override_font_sizes/font_size = 14
+text = "6:4 g39"
+
+[node name="@Label@41" type="Label" parent="Labels" unique_id=2061997171]
+offset_left = 896.0
+offset_top = 576.0
+offset_right = 896.0
+offset_bottom = 576.0
+theme_override_font_sizes/font_size = 14
+text = "7:4 g40"
+
+[node name="@Label@42" type="Label" parent="Labels" unique_id=1766101162]
+offset_top = 704.0
+offset_bottom = 704.0
+theme_override_font_sizes/font_size = 14
+text = "0:5 g41"
+
+[node name="@Label@43" type="Label" parent="Labels" unique_id=746941434]
+offset_left = 128.0
+offset_top = 704.0
+offset_right = 128.0
+offset_bottom = 704.0
+theme_override_font_sizes/font_size = 14
+text = "1:5 g42"
+
+[node name="@Label@44" type="Label" parent="Labels" unique_id=237556431]
+offset_left = 256.0
+offset_top = 704.0
+offset_right = 256.0
+offset_bottom = 704.0
+theme_override_font_sizes/font_size = 14
+text = "2:5 g43"
+
+[node name="@Label@45" type="Label" parent="Labels" unique_id=799053424]
+offset_left = 384.0
+offset_top = 704.0
+offset_right = 384.0
+offset_bottom = 704.0
+theme_override_font_sizes/font_size = 14
+text = "3:5 g44"
+
+[node name="@Label@46" type="Label" parent="Labels" unique_id=1390939813]
+offset_left = 512.0
+offset_top = 704.0
+offset_right = 512.0
+offset_bottom = 704.0
+theme_override_font_sizes/font_size = 14
+text = "4:5 g45"
+
+[node name="@Label@47" type="Label" parent="Labels" unique_id=261773662]
+offset_left = 640.0
+offset_top = 704.0
+offset_right = 640.0
+offset_bottom = 704.0
+theme_override_font_sizes/font_size = 14
+text = "5:5 g46"
+
+[node name="@Label@48" type="Label" parent="Labels" unique_id=156205398]
+offset_left = 768.0
+offset_top = 704.0
+offset_right = 768.0
+offset_bottom = 704.0
+theme_override_font_sizes/font_size = 14
+text = "6:5 g47"
+
+[node name="@Label@49" type="Label" parent="Labels" unique_id=2105176641]
+offset_left = 896.0
+offset_top = 704.0
+offset_right = 896.0
+offset_bottom = 704.0
+theme_override_font_sizes/font_size = 14
+text = "7:5 g48"
+
+[node name="@Label@50" type="Label" parent="Labels" unique_id=1550646452]
+offset_top = 832.0
+offset_bottom = 832.0
+theme_override_font_sizes/font_size = 14
+text = "0:6 g49"
+
+[node name="@Label@51" type="Label" parent="Labels" unique_id=1351573906]
+offset_left = 128.0
+offset_top = 832.0
+offset_right = 128.0
+offset_bottom = 832.0
+theme_override_font_sizes/font_size = 14
+text = "1:6 g50"
+
+[node name="@Label@52" type="Label" parent="Labels" unique_id=2081843928]
+offset_left = 256.0
+offset_top = 832.0
+offset_right = 256.0
+offset_bottom = 832.0
+theme_override_font_sizes/font_size = 14
+text = "2:6 g51"
+
+[node name="@Label@53" type="Label" parent="Labels" unique_id=205952871]
+offset_left = 384.0
+offset_top = 832.0
+offset_right = 384.0
+offset_bottom = 832.0
+theme_override_font_sizes/font_size = 14
+text = "3:6 g52"
+
+[node name="@Label@54" type="Label" parent="Labels" unique_id=918459310]
+offset_left = 512.0
+offset_top = 832.0
+offset_right = 512.0
+offset_bottom = 832.0
+theme_override_font_sizes/font_size = 14
+text = "4:6 g53"
+
+[node name="@Label@55" type="Label" parent="Labels" unique_id=1596118052]
+offset_left = 640.0
+offset_top = 832.0
+offset_right = 640.0
+offset_bottom = 832.0
+theme_override_font_sizes/font_size = 14
+text = "5:6 g54"
+
+[node name="@Label@56" type="Label" parent="Labels" unique_id=1567732395]
+offset_left = 768.0
+offset_top = 832.0
+offset_right = 768.0
+offset_bottom = 832.0
+theme_override_font_sizes/font_size = 14
+text = "6:6 g55"
+
+[node name="@Label@57" type="Label" parent="Labels" unique_id=1614904064]
+offset_left = 896.0
+offset_top = 832.0
+offset_right = 896.0
+offset_bottom = 832.0
+theme_override_font_sizes/font_size = 14
+text = "7:6 g56"
+
+[node name="@Label@58" type="Label" parent="Labels" unique_id=1932650194]
+offset_top = 960.0
+offset_bottom = 960.0
+theme_override_font_sizes/font_size = 14
+text = "0:7 g57"
+
+[node name="@Label@59" type="Label" parent="Labels" unique_id=406319295]
+offset_left = 128.0
+offset_top = 960.0
+offset_right = 128.0
+offset_bottom = 960.0
+theme_override_font_sizes/font_size = 14
+text = "1:7 g58"
+
+[node name="@Label@60" type="Label" parent="Labels" unique_id=2045933573]
+offset_left = 256.0
+offset_top = 960.0
+offset_right = 256.0
+offset_bottom = 960.0
+theme_override_font_sizes/font_size = 14
+text = "2:7 g59"
+
+[node name="@Label@61" type="Label" parent="Labels" unique_id=1082212740]
+offset_left = 384.0
+offset_top = 960.0
+offset_right = 384.0
+offset_bottom = 960.0
+theme_override_font_sizes/font_size = 14
+text = "3:7 g60"
+
+[node name="@Label@62" type="Label" parent="Labels" unique_id=267899910]
+offset_left = 512.0
+offset_top = 960.0
+offset_right = 512.0
+offset_bottom = 960.0
+theme_override_font_sizes/font_size = 14
+text = "4:7 g61"
+
+[node name="@Label@63" type="Label" parent="Labels" unique_id=763460600]
+offset_left = 640.0
+offset_top = 960.0
+offset_right = 640.0
+offset_bottom = 960.0
+theme_override_font_sizes/font_size = 14
+text = "5:7 g62"
+
+[node name="@Label@64" type="Label" parent="Labels" unique_id=446782507]
+offset_left = 768.0
+offset_top = 960.0
+offset_right = 768.0
+offset_bottom = 960.0
+theme_override_font_sizes/font_size = 14
+text = "6:7 g63"
+
+[node name="@Label@65" type="Label" parent="Labels" unique_id=503758104]
+offset_left = 896.0
+offset_top = 960.0
+offset_right = 896.0
+offset_bottom = 960.0
+theme_override_font_sizes/font_size = 14
+text = "7:7 g64"
+
+[node name="@Label@66" type="Label" parent="Labels" unique_id=1554333088]
+offset_top = 1088.0
+offset_bottom = 1088.0
+theme_override_font_sizes/font_size = 14
+text = "0:8 g65"
+
+[node name="@Label@67" type="Label" parent="Labels" unique_id=1915029643]
+offset_left = 128.0
+offset_top = 1088.0
+offset_right = 128.0
+offset_bottom = 1088.0
+theme_override_font_sizes/font_size = 14
+text = "1:8 g66"
+
+[node name="@Label@68" type="Label" parent="Labels" unique_id=1564698668]
+offset_left = 256.0
+offset_top = 1088.0
+offset_right = 256.0
+offset_bottom = 1088.0
+theme_override_font_sizes/font_size = 14
+text = "2:8 g67"
+
+[node name="@Label@69" type="Label" parent="Labels" unique_id=840500172]
+offset_left = 384.0
+offset_top = 1088.0
+offset_right = 384.0
+offset_bottom = 1088.0
+theme_override_font_sizes/font_size = 14
+text = "3:8 g68"
+
+[node name="@Label@70" type="Label" parent="Labels" unique_id=2402400]
+offset_left = 512.0
+offset_top = 1088.0
+offset_right = 512.0
+offset_bottom = 1088.0
+theme_override_font_sizes/font_size = 14
+text = "4:8 g69"
+
+[node name="@Label@71" type="Label" parent="Labels" unique_id=1738210636]
+offset_left = 640.0
+offset_top = 1088.0
+offset_right = 640.0
+offset_bottom = 1088.0
+theme_override_font_sizes/font_size = 14
+text = "5:8 g70"
+
+[node name="@Label@72" type="Label" parent="Labels" unique_id=666494428]
+offset_left = 768.0
+offset_top = 1088.0
+offset_right = 768.0
+offset_bottom = 1088.0
+theme_override_font_sizes/font_size = 14
+text = "6:8 g71"
+
+[node name="@Label@73" type="Label" parent="Labels" unique_id=315527823]
+offset_left = 896.0
+offset_top = 1088.0
+offset_right = 896.0
+offset_bottom = 1088.0
+theme_override_font_sizes/font_size = 14
+text = "7:8 g72"
+
+[node name="@Label@74" type="Label" parent="Labels" unique_id=208528134]
+offset_top = 1216.0
+offset_bottom = 1216.0
+theme_override_font_sizes/font_size = 14
+text = "0:9 g73"
+
+[node name="@Label@75" type="Label" parent="Labels" unique_id=762813175]
+offset_top = 1344.0
+offset_bottom = 1344.0
+theme_override_font_sizes/font_size = 14
+text = "0:10 g81"
+
+[node name="@Label@76" type="Label" parent="Labels" unique_id=178129510]
+offset_left = 128.0
+offset_top = 1344.0
+offset_right = 128.0
+offset_bottom = 1344.0
+theme_override_font_sizes/font_size = 14
+text = "1:10 g82"
+
+[node name="@Label@77" type="Label" parent="Labels" unique_id=342925437]
+offset_left = 256.0
+offset_top = 1344.0
+offset_right = 256.0
+offset_bottom = 1344.0
+theme_override_font_sizes/font_size = 14
+text = "2:10 g83"
+
+[node name="@Label@78" type="Label" parent="Labels" unique_id=1966284979]
+offset_left = 384.0
+offset_top = 1344.0
+offset_right = 384.0
+offset_bottom = 1344.0
+theme_override_font_sizes/font_size = 14
+text = "3:10 g84"
+
+[node name="@Label@79" type="Label" parent="Labels" unique_id=1682653698]
+offset_left = 512.0
+offset_top = 1344.0
+offset_right = 512.0
+offset_bottom = 1344.0
+theme_override_font_sizes/font_size = 14
+text = "4:10 g85"
+
+[node name="@Label@80" type="Label" parent="Labels" unique_id=946808616]
+offset_left = 640.0
+offset_top = 1344.0
+offset_right = 640.0
+offset_bottom = 1344.0
+theme_override_font_sizes/font_size = 14
+text = "5:10 g86"
+
+[node name="@Label@81" type="Label" parent="Labels" unique_id=7275569]
+offset_left = 768.0
+offset_top = 1344.0
+offset_right = 768.0
+offset_bottom = 1344.0
+theme_override_font_sizes/font_size = 14
+text = "6:10 g87"
+
+[node name="@Label@82" type="Label" parent="Labels" unique_id=774858322]
+offset_left = 896.0
+offset_top = 1344.0
+offset_right = 896.0
+offset_bottom = 1344.0
+theme_override_font_sizes/font_size = 14
+text = "7:10 g88"
+
+[node name="@Label@83" type="Label" parent="Labels" unique_id=1715273314]
+offset_top = 1600.0
+offset_bottom = 1600.0
+theme_override_font_sizes/font_size = 14
+text = "0:12 g97"
+
+[node name="@Label@84" type="Label" parent="Labels" unique_id=1321689882]
+offset_left = 128.0
+offset_top = 1600.0
+offset_right = 128.0
+offset_bottom = 1600.0
+theme_override_font_sizes/font_size = 14
+text = "1:12 g98"
+
+[node name="@Label@85" type="Label" parent="Labels" unique_id=712995655]
+offset_left = 256.0
+offset_top = 1600.0
+offset_right = 256.0
+offset_bottom = 1600.0
+theme_override_font_sizes/font_size = 14
+text = "2:12 g99"
+
+[node name="@Label@86" type="Label" parent="Labels" unique_id=384261488]
+offset_left = 384.0
+offset_top = 1600.0
+offset_right = 384.0
+offset_bottom = 1600.0
+theme_override_font_sizes/font_size = 14
+text = "3:12 g100"
+
+[node name="@Label@87" type="Label" parent="Labels" unique_id=422446052]
+offset_top = 1728.0
+offset_bottom = 1728.0
+theme_override_font_sizes/font_size = 14
+text = "0:13 g105"
+
+[node name="@Label@88" type="Label" parent="Labels" unique_id=277322071]
+offset_left = 128.0
+offset_top = 1728.0
+offset_right = 128.0
+offset_bottom = 1728.0
+theme_override_font_sizes/font_size = 14
+text = "1:13 g106"
+
+[node name="@Label@89" type="Label" parent="Labels" unique_id=458231160]
+offset_left = 256.0
+offset_top = 1728.0
+offset_right = 256.0
+offset_bottom = 1728.0
+theme_override_font_sizes/font_size = 14
+text = "2:13 g107"
+
+[node name="@Label@90" type="Label" parent="Labels" unique_id=437195509]
+offset_left = 384.0
+offset_top = 1728.0
+offset_right = 384.0
+offset_bottom = 1728.0
+theme_override_font_sizes/font_size = 14
+text = "3:13 g108"
+
+[node name="@Label@91" type="Label" parent="Labels" unique_id=1376430578]
+offset_top = 1856.0
+offset_bottom = 1856.0
+theme_override_font_sizes/font_size = 14
+text = "0:14 g113"
+
+[node name="@Label@92" type="Label" parent="Labels" unique_id=1059430517]
+offset_left = 128.0
+offset_top = 1856.0
+offset_right = 128.0
+offset_bottom = 1856.0
+theme_override_font_sizes/font_size = 14
+text = "1:14 g114"
+
+[node name="@Label@93" type="Label" parent="Labels" unique_id=905576960]
+offset_left = 256.0
+offset_top = 1856.0
+offset_right = 256.0
+offset_bottom = 1856.0
+theme_override_font_sizes/font_size = 14
+text = "2:14 g115"
+
+[node name="@Label@94" type="Label" parent="Labels" unique_id=260991416]
+offset_left = 384.0
+offset_top = 1856.0
+offset_right = 384.0
+offset_bottom = 1856.0
+theme_override_font_sizes/font_size = 14
+text = "3:14 g116"
+
+[node name="@Label@95" type="Label" parent="Labels" unique_id=1808744024]
+offset_left = 512.0
+offset_top = 1856.0
+offset_right = 512.0
+offset_bottom = 1856.0
+theme_override_font_sizes/font_size = 14
+text = "4:14 g117"
+
+[node name="@Label@96" type="Label" parent="Labels" unique_id=541719832]
+offset_left = 640.0
+offset_top = 1856.0
+offset_right = 640.0
+offset_bottom = 1856.0
+theme_override_font_sizes/font_size = 14
+text = "5:14 g118"
+
+[node name="@Label@97" type="Label" parent="Labels" unique_id=981104701]
+offset_left = 768.0
+offset_top = 1856.0
+offset_right = 768.0
+offset_bottom = 1856.0
+theme_override_font_sizes/font_size = 14
+text = "6:14 g119"
+
+[node name="@Label@98" type="Label" parent="Labels" unique_id=382993959]
+offset_left = 896.0
+offset_top = 1856.0
+offset_right = 896.0
+offset_bottom = 1856.0
+theme_override_font_sizes/font_size = 14
+text = "7:14 g120"
+
+[node name="@Label@99" type="Label" parent="Labels" unique_id=2046800042]
+offset_top = 1984.0
+offset_bottom = 1984.0
+theme_override_font_sizes/font_size = 14
+text = "0:15 g121"
+
+[node name="@Label@100" type="Label" parent="Labels" unique_id=1939229754]
+offset_left = 128.0
+offset_top = 1984.0
+offset_right = 128.0
+offset_bottom = 1984.0
+theme_override_font_sizes/font_size = 14
+text = "1:15 g122"
+
+[node name="@Label@101" type="Label" parent="Labels" unique_id=1114117492]
+offset_top = 2112.0
+offset_bottom = 2112.0
+theme_override_font_sizes/font_size = 14
+text = "0:16 g129"
+
+[node name="@Label@102" type="Label" parent="Labels" unique_id=339417586]
+offset_left = 128.0
+offset_top = 2112.0
+offset_right = 128.0
+offset_bottom = 2112.0
+theme_override_font_sizes/font_size = 14
+text = "1:16 g130"
+
+[node name="@Label@103" type="Label" parent="Labels" unique_id=1200064600]
+offset_left = 256.0
+offset_top = 2112.0
+offset_right = 256.0
+offset_bottom = 2112.0
+theme_override_font_sizes/font_size = 14
+text = "2:16 g131"
+
+[node name="@Label@104" type="Label" parent="Labels" unique_id=825126912]
+offset_left = 640.0
+offset_top = 2240.0
+offset_right = 640.0
+offset_bottom = 2240.0
+theme_override_font_sizes/font_size = 14
+text = "5:17 g142"
+
+[node name="@Label@105" type="Label" parent="Labels" unique_id=577550081]
+offset_left = 768.0
+offset_top = 2240.0
+offset_right = 768.0
+offset_bottom = 2240.0
+theme_override_font_sizes/font_size = 14
+text = "6:17 g143"
+
+[node name="@Label@106" type="Label" parent="Labels" unique_id=1334165619]
+offset_left = 896.0
+offset_top = 2240.0
+offset_right = 896.0
+offset_bottom = 2240.0
+theme_override_font_sizes/font_size = 14
+text = "7:17 g144"
+
+[node name="@Label@107" type="Label" parent="Labels" unique_id=458665930]
+offset_top = 2368.0
+offset_bottom = 2368.0
+theme_override_font_sizes/font_size = 14
+text = "0:18 g145"
+
+[node name="@Label@108" type="Label" parent="Labels" unique_id=668787126]
+offset_left = 128.0
+offset_top = 2368.0
+offset_right = 128.0
+offset_bottom = 2368.0
+theme_override_font_sizes/font_size = 14
+text = "1:18 g146"
+
+[node name="@Label@109" type="Label" parent="Labels" unique_id=1780144231]
+offset_left = 256.0
+offset_top = 2368.0
+offset_right = 256.0
+offset_bottom = 2368.0
+theme_override_font_sizes/font_size = 14
+text = "2:18 g147"
+
+[node name="@Label@110" type="Label" parent="Labels" unique_id=1297862152]
+offset_left = 384.0
+offset_top = 2368.0
+offset_right = 384.0
+offset_bottom = 2368.0
+theme_override_font_sizes/font_size = 14
+text = "3:18 g148"
+
+[node name="@Label@111" type="Label" parent="Labels" unique_id=152325657]
+offset_left = 768.0
+offset_top = 2368.0
+offset_right = 768.0
+offset_bottom = 2368.0
+theme_override_font_sizes/font_size = 14
+text = "6:18 g151"
+
+[node name="@Label@112" type="Label" parent="Labels" unique_id=1869903929]
+offset_left = 896.0
+offset_top = 2368.0
+offset_right = 896.0
+offset_bottom = 2368.0
+theme_override_font_sizes/font_size = 14
+text = "7:18 g152"
+
+[node name="@Label@113" type="Label" parent="Labels" unique_id=816325460]
+offset_top = 2496.0
+offset_bottom = 2496.0
+theme_override_font_sizes/font_size = 14
+text = "0:19 g153"
+
+[node name="@Label@114" type="Label" parent="Labels" unique_id=1633842070]
+offset_left = 128.0
+offset_top = 2496.0
+offset_right = 128.0
+offset_bottom = 2496.0
+theme_override_font_sizes/font_size = 14
+text = "1:19 g154"
+
+[node name="@Label@115" type="Label" parent="Labels" unique_id=1426626164]
+offset_left = 256.0
+offset_top = 2496.0
+offset_right = 256.0
+offset_bottom = 2496.0
+theme_override_font_sizes/font_size = 14
+text = "2:19 g155"
+
+[node name="@Label@116" type="Label" parent="Labels" unique_id=1659946369]
+offset_left = 384.0
+offset_top = 2496.0
+offset_right = 384.0
+offset_bottom = 2496.0
+theme_override_font_sizes/font_size = 14
+text = "3:19 g156"
+
+[node name="@Label@117" type="Label" parent="Labels" unique_id=1817698861]
+offset_left = 512.0
+offset_top = 2496.0
+offset_right = 512.0
+offset_bottom = 2496.0
+theme_override_font_sizes/font_size = 14
+text = "4:19 g157"
+
+[node name="@Label@118" type="Label" parent="Labels" unique_id=688332591]
+offset_left = 640.0
+offset_top = 2496.0
+offset_right = 640.0
+offset_bottom = 2496.0
+theme_override_font_sizes/font_size = 14
+text = "5:19 g158"
+
+[node name="@Label@119" type="Label" parent="Labels" unique_id=197616277]
+offset_left = 768.0
+offset_top = 2496.0
+offset_right = 768.0
+offset_bottom = 2496.0
+theme_override_font_sizes/font_size = 14
+text = "6:19 g159"
+
+[node name="@Label@120" type="Label" parent="Labels" unique_id=2015916930]
+offset_left = 896.0
+offset_top = 2496.0
+offset_right = 896.0
+offset_bottom = 2496.0
+theme_override_font_sizes/font_size = 14
+text = "7:19 g160"
+
+[node name="@Label@121" type="Label" parent="Labels" unique_id=992233335]
+offset_top = 2624.0
+offset_bottom = 2624.0
+theme_override_font_sizes/font_size = 14
+text = "0:20 g161"
+
+[node name="@Label@122" type="Label" parent="Labels" unique_id=274697214]
+offset_left = 128.0
+offset_top = 2624.0
+offset_right = 128.0
+offset_bottom = 2624.0
+theme_override_font_sizes/font_size = 14
+text = "1:20 g162"
+
+[node name="@Label@123" type="Label" parent="Labels" unique_id=147962052]
+offset_left = 256.0
+offset_top = 2624.0
+offset_right = 256.0
+offset_bottom = 2624.0
+theme_override_font_sizes/font_size = 14
+text = "2:20 g163"
+
+[node name="@Label@124" type="Label" parent="Labels" unique_id=1912798630]
+offset_left = 384.0
+offset_top = 2624.0
+offset_right = 384.0
+offset_bottom = 2624.0
+theme_override_font_sizes/font_size = 14
+text = "3:20 g164"
+
+[node name="@Label@125" type="Label" parent="Labels" unique_id=570004471]
+offset_left = 512.0
+offset_top = 2624.0
+offset_right = 512.0
+offset_bottom = 2624.0
+theme_override_font_sizes/font_size = 14
+text = "4:20 g165"
+
+[node name="@Label@126" type="Label" parent="Labels" unique_id=2000318250]
+offset_left = 640.0
+offset_top = 2624.0
+offset_right = 640.0
+offset_bottom = 2624.0
+theme_override_font_sizes/font_size = 14
+text = "5:20 g166"
+
+[node name="@Label@127" type="Label" parent="Labels" unique_id=333754630]
+offset_left = 768.0
+offset_top = 2624.0
+offset_right = 768.0
+offset_bottom = 2624.0
+theme_override_font_sizes/font_size = 14
+text = "6:20 g167"
+
+[node name="@Label@128" type="Label" parent="Labels" unique_id=1733328055]
+offset_left = 896.0
+offset_top = 2624.0
+offset_right = 896.0
+offset_bottom = 2624.0
+theme_override_font_sizes/font_size = 14
+text = "7:20 g168"
+
+[node name="@Label@129" type="Label" parent="Labels" unique_id=468362910]
+offset_top = 2752.0
+offset_bottom = 2752.0
+theme_override_font_sizes/font_size = 14
+text = "0:21 g169"
+
+[node name="@Label@130" type="Label" parent="Labels" unique_id=740293190]
+offset_left = 128.0
+offset_top = 2752.0
+offset_right = 128.0
+offset_bottom = 2752.0
+theme_override_font_sizes/font_size = 14
+text = "1:21 g170"
+
+[node name="@Label@131" type="Label" parent="Labels" unique_id=2114511535]
+offset_left = 256.0
+offset_top = 2752.0
+offset_right = 256.0
+offset_bottom = 2752.0
+theme_override_font_sizes/font_size = 14
+text = "2:21 g171"
+
+[node name="@Label@132" type="Label" parent="Labels" unique_id=731623427]
+offset_left = 384.0
+offset_top = 2752.0
+offset_right = 384.0
+offset_bottom = 2752.0
+theme_override_font_sizes/font_size = 14
+text = "3:21 g172"
+
+[node name="@Label@133" type="Label" parent="Labels" unique_id=1801915662]
+offset_left = 512.0
+offset_top = 2752.0
+offset_right = 512.0
+offset_bottom = 2752.0
+theme_override_font_sizes/font_size = 14
+text = "4:21 g173"
+
+[node name="@Label@134" type="Label" parent="Labels" unique_id=1476408213]
+offset_left = 640.0
+offset_top = 2752.0
+offset_right = 640.0
+offset_bottom = 2752.0
+theme_override_font_sizes/font_size = 14
+text = "5:21 g174"
+
+[node name="@Label@135" type="Label" parent="Labels" unique_id=11501088]
+offset_left = 768.0
+offset_top = 2752.0
+offset_right = 768.0
+offset_bottom = 2752.0
+theme_override_font_sizes/font_size = 14
+text = "6:21 g175"
+
+[node name="@Label@136" type="Label" parent="Labels" unique_id=970094244]
+offset_left = 896.0
+offset_top = 2752.0
+offset_right = 896.0
+offset_bottom = 2752.0
+theme_override_font_sizes/font_size = 14
+text = "7:21 g176"
+
+[node name="@Label@137" type="Label" parent="Labels" unique_id=589277001]
+offset_top = 2880.0
+offset_bottom = 2880.0
+theme_override_font_sizes/font_size = 14
+text = "0:22 g177"
+
+[node name="@Label@138" type="Label" parent="Labels" unique_id=103025867]
+offset_left = 128.0
+offset_top = 2880.0
+offset_right = 128.0
+offset_bottom = 2880.0
+theme_override_font_sizes/font_size = 14
+text = "1:22 g178"
+
+[node name="@Label@139" type="Label" parent="Labels" unique_id=255296576]
+offset_left = 256.0
+offset_top = 2880.0
+offset_right = 256.0
+offset_bottom = 2880.0
+theme_override_font_sizes/font_size = 14
+text = "2:22 g179"
+
+[node name="@Label@140" type="Label" parent="Labels" unique_id=1678753423]
+offset_left = 384.0
+offset_top = 2880.0
+offset_right = 384.0
+offset_bottom = 2880.0
+theme_override_font_sizes/font_size = 14
+text = "3:22 g180"
+
+[node name="@Label@141" type="Label" parent="Labels" unique_id=1283617703]
+offset_left = 512.0
+offset_top = 2880.0
+offset_right = 512.0
+offset_bottom = 2880.0
+theme_override_font_sizes/font_size = 14
+text = "4:22 g181"
+
+[node name="@Label@142" type="Label" parent="Labels" unique_id=866497935]
+offset_left = 640.0
+offset_top = 2880.0
+offset_right = 640.0
+offset_bottom = 2880.0
+theme_override_font_sizes/font_size = 14
+text = "5:22 g182"
+
+[node name="@Label@143" type="Label" parent="Labels" unique_id=819526028]
+offset_left = 768.0
+offset_top = 2880.0
+offset_right = 768.0
+offset_bottom = 2880.0
+theme_override_font_sizes/font_size = 14
+text = "6:22 g183"
+
+[node name="@Label@144" type="Label" parent="Labels" unique_id=1391695808]
+offset_left = 896.0
+offset_top = 2880.0
+offset_right = 896.0
+offset_bottom = 2880.0
+theme_override_font_sizes/font_size = 14
+text = "7:22 g184"
+
+[node name="@Label@145" type="Label" parent="Labels" unique_id=1757566821]
+offset_left = 384.0
+offset_top = 3008.0
+offset_right = 384.0
+offset_bottom = 3008.0
+theme_override_font_sizes/font_size = 14
+text = "3:23 g188"
+
+[node name="@Label@146" type="Label" parent="Labels" unique_id=234635321]
+offset_left = 512.0
+offset_top = 3008.0
+offset_right = 512.0
+offset_bottom = 3008.0
+theme_override_font_sizes/font_size = 14
+text = "4:23 g189"
+
+[node name="@Label@147" type="Label" parent="Labels" unique_id=514683477]
+offset_left = 640.0
+offset_top = 3008.0
+offset_right = 640.0
+offset_bottom = 3008.0
+theme_override_font_sizes/font_size = 14
+text = "5:23 g190"
+
+[node name="@Label@148" type="Label" parent="Labels" unique_id=758913931]
+offset_left = 768.0
+offset_top = 3008.0
+offset_right = 768.0
+offset_bottom = 3008.0
+theme_override_font_sizes/font_size = 14
+text = "6:23 g191"
+
+[node name="@Label@149" type="Label" parent="Labels" unique_id=1600112977]
+offset_left = 1280.0
+offset_top = 192.0
+offset_right = 1280.0
+offset_bottom = 192.0
+theme_override_font_sizes/font_size = 14
+text = "g22 w1.00"
+
+[node name="@Label@150" type="Label" parent="Labels" unique_id=1399342305]
+offset_left = 1280.0
+offset_top = 212.0
+offset_right = 1280.0
+offset_bottom = 212.0
+theme_override_font_sizes/font_size = 14
+text = "00000000"
+
+[node name="@Label@151" type="Label" parent="Labels" unique_id=847631056]
+offset_left = 2176.0
+offset_top = 192.0
+offset_right = 2176.0
+offset_bottom = 192.0
+theme_override_font_sizes/font_size = 14
+text = "g16 w1.00"
+
+[node name="@Label@152" type="Label" parent="Labels" unique_id=191060873]
+offset_left = 2176.0
+offset_top = 212.0
+offset_right = 2176.0
+offset_bottom = 212.0
+theme_override_font_sizes/font_size = 14
+text = "00000010"
+
+[node name="@Label@153" type="Label" parent="Labels" unique_id=1266636282]
+offset_left = 3072.0
+offset_top = 192.0
+offset_right = 3072.0
+offset_bottom = 192.0
+theme_override_font_sizes/font_size = 14
+text = "g6 w1.00"
+
+[node name="@Label@154" type="Label" parent="Labels" unique_id=1252564454]
+offset_left = 3072.0
+offset_top = 212.0
+offset_right = 3072.0
+offset_bottom = 212.0
+theme_override_font_sizes/font_size = 14
+text = "00001000"
+
+[node name="@Label@155" type="Label" parent="Labels" unique_id=740349003]
+offset_left = 3968.0
+offset_top = 192.0
+offset_right = 3968.0
+offset_bottom = 192.0
+theme_override_font_sizes/font_size = 14
+text = "g54 w1.00"
+
+[node name="@Label@156" type="Label" parent="Labels" unique_id=1764493925]
+offset_left = 3968.0
+offset_top = 212.0
+offset_right = 3968.0
+offset_bottom = 212.0
+theme_override_font_sizes/font_size = 14
+text = "00001010"
+
+[node name="@Label@157" type="Label" parent="Labels" unique_id=1802270168]
+offset_left = 4864.0
+offset_top = 192.0
+offset_right = 4864.0
+offset_bottom = 192.0
+theme_override_font_sizes/font_size = 14
+text = "g28 w1.00"
+
+[node name="@Label@158" type="Label" parent="Labels" unique_id=2053703784]
+offset_left = 4864.0
+offset_top = 212.0
+offset_right = 4864.0
+offset_bottom = 212.0
+theme_override_font_sizes/font_size = 14
+text = "00001011"
+
+[node name="@Label@159" type="Label" parent="Labels" unique_id=352253498]
+offset_left = 5760.0
+offset_top = 192.0
+offset_right = 5760.0
+offset_bottom = 192.0
+theme_override_font_sizes/font_size = 14
+text = "g8 w1.00"
+
+[node name="@Label@160" type="Label" parent="Labels" unique_id=57825801]
+offset_left = 5760.0
+offset_top = 212.0
+offset_right = 5760.0
+offset_bottom = 212.0
+theme_override_font_sizes/font_size = 14
+text = "00010000"
+
+[node name="@Label@161" type="Label" parent="Labels" unique_id=376931697]
+offset_left = 1280.0
+offset_top = 576.0
+offset_right = 1280.0
+offset_bottom = 576.0
+theme_override_font_sizes/font_size = 14
+text = "g55 w1.00"
+
+[node name="@Label@162" type="Label" parent="Labels" unique_id=932095057]
+offset_left = 1280.0
+offset_top = 596.0
+offset_right = 1280.0
+offset_bottom = 596.0
+theme_override_font_sizes/font_size = 14
+text = "00010010"
+
+[node name="@Label@163" type="Label" parent="Labels" unique_id=1181239846]
+offset_left = 2176.0
+offset_top = 576.0
+offset_right = 2176.0
+offset_bottom = 576.0
+theme_override_font_sizes/font_size = 14
+text = "g26 w1.00"
+
+[node name="@Label@164" type="Label" parent="Labels" unique_id=269139030]
+offset_left = 2176.0
+offset_top = 596.0
+offset_right = 2176.0
+offset_bottom = 596.0
+theme_override_font_sizes/font_size = 14
+text = "00010110"
+
+[node name="@Label@165" type="Label" parent="Labels" unique_id=1638691622]
+offset_left = 3072.0
+offset_top = 576.0
+offset_right = 3072.0
+offset_bottom = 576.0
+theme_override_font_sizes/font_size = 14
+text = "g7 w1.00"
+
+[node name="@Label@166" type="Label" parent="Labels" unique_id=842205241]
+offset_left = 3072.0
+offset_top = 596.0
+offset_right = 3072.0
+offset_bottom = 596.0
+theme_override_font_sizes/font_size = 14
+text = "00011000"
+
+[node name="@Label@167" type="Label" parent="Labels" unique_id=1601224604]
+offset_left = 3968.0
+offset_top = 576.0
+offset_right = 3968.0
+offset_bottom = 576.0
+theme_override_font_sizes/font_size = 14
+text = "g49 w1.00"
+
+[node name="@Label@168" type="Label" parent="Labels" unique_id=1200491981]
+offset_left = 3968.0
+offset_top = 596.0
+offset_right = 3968.0
+offset_bottom = 596.0
+theme_override_font_sizes/font_size = 14
+text = "00011010"
+
+[node name="@Label@169" type="Label" parent="Labels" unique_id=763370846]
+offset_left = 4864.0
+offset_top = 576.0
+offset_right = 4864.0
+offset_bottom = 576.0
+theme_override_font_sizes/font_size = 14
+text = "g52 w1.00"
+
+[node name="@Label@170" type="Label" parent="Labels" unique_id=204482553]
+offset_left = 4864.0
+offset_top = 596.0
+offset_right = 4864.0
+offset_bottom = 596.0
+theme_override_font_sizes/font_size = 14
+text = "00011011"
+
+[node name="@Label@171" type="Label" parent="Labels" unique_id=336790915]
+offset_left = 5760.0
+offset_top = 576.0
+offset_right = 5760.0
+offset_bottom = 576.0
+theme_override_font_sizes/font_size = 14
+text = "g53 w1.00"
+
+[node name="@Label@172" type="Label" parent="Labels" unique_id=1432063833]
+offset_left = 5760.0
+offset_top = 596.0
+offset_right = 5760.0
+offset_bottom = 596.0
+theme_override_font_sizes/font_size = 14
+text = "00011110"
+
+[node name="@Label@173" type="Label" parent="Labels" unique_id=898399590]
+offset_left = 1280.0
+offset_top = 960.0
+offset_right = 1280.0
+offset_bottom = 960.0
+theme_override_font_sizes/font_size = 14
+text = "g43 w1.00"
+
+[node name="@Label@174" type="Label" parent="Labels" unique_id=165751582]
+offset_left = 1280.0
+offset_top = 980.0
+offset_right = 1280.0
+offset_bottom = 980.0
+theme_override_font_sizes/font_size = 14
+text = "00011111"
+
+[node name="@Label@175" type="Label" parent="Labels" unique_id=235344154]
+offset_left = 2176.0
+offset_top = 960.0
+offset_right = 2176.0
+offset_bottom = 960.0
+theme_override_font_sizes/font_size = 14
+text = "g32 w1.00"
+
+[node name="@Label@176" type="Label" parent="Labels" unique_id=1176765163]
+offset_left = 2176.0
+offset_top = 980.0
+offset_right = 2176.0
+offset_bottom = 980.0
+theme_override_font_sizes/font_size = 14
+text = "01000000"
+
+[node name="@Label@177" type="Label" parent="Labels" unique_id=1478504727]
+offset_left = 3072.0
+offset_top = 960.0
+offset_right = 3072.0
+offset_bottom = 960.0
+theme_override_font_sizes/font_size = 14
+text = "g24 w1.00"
+
+[node name="@Label@178" type="Label" parent="Labels" unique_id=204577074]
+offset_left = 3072.0
+offset_top = 980.0
+offset_right = 3072.0
+offset_bottom = 980.0
+theme_override_font_sizes/font_size = 14
+text = "01000010"
+
+[node name="@Label@179" type="Label" parent="Labels" unique_id=1203819900]
+offset_left = 3968.0
+offset_top = 960.0
+offset_right = 3968.0
+offset_bottom = 960.0
+theme_override_font_sizes/font_size = 14
+text = "g65 w1.00"
+
+[node name="@Label@180" type="Label" parent="Labels" unique_id=1872883187]
+offset_left = 3968.0
+offset_top = 980.0
+offset_right = 3968.0
+offset_bottom = 980.0
+theme_override_font_sizes/font_size = 14
+text = "01001000"
+
+[node name="@Label@181" type="Label" parent="Labels" unique_id=1085132632]
+offset_left = 4864.0
+offset_top = 960.0
+offset_right = 4864.0
+offset_bottom = 960.0
+theme_override_font_sizes/font_size = 14
+text = "g57 w1.00"
+
+[node name="@Label@182" type="Label" parent="Labels" unique_id=1193126589]
+offset_left = 4864.0
+offset_top = 980.0
+offset_right = 4864.0
+offset_bottom = 980.0
+theme_override_font_sizes/font_size = 14
+text = "01001010"
+
+[node name="@Label@183" type="Label" parent="Labels" unique_id=353421]
+offset_left = 5760.0
+offset_top = 960.0
+offset_right = 5760.0
+offset_bottom = 960.0
+theme_override_font_sizes/font_size = 14
+text = "g58 w1.00"
+
+[node name="@Label@184" type="Label" parent="Labels" unique_id=79127895]
+offset_left = 5760.0
+offset_top = 980.0
+offset_right = 5760.0
+offset_bottom = 980.0
+theme_override_font_sizes/font_size = 14
+text = "01001011"
+
+[node name="@Label@185" type="Label" parent="Labels" unique_id=602534679]
+offset_left = 1280.0
+offset_top = 1344.0
+offset_right = 1280.0
+offset_bottom = 1344.0
+theme_override_font_sizes/font_size = 14
+text = "g67 w1.00"
+
+[node name="@Label@186" type="Label" parent="Labels" unique_id=1371788825]
+offset_left = 1280.0
+offset_top = 1364.0
+offset_right = 1280.0
+offset_bottom = 1364.0
+theme_override_font_sizes/font_size = 14
+text = "01010000"
+
+[node name="@Label@187" type="Label" parent="Labels" unique_id=1855003790]
+offset_left = 2176.0
+offset_top = 1344.0
+offset_right = 2176.0
+offset_bottom = 1344.0
+theme_override_font_sizes/font_size = 14
+text = "g56 w1.00"
+
+[node name="@Label@188" type="Label" parent="Labels" unique_id=35939453]
+offset_left = 2176.0
+offset_top = 1364.0
+offset_right = 2176.0
+offset_bottom = 1364.0
+theme_override_font_sizes/font_size = 14
+text = "01010010"
+
+[node name="@Label@189" type="Label" parent="Labels" unique_id=1576286364]
+offset_left = 3072.0
+offset_top = 1344.0
+offset_right = 3072.0
+offset_bottom = 1344.0
+theme_override_font_sizes/font_size = 14
+text = "g59 w1.00"
+
+[node name="@Label@190" type="Label" parent="Labels" unique_id=1948381184]
+offset_left = 3072.0
+offset_top = 1364.0
+offset_right = 3072.0
+offset_bottom = 1364.0
+theme_override_font_sizes/font_size = 14
+text = "01010110"
+
+[node name="@Label@191" type="Label" parent="Labels" unique_id=184503706]
+offset_left = 3968.0
+offset_top = 1344.0
+offset_right = 3968.0
+offset_bottom = 1344.0
+theme_override_font_sizes/font_size = 14
+text = "g66 w1.00"
+
+[node name="@Label@192" type="Label" parent="Labels" unique_id=1211472638]
+offset_left = 3968.0
+offset_top = 1364.0
+offset_right = 3968.0
+offset_bottom = 1364.0
+theme_override_font_sizes/font_size = 14
+text = "01011000"
+
+[node name="@Label@193" type="Label" parent="Labels" unique_id=1174037475]
+offset_left = 4864.0
+offset_top = 1344.0
+offset_right = 4864.0
+offset_bottom = 1344.0
+theme_override_font_sizes/font_size = 14
+text = "g5 w1.00"
+
+[node name="@Label@194" type="Label" parent="Labels" unique_id=1986279130]
+offset_left = 4864.0
+offset_top = 1364.0
+offset_right = 4864.0
+offset_bottom = 1364.0
+theme_override_font_sizes/font_size = 14
+text = "01011010"
+
+[node name="@Label@195" type="Label" parent="Labels" unique_id=904498916]
+offset_left = 5760.0
+offset_top = 1344.0
+offset_right = 5760.0
+offset_bottom = 1344.0
+theme_override_font_sizes/font_size = 14
+text = "g71 w1.00"
+
+[node name="@Label@196" type="Label" parent="Labels" unique_id=1217287453]
+offset_left = 5760.0
+offset_top = 1364.0
+offset_right = 5760.0
+offset_bottom = 1364.0
+theme_override_font_sizes/font_size = 14
+text = "01011011"
+
+[node name="@Label@197" type="Label" parent="Labels" unique_id=1403349863]
+offset_left = 1280.0
+offset_top = 1728.0
+offset_right = 1280.0
+offset_bottom = 1728.0
+theme_override_font_sizes/font_size = 14
+text = "g68 w1.00"
+
+[node name="@Label@198" type="Label" parent="Labels" unique_id=556177668]
+offset_left = 1280.0
+offset_top = 1748.0
+offset_right = 1280.0
+offset_bottom = 1748.0
+theme_override_font_sizes/font_size = 14
+text = "01011110"
+
+[node name="@Label@199" type="Label" parent="Labels" unique_id=5286946]
+offset_left = 2176.0
+offset_top = 1728.0
+offset_right = 2176.0
+offset_bottom = 1728.0
+theme_override_font_sizes/font_size = 14
+text = "g31 w1.00"
+
+[node name="@Label@200" type="Label" parent="Labels" unique_id=1420986993]
+offset_left = 2176.0
+offset_top = 1748.0
+offset_right = 2176.0
+offset_bottom = 1748.0
+theme_override_font_sizes/font_size = 14
+text = "01011111"
+
+[node name="@Label@201" type="Label" parent="Labels" unique_id=393487274]
+offset_left = 3072.0
+offset_top = 1728.0
+offset_right = 3072.0
+offset_bottom = 1728.0
+theme_override_font_sizes/font_size = 14
+text = "g12 w1.00"
+
+[node name="@Label@202" type="Label" parent="Labels" unique_id=1022661133]
+offset_left = 3072.0
+offset_top = 1748.0
+offset_right = 3072.0
+offset_bottom = 1748.0
+theme_override_font_sizes/font_size = 14
+text = "01101000"
+
+[node name="@Label@203" type="Label" parent="Labels" unique_id=1516745339]
+offset_left = 3968.0
+offset_top = 1728.0
+offset_right = 3968.0
+offset_bottom = 1728.0
+theme_override_font_sizes/font_size = 14
+text = "g51 w1.00"
+
+[node name="@Label@204" type="Label" parent="Labels" unique_id=373931750]
+offset_left = 3968.0
+offset_top = 1748.0
+offset_right = 3968.0
+offset_bottom = 1748.0
+theme_override_font_sizes/font_size = 14
+text = "01101010"
+
+[node name="@Label@205" type="Label" parent="Labels" unique_id=1407164438]
+offset_left = 4864.0
+offset_top = 1728.0
+offset_right = 4864.0
+offset_bottom = 1728.0
+theme_override_font_sizes/font_size = 14
+text = "g36 w1.00"
+
+[node name="@Label@206" type="Label" parent="Labels" unique_id=673513396]
+offset_left = 5120.0
+offset_top = 1728.0
+offset_right = 5120.0
+offset_bottom = 1728.0
+theme_override_font_sizes/font_size = 14
+text = "g21 w1.00"
+
+[node name="@Label@207" type="Label" parent="Labels" unique_id=749644490]
+offset_left = 4864.0
+offset_top = 1748.0
+offset_right = 4864.0
+offset_bottom = 1748.0
+theme_override_font_sizes/font_size = 14
+text = "01101011"
+
+[node name="@Label@208" type="Label" parent="Labels" unique_id=1207655428]
+offset_left = 5760.0
+offset_top = 1728.0
+offset_right = 5760.0
+offset_bottom = 1728.0
+theme_override_font_sizes/font_size = 14
+text = "g21 w1.00"
+
+[node name="@Label@209" type="Label" parent="Labels" unique_id=1797843624]
+offset_left = 5760.0
+offset_top = 1748.0
+offset_right = 5760.0
+offset_bottom = 1748.0
+theme_override_font_sizes/font_size = 14
+text = "01101111"
+
+[node name="@Label@210" type="Label" parent="Labels" unique_id=271264376]
+offset_left = 1280.0
+offset_top = 2112.0
+offset_right = 1280.0
+offset_bottom = 2112.0
+theme_override_font_sizes/font_size = 14
+text = "g69 w1.00"
+
+[node name="@Label@211" type="Label" parent="Labels" unique_id=1288161397]
+offset_left = 1280.0
+offset_top = 2132.0
+offset_right = 1280.0
+offset_bottom = 2132.0
+theme_override_font_sizes/font_size = 14
+text = "01111000"
+
+[node name="@Label@212" type="Label" parent="Labels" unique_id=1676667034]
+offset_left = 2176.0
+offset_top = 2112.0
+offset_right = 2176.0
+offset_bottom = 2112.0
+theme_override_font_sizes/font_size = 14
+text = "g61 w1.00"
+
+[node name="@Label@213" type="Label" parent="Labels" unique_id=891079185]
+offset_left = 2176.0
+offset_top = 2132.0
+offset_right = 2176.0
+offset_bottom = 2132.0
+theme_override_font_sizes/font_size = 14
+text = "01111010"
+
+[node name="@Label@214" type="Label" parent="Labels" unique_id=1760621622]
+offset_left = 3072.0
+offset_top = 2112.0
+offset_right = 3072.0
+offset_bottom = 2112.0
+theme_override_font_sizes/font_size = 14
+text = "g15 w1.00"
+
+[node name="@Label@215" type="Label" parent="Labels" unique_id=1431605907]
+offset_left = 3072.0
+offset_top = 2132.0
+offset_right = 3072.0
+offset_bottom = 2132.0
+theme_override_font_sizes/font_size = 14
+text = "01111011"
+
+[node name="@Label@216" type="Label" parent="Labels" unique_id=1397477208]
+offset_left = 3968.0
+offset_top = 2112.0
+offset_right = 3968.0
+offset_bottom = 2112.0
+theme_override_font_sizes/font_size = 14
+text = "g72 w1.00"
+
+[node name="@Label@217" type="Label" parent="Labels" unique_id=482535367]
+offset_left = 3968.0
+offset_top = 2132.0
+offset_right = 3968.0
+offset_bottom = 2132.0
+theme_override_font_sizes/font_size = 14
+text = "01111110"
+
+[node name="@Label@218" type="Label" parent="Labels" unique_id=2068648890]
+offset_left = 4864.0
+offset_top = 2112.0
+offset_right = 4864.0
+offset_bottom = 2112.0
+theme_override_font_sizes/font_size = 14
+text = "g44 w1.00"
+
+[node name="@Label@219" type="Label" parent="Labels" unique_id=1308626525]
+offset_left = 5120.0
+offset_top = 2112.0
+offset_right = 5120.0
+offset_bottom = 2112.0
+theme_override_font_sizes/font_size = 14
+text = "g29 w1.00"
+
+[node name="@Label@220" type="Label" parent="Labels" unique_id=260359945]
+offset_left = 4864.0
+offset_top = 2132.0
+offset_right = 4864.0
+offset_bottom = 2132.0
+theme_override_font_sizes/font_size = 14
+text = "01111111"
+
+[node name="@Label@221" type="Label" parent="Labels" unique_id=77932619]
+offset_left = 5760.0
+offset_top = 2112.0
+offset_right = 5760.0
+offset_bottom = 2112.0
+theme_override_font_sizes/font_size = 14
+text = "g10 w1.00"
+
+[node name="@Label@222" type="Label" parent="Labels" unique_id=1429405472]
+offset_left = 5760.0
+offset_top = 2132.0
+offset_right = 5760.0
+offset_bottom = 2132.0
+theme_override_font_sizes/font_size = 14
+text = "11010000"
+
+[node name="@Label@223" type="Label" parent="Labels" unique_id=915775490]
+offset_left = 1280.0
+offset_top = 2496.0
+offset_right = 1280.0
+offset_bottom = 2496.0
+theme_override_font_sizes/font_size = 14
+text = "g50 w1.00"
+
+[node name="@Label@224" type="Label" parent="Labels" unique_id=1867268566]
+offset_left = 1280.0
+offset_top = 2516.0
+offset_right = 1280.0
+offset_bottom = 2516.0
+theme_override_font_sizes/font_size = 14
+text = "11010010"
+
+[node name="@Label@225" type="Label" parent="Labels" unique_id=1334169146]
+offset_left = 2176.0
+offset_top = 2496.0
+offset_right = 2176.0
+offset_bottom = 2496.0
+theme_override_font_sizes/font_size = 14
+text = "g17 w1.00"
+
+[node name="@Label@226" type="Label" parent="Labels" unique_id=1944600816]
+offset_left = 2432.0
+offset_top = 2496.0
+offset_right = 2432.0
+offset_bottom = 2496.0
+theme_override_font_sizes/font_size = 14
+text = "g34 w0.16"
+
+[node name="@Label@227" type="Label" parent="Labels" unique_id=729926937]
+offset_left = 2176.0
+offset_top = 2516.0
+offset_right = 2176.0
+offset_bottom = 2516.0
+theme_override_font_sizes/font_size = 14
+text = "11010110"
+
+[node name="@Label@228" type="Label" parent="Labels" unique_id=2071199147]
+offset_left = 3072.0
+offset_top = 2496.0
+offset_right = 3072.0
+offset_bottom = 2496.0
+theme_override_font_sizes/font_size = 14
+text = "g34 w1.00"
+
+[node name="@Label@229" type="Label" parent="Labels" unique_id=2071877227]
+offset_left = 3072.0
+offset_top = 2516.0
+offset_right = 3072.0
+offset_bottom = 2516.0
+theme_override_font_sizes/font_size = 14
+text = "11010111"
+
+[node name="@Label@230" type="Label" parent="Labels" unique_id=2116232537]
+offset_left = 3968.0
+offset_top = 2496.0
+offset_right = 3968.0
+offset_bottom = 2496.0
+theme_override_font_sizes/font_size = 14
+text = "g70 w1.00"
+
+[node name="@Label@231" type="Label" parent="Labels" unique_id=1341265545]
+offset_left = 3968.0
+offset_top = 2516.0
+offset_right = 3968.0
+offset_bottom = 2516.0
+theme_override_font_sizes/font_size = 14
+text = "11011000"
+
+[node name="@Label@232" type="Label" parent="Labels" unique_id=1437628165]
+offset_left = 4864.0
+offset_top = 2496.0
+offset_right = 4864.0
+offset_bottom = 2496.0
+theme_override_font_sizes/font_size = 14
+text = "g60 w1.00"
+
+[node name="@Label@233" type="Label" parent="Labels" unique_id=15259029]
+offset_left = 4864.0
+offset_top = 2516.0
+offset_right = 4864.0
+offset_bottom = 2516.0
+theme_override_font_sizes/font_size = 14
+text = "11011010"
+
+[node name="@Label@234" type="Label" parent="Labels" unique_id=1362341273]
+offset_left = 5760.0
+offset_top = 2496.0
+offset_right = 5760.0
+offset_bottom = 2496.0
+theme_override_font_sizes/font_size = 14
+text = "g73 w1.00"
+
+[node name="@Label@235" type="Label" parent="Labels" unique_id=2024502843]
+offset_left = 5760.0
+offset_top = 2516.0
+offset_right = 5760.0
+offset_bottom = 2516.0
+theme_override_font_sizes/font_size = 14
+text = "11011011"
+
+[node name="@Label@236" type="Label" parent="Labels" unique_id=2046647579]
+offset_left = 1280.0
+offset_top = 2880.0
+offset_right = 1280.0
+offset_bottom = 2880.0
+theme_override_font_sizes/font_size = 14
+text = "g14 w1.00"
+
+[node name="@Label@237" type="Label" parent="Labels" unique_id=1184483298]
+offset_left = 1280.0
+offset_top = 2900.0
+offset_right = 1280.0
+offset_bottom = 2900.0
+theme_override_font_sizes/font_size = 14
+text = "11011110"
+
+[node name="@Label@238" type="Label" parent="Labels" unique_id=1796239976]
+offset_left = 2176.0
+offset_top = 2880.0
+offset_right = 2176.0
+offset_bottom = 2880.0
+theme_override_font_sizes/font_size = 14
+text = "g42 w1.00"
+
+[node name="@Label@239" type="Label" parent="Labels" unique_id=1166108644]
+offset_left = 2432.0
+offset_top = 2880.0
+offset_right = 2432.0
+offset_bottom = 2880.0
+theme_override_font_sizes/font_size = 14
+text = "g25 w1.00"
+
+[node name="@Label@240" type="Label" parent="Labels" unique_id=2009575708]
+offset_left = 2176.0
+offset_top = 2900.0
+offset_right = 2176.0
+offset_bottom = 2900.0
+theme_override_font_sizes/font_size = 14
+text = "11011111"
+
+[node name="@Label@241" type="Label" parent="Labels" unique_id=2058111433]
+offset_left = 3072.0
+offset_top = 2880.0
+offset_right = 3072.0
+offset_bottom = 2880.0
+theme_override_font_sizes/font_size = 14
+text = "g21 w1.00"
+
+[node name="@Label@242" type="Label" parent="Labels" unique_id=1386039736]
+offset_left = 3072.0
+offset_top = 2900.0
+offset_right = 3072.0
+offset_bottom = 2900.0
+theme_override_font_sizes/font_size = 14
+text = "11101011"
+
+[node name="@Label@243" type="Label" parent="Labels" unique_id=1610637871]
+offset_left = 3968.0
+offset_top = 2880.0
+offset_right = 3968.0
+offset_bottom = 2880.0
+theme_override_font_sizes/font_size = 14
+text = "g21 w1.00"
+
+[node name="@Label@244" type="Label" parent="Labels" unique_id=1619801580]
+offset_left = 3968.0
+offset_top = 2900.0
+offset_right = 3968.0
+offset_bottom = 2900.0
+theme_override_font_sizes/font_size = 14
+text = "11101111"
+
+[node name="@Label@245" type="Label" parent="Labels" unique_id=1546993644]
+offset_left = 4864.0
+offset_top = 2880.0
+offset_right = 4864.0
+offset_bottom = 2880.0
+theme_override_font_sizes/font_size = 14
+text = "g81 w1.00"
+
+[node name="@Label@246" type="Label" parent="Labels" unique_id=1384313682]
+offset_left = 5120.0
+offset_top = 2880.0
+offset_right = 5120.0
+offset_bottom = 2880.0
+theme_override_font_sizes/font_size = 14
+text = "g88 w0.17"
+
+[node name="@Label@247" type="Label" parent="Labels" unique_id=1350772723]
+offset_left = 5376.0
+offset_top = 2880.0
+offset_right = 5376.0
+offset_bottom = 2880.0
+theme_override_font_sizes/font_size = 14
+text = "g84 w0.13"
+
+[node name="@Label@248" type="Label" parent="Labels" unique_id=987389300]
+offset_left = 5632.0
+offset_top = 2880.0
+offset_right = 5632.0
+offset_bottom = 2880.0
+theme_override_font_sizes/font_size = 14
+text = "g82 w0.13"
+
+[node name="@Label@249" type="Label" parent="Labels" unique_id=376735832]
+offset_left = 5888.0
+offset_top = 2880.0
+offset_right = 5888.0
+offset_bottom = 2880.0
+theme_override_font_sizes/font_size = 14
+text = "g85 w0.10"
+
+[node name="@Label@250" type="Label" parent="Labels" unique_id=1737191653]
+offset_left = 6144.0
+offset_top = 2880.0
+offset_right = 6144.0
+offset_bottom = 2880.0
+theme_override_font_sizes/font_size = 14
+text = "g3 w0.07"
+
+[node name="@Label@251" type="Label" parent="Labels" unique_id=1386138091]
+offset_left = 4864.0
+offset_top = 2900.0
+offset_right = 4864.0
+offset_bottom = 2900.0
+theme_override_font_sizes/font_size = 14
+text = "11111000"
+
+[node name="@Label@252" type="Label" parent="Labels" unique_id=1132871417]
+offset_left = 5760.0
+offset_top = 2880.0
+offset_right = 5760.0
+offset_bottom = 2880.0
+theme_override_font_sizes/font_size = 14
+text = "g83 w1.00"
+
+[node name="@Label@253" type="Label" parent="Labels" unique_id=1058276881]
+offset_left = 6016.0
+offset_top = 2880.0
+offset_right = 6016.0
+offset_bottom = 2880.0
+theme_override_font_sizes/font_size = 14
+text = "g3 w0.50"
+
+[node name="@Label@254" type="Label" parent="Labels" unique_id=56897526]
+offset_left = 6272.0
+offset_top = 2880.0
+offset_right = 6272.0
+offset_bottom = 2880.0
+theme_override_font_sizes/font_size = 14
+text = "g85 w0.50"
+
+[node name="@Label@255" type="Label" parent="Labels" unique_id=1676190900]
+offset_left = 5760.0
+offset_top = 2900.0
+offset_right = 5760.0
+offset_bottom = 2900.0
+theme_override_font_sizes/font_size = 14
+text = "11111001"
+
+[node name="@Label@256" type="Label" parent="Labels" unique_id=560372123]
+offset_left = 1280.0
+offset_top = 3264.0
+offset_right = 1280.0
+offset_bottom = 3264.0
+theme_override_font_sizes/font_size = 14
+text = "g23 w1.00"
+
+[node name="@Label@257" type="Label" parent="Labels" unique_id=1320734918]
+offset_left = 1280.0
+offset_top = 3284.0
+offset_right = 1280.0
+offset_bottom = 3284.0
+theme_override_font_sizes/font_size = 14
+text = "11111010"
+
+[node name="@Label@258" type="Label" parent="Labels" unique_id=601410945]
+offset_left = 2176.0
+offset_top = 3264.0
+offset_right = 2176.0
+offset_bottom = 3264.0
+theme_override_font_sizes/font_size = 14
+text = "g13 w1.00"
+
+[node name="@Label@259" type="Label" parent="Labels" unique_id=896144933]
+offset_left = 2432.0
+offset_top = 3264.0
+offset_right = 2432.0
+offset_bottom = 3264.0
+theme_override_font_sizes/font_size = 14
+text = "g4 w0.60"
+
+[node name="@Label@260" type="Label" parent="Labels" unique_id=1480428658]
+offset_left = 2688.0
+offset_top = 3264.0
+offset_right = 2688.0
+offset_bottom = 3264.0
+theme_override_font_sizes/font_size = 14
+text = "g62 w0.20"
+
+[node name="@Label@261" type="Label" parent="Labels" unique_id=2081584573]
+offset_left = 2176.0
+offset_top = 3284.0
+offset_right = 2176.0
+offset_bottom = 3284.0
+theme_override_font_sizes/font_size = 14
+text = "11111011"
+
+[node name="@Label@262" type="Label" parent="Labels" unique_id=1894644524]
+offset_left = 3072.0
+offset_top = 3264.0
+offset_right = 3072.0
+offset_bottom = 3264.0
+theme_override_font_sizes/font_size = 14
+text = "g83 w1.00"
+
+[node name="@Label@263" type="Label" parent="Labels" unique_id=517469219]
+offset_left = 3072.0
+offset_top = 3284.0
+offset_right = 3072.0
+offset_bottom = 3284.0
+theme_override_font_sizes/font_size = 14
+text = "11111100"
+
+[node name="@Label@264" type="Label" parent="Labels" unique_id=787054989]
+offset_left = 3968.0
+offset_top = 3264.0
+offset_right = 3968.0
+offset_bottom = 3264.0
+theme_override_font_sizes/font_size = 14
+text = "g82 w1.00"
+
+[node name="@Label@265" type="Label" parent="Labels" unique_id=430135002]
+offset_left = 4224.0
+offset_top = 3264.0
+offset_right = 4224.0
+offset_bottom = 3264.0
+theme_override_font_sizes/font_size = 14
+text = "g3 w0.50"
+
+[node name="@Label@266" type="Label" parent="Labels" unique_id=364970255]
+offset_left = 3968.0
+offset_top = 3284.0
+offset_right = 3968.0
+offset_bottom = 3284.0
+theme_override_font_sizes/font_size = 14
+text = "11111101"
+
+[node name="@Label@267" type="Label" parent="Labels" unique_id=2121206331]
+offset_left = 4864.0
+offset_top = 3264.0
+offset_right = 4864.0
+offset_bottom = 3264.0
+theme_override_font_sizes/font_size = 14
+text = "g9 w1.00"
+
+[node name="@Label@268" type="Label" parent="Labels" unique_id=1786383953]
+offset_left = 5120.0
+offset_top = 3264.0
+offset_right = 5120.0
+offset_bottom = 3264.0
+theme_override_font_sizes/font_size = 14
+text = "g2 w0.50"
+
+[node name="@Label@269" type="Label" parent="Labels" unique_id=2037475301]
+offset_left = 5376.0
+offset_top = 3264.0
+offset_right = 5376.0
+offset_bottom = 3264.0
+theme_override_font_sizes/font_size = 14
+text = "g63 w0.25"
+
+[node name="@Label@270" type="Label" parent="Labels" unique_id=1187830056]
+offset_left = 4864.0
+offset_top = 3284.0
+offset_right = 4864.0
+offset_bottom = 3284.0
+theme_override_font_sizes/font_size = 14
+text = "11111110"
+
+[node name="@Label@271" type="Label" parent="Labels" unique_id=2051759765]
+offset_left = 5760.0
+offset_top = 3264.0
+offset_right = 5760.0
+offset_bottom = 3264.0
+theme_override_font_sizes/font_size = 14
+text = "g1 w1.00"
+
+[node name="@Label@272" type="Label" parent="Labels" unique_id=2109717284]
+offset_left = 5760.0
+offset_top = 3284.0
+offset_right = 5760.0
+offset_bottom = 3284.0
+theme_override_font_sizes/font_size = 14
+text = "11111111"
+
+[node name="Camera2D" type="Camera2D" parent="." unique_id=1027002376]
+position = Vector2(2080, 400)
