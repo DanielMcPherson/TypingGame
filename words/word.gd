@@ -1,0 +1,291 @@
+class_name Word
+extends CharacterBody2D
+## A word enemy. Rendered text, rectangular collision sized to the text, moves
+## via a Mover child, damages the player on contact.
+##
+## Typing model: a Shooter reserves letters by attaching bullets. The untyped
+## remainder is derived: remaining() = display minus one letter per bullet in
+## flight. The displayed text only loses a letter when a bullet arrives.
+
+enum ReleaseReason { ESC, WALL, OFFSCREEN, STOLEN, DISAMBIGUATED, LOST }
+
+signal claimed(word: Word, shooter: Node)
+signal released(word: Word, reason: int)
+signal letter_removed(word: Word, letter: String, display: String)
+signal destroyed(word: Word, killer: Node)
+
+@export var text := "word"
+@export var speed := 120.0
+@export var contact_dps := 6.0
+@export var explode_damage := 5.0
+@export var knockback_impulse := 250.0
+@export var knockback_decay := 8.0
+@export var regrow_interval := 0.7
+@export var hurtbox_margin := 6.0
+@export var font_size := 28
+@export var color_normal := Color.WHITE
+@export var color_targeted := Color(1.0, 0.1, 0.3)
+
+var original := ""
+var display := ""
+var in_flight: Array[Node] = []
+var claimed_by: Node = null
+
+var _knockback := Vector2.ZERO
+var _touching: Array[Node2D] = []
+var _dying := false
+var _size := Vector2(32, 32)
+var _height := 32.0
+var _body_shape: RectangleShape2D
+var _hurt_shape: RectangleShape2D
+
+@onready var label: Label = $Label
+@onready var body_shape_node: CollisionShape2D = $CollisionShape2D
+@onready var hurtbox: Area2D = $Hurtbox
+@onready var hurt_shape_node: CollisionShape2D = $Hurtbox/CollisionShape2D
+@onready var mover: Node = get_node_or_null("Mover")
+@onready var regrow_timer: Timer = $RegrowTimer
+@onready var explode_timer: Timer = $ExplodeTimer
+@onready var die_timer: Timer = $DieTimer
+
+
+func _ready() -> void:
+	add_to_group("words")
+	motion_mode = CharacterBody2D.MOTION_MODE_FLOATING
+	wall_min_slide_angle = 0.0
+	_body_shape = RectangleShape2D.new()
+	body_shape_node.shape = _body_shape
+	_hurt_shape = RectangleShape2D.new()
+	hurt_shape_node.shape = _hurt_shape
+	# LabelSettings from the scene is shared by every instance; colour changes
+	# must not leak to other words, so give this word its own copy.
+	label.label_settings = label.label_settings.duplicate() if label.label_settings else LabelSettings.new()
+	label.label_settings.font_size = font_size
+	label.autowrap_mode = TextServer.AUTOWRAP_OFF
+	label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	hurtbox.body_entered.connect(_on_hurtbox_body_entered)
+	hurtbox.body_exited.connect(_on_hurtbox_body_exited)
+	regrow_timer.one_shot = true
+	regrow_timer.timeout.connect(_on_regrow_timeout)
+	explode_timer.one_shot = true
+	explode_timer.timeout.connect(_on_explode_timeout)
+	die_timer.one_shot = true
+	die_timer.timeout.connect(queue_free)
+	if original.is_empty():
+		setup(text, speed)
+
+
+func setup(word_text: String, move_speed: float) -> void:
+	text = word_text
+	original = word_text
+	display = word_text
+	speed = move_speed
+	label.text = original
+	_height = label.get_minimum_size().y
+	_refit()
+	_set_targeted(false)
+
+
+# --- typing API -------------------------------------------------------------
+
+func remaining() -> String:
+	return display.substr(in_flight.size())
+
+
+func is_claimed() -> bool:
+	return claimed_by != null
+
+
+func can_be_claimed_by(shooter: Node) -> bool:
+	if _dying or not is_on_screen():
+		return false
+	if claimed_by == null or claimed_by == shooter:
+		return true
+	return bool(shooter.get("can_steal"))
+
+
+func peek_next(shooter: Node) -> String:
+	if not can_be_claimed_by(shooter):
+		return ""
+	if claimed_by != null and claimed_by != shooter:
+		# A steal aborts the other shooter's bullets, so the next letter is the
+		# first displayed one.
+		return display.substr(0, 1)
+	return remaining().substr(0, 1)
+
+
+## Claim (stealing from another shooter if allowed) and attach a bullet that
+## will remove the next remaining letter when it arrives.
+func reserve_letter(shooter: Node, bullet: Node) -> void:
+	if claimed_by != null and claimed_by != shooter:
+		release(ReleaseReason.STOLEN)
+	if claimed_by != shooter:
+		claimed_by = shooter
+		_set_targeted(true)
+		claimed.emit(self, shooter)
+	regrow_timer.stop()
+	in_flight.append(bullet)
+
+
+func apply_hit(bullet: Node) -> void:
+	in_flight.erase(bullet)
+	if _dying or display.is_empty():
+		return
+	var letter := display[0]
+	display = display.substr(1)
+	_refit()
+	if bullet is Node2D:
+		# Knock back along the bullet's line of travel (its rotation tracks that),
+		# not from its landing point on the front letter, which is left of centre.
+		apply_knockback(Vector2.RIGHT.rotated((bullet as Node2D).rotation))
+	letter_removed.emit(self, letter, display)
+	GameState.add_score(GameState.SCORE_LETTER)
+	if display.is_empty():
+		GameState.add_score(GameState.SCORE_WORD)
+		GameState.record_word()
+		die(claimed_by)
+
+
+func abort_bullet(bullet: Node) -> void:
+	in_flight.erase(bullet)
+
+
+## Drop the claim and abort bullets. Lost letters regrow unless the release is
+## a steal or a disambiguation.
+func release(reason: int) -> void:
+	var bullets := in_flight.duplicate()
+	in_flight.clear()
+	for b in bullets:
+		if is_instance_valid(b):
+			b.abort()
+	var had := claimed_by
+	claimed_by = null
+	_set_targeted(false)
+	if had != null:
+		released.emit(self, reason)
+	if reason != ReleaseReason.STOLEN and reason != ReleaseReason.DISAMBIGUATED \
+			and not _dying and display.length() < original.length():
+		regrow_timer.start(regrow_interval)
+
+
+func restore_instantly() -> void:
+	release(ReleaseReason.DISAMBIGUATED)
+	display = original
+	_refit()
+
+
+func penalize_mistake(factor: float) -> void:
+	speed *= factor
+
+
+func apply_knockback(dir: Vector2) -> void:
+	_knockback += dir * knockback_impulse
+
+
+## Global centre of the front displayed letter (where the next bullet lands).
+func hit_point() -> Vector2:
+	if display.is_empty():
+		return global_position
+	var letter_w := _size.x / display.length()
+	return global_position + Vector2(-_size.x * 0.5 + letter_w * 0.5, 0.0)
+
+
+func rect() -> Rect2:
+	return Rect2(global_position - _size * 0.5, _size)
+
+
+func is_on_screen() -> bool:
+	var vp := get_viewport()
+	if vp == null:
+		return false
+	var world: Rect2 = vp.get_canvas_transform().affine_inverse() * vp.get_visible_rect()
+	return world.intersects(rect())
+
+
+func die(killer: Node) -> void:
+	if _dying:
+		return
+	_dying = true
+	if not in_flight.is_empty():
+		release(ReleaseReason.LOST)
+	claimed_by = null
+	explode_timer.stop()
+	regrow_timer.stop()
+	destroyed.emit(self, killer)
+	velocity = Vector2.ZERO
+	body_shape_node.set_deferred("disabled", true)
+	hurt_shape_node.set_deferred("disabled", true)
+	hurtbox.set_deferred("monitoring", false)
+	var tween := create_tween()
+	tween.tween_property(self, "modulate:a", 0.0, 0.3)
+	tween.parallel().tween_property(self, "scale", Vector2(1.3, 1.3), 0.3)
+	get_tree().call_group("level_camera", "shake", 0.2, 2.0)
+	die_timer.start(0.4)
+
+
+# --- movement and contact ---------------------------------------------------
+
+func _physics_process(delta: float) -> void:
+	if _dying:
+		return
+	if claimed_by != null and not is_on_screen():
+		release(ReleaseReason.OFFSCREEN)
+	var desired := Vector2.ZERO
+	if mover and mover.has_method("desired_velocity"):
+		desired = mover.desired_velocity(self, delta)
+	velocity = desired + _knockback
+	_knockback = _knockback.lerp(Vector2.ZERO, 1.0 - exp(-knockback_decay * delta))
+	move_and_slide()
+	for p in _touching:
+		if is_instance_valid(p) and p.has_method("take_damage"):
+			p.take_damage(contact_dps * delta)
+
+
+func _on_hurtbox_body_entered(body: Node2D) -> void:
+	if body.is_in_group("player") and not _touching.has(body):
+		_touching.append(body)
+		if explode_timer.is_stopped():
+			explode_timer.start(1.5)
+
+
+func _on_hurtbox_body_exited(body: Node2D) -> void:
+	_touching.erase(body)
+	if _touching.is_empty():
+		explode_timer.stop()
+
+
+func _on_explode_timeout() -> void:
+	if _dying:
+		return
+	for p in _touching:
+		if is_instance_valid(p) and p.has_method("take_damage"):
+			p.take_damage(explode_damage)
+	die(null)
+
+
+func _on_regrow_timeout() -> void:
+	if claimed_by != null or _dying:
+		return
+	if display.length() < original.length():
+		var i := original.length() - display.length() - 1
+		display = original[i] + display
+		_refit()
+	if display.length() < original.length():
+		regrow_timer.start(regrow_interval)
+
+
+# --- presentation -----------------------------------------------------------
+
+func _refit() -> void:
+	label.text = display
+	var w := label.get_minimum_size().x if not display.is_empty() else 8.0
+	_size = Vector2(maxf(w, 8.0), _height)
+	label.size = _size
+	label.position = -_size * 0.5
+	_body_shape.size = _size
+	_hurt_shape.size = _size + Vector2.ONE * hurtbox_margin * 2.0
+
+
+func _set_targeted(on: bool) -> void:
+	label.label_settings.font_color = color_targeted if on else color_normal

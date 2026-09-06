@@ -96,6 +96,27 @@ tiles get collision in the generated TileSet; floors do not. Open
 `tiles/scifi_01_contact.tscn` in the editor to see every key with its
 candidates in context.
 
+## Shooting core test
+
+`tests/shooting_test.tscn` places words at known positions (speed 0) with a wall;
+`tools/test_shooting.gd` drives the Player's Shooter directly and checks the
+typing rules end to end (multi-target fire, disambiguation, misfire, arrival
+timing, wall block, regrow, ESC, steal, real key input, contact damage):
+
+```
+$G --headless --path . --script res://tools/test_shooting.gd
+```
+
+Caveat for every `--script` tool: the script is compiled before autoload
+globals exist, so a tool script must not name game classes or autoloads
+(`Word`, `Shooter`, `GameState`) at compile time; fetch `GameState` with
+`root.get_node("GameState")` and use `load(...)` for game scripts. Game scripts
+themselves compile later, when the scene instantiates, and are fine.
+
+Generated levels get a root script (`scenes/level.gd`), `Words` and
+`Projectiles` containers, a `WordSpawner`, and the `HUD`; until encounter config
+exists, each room spawns its Wave1 markers when the player first enters.
+
 ## Reference levels
 
 `levels/reference/` holds shape files kept only for comparison, such as the

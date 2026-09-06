@@ -1,7 +1,10 @@
-[gd_scene format=3 uid="uid://dekrrorx6oc63"]
+[gd_scene load_steps=7 format=3 uid="uid://dekrrorx6oc63"]
 
 [ext_resource type="Script" uid="uid://cbv0gl5jr8qig" path="res://Player/Player.gd" id="1_script"]
 [ext_resource type="Texture2D" uid="uid://du3g5iq258o4t" path="res://Player/spaceAstronauts_009.png" id="2_tex009"]
+[ext_resource type="Script" path="res://weapons/shooter.gd" id="3_shooter"]
+[ext_resource type="AudioStream" path="res://assets/sfx/shoot.wav" id="4_shoot"]
+[ext_resource type="AudioStream" path="res://assets/sfx/misfire.wav" id="5_misfire"]
 
 [sub_resource type="SpriteFrames" id="SpriteFrames_player"]
 animations = [{
@@ -18,15 +21,30 @@ animations = [{
 radius = 13.0
 height = 44.0
 
-[node name="Player" type="CharacterBody2D" unique_id=1029601685]
+[node name="Player" type="CharacterBody2D" groups=["player"]]
 collision_layer = 2
+collision_mask = 9
 script = ExtResource("1_script")
 
-[node name="AnimatedSprite2D" type="AnimatedSprite2D" parent="." unique_id=376972626]
+[node name="AnimatedSprite2D" type="AnimatedSprite2D" parent="."]
 sprite_frames = SubResource("SpriteFrames_player")
 autoplay = "default"
 
-[node name="CollisionShape2D" type="CollisionShape2D" parent="." unique_id=210862011]
+[node name="CollisionShape2D" type="CollisionShape2D" parent="."]
 visible = false
 position = Vector2(-8, 0)
 shape = SubResource("CapsuleShape2D_player")
+
+[node name="Muzzle" type="Marker2D" parent="."]
+position = Vector2(24, 0)
+
+[node name="Shooter" type="Node2D" parent="Muzzle"]
+script = ExtResource("3_shooter")
+can_steal = true
+
+[node name="ShootSfx" type="AudioStreamPlayer" parent="."]
+stream = ExtResource("4_shoot")
+volume_db = -6.0
+
+[node name="MisfireSfx" type="AudioStreamPlayer" parent="."]
+stream = ExtResource("5_misfire")

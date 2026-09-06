@@ -1,0 +1,38 @@
+# Shooting range: one fullscreen room with spawn markers, for testing the typing combat.
+[meta]
+name = ShootingRange
+seed = 7
+wall_top = 2
+wall_bottom = 1
+wall_left = 1
+wall_right = 1
+void_is_solid = true
+camera_zoom = 1.0
+catalog = res://tiles/catalogs/scifi_01.json
+tileset = res://tiles/scifi_01_tileset.tres
+
+[rooms]
+Range = 2 2 28 13
+
+[grid]
+# P player, 1/2 spawn markers by wave
+
+
+
+     1     1     1     1    1
+
+
+
+
+
+
+
+
+               P
+    2                      2
+
+
+
+[end]
+
+[entities]

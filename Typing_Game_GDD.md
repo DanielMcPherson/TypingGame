@@ -1,8 +1,16 @@
 # TYPING GAME
 
-## Game Design Document (v1.1)
+## Game Design Document (v1.3)
 
 > Open questions are marked as **Open:** throughout the document.
+> Decisions made after v1.1 are marked as **Decided (2026-09):**.
+
+**Changes in v1.2 (2026-09-04):** station setting and zone themes (2, 9.5),
+presentation and art sources (1, 9.6), level structure and camera rules (9.2,
+9.7), linear progression with revisits (9.2), level design pipeline (13).
+**Changes in v1.3 (2026-09-06):** shooting rules settled from the prototype
+(4.1, 4.2, 6): homing bullets, slow regrow after a wall hit, player takes over a
+shared word, mistakes speed up targeted words.
 
 ------------------------------------------------------------------------
 
@@ -26,6 +34,10 @@ standard typing games.
 
 **Stretch Goal** - Randomly generated levels for replayability
 
+**Presentation** --- **Decided (2026-09):** Godot 4.6, 1920x1080, top-down,
+64 px tiles. Art is the DithArt sci-fi tile family (see 9.6). Word enemies
+are rendered text, not sprites. Outside the station hull is black void.
+
 ------------------------------------------------------------------------
 
 # 2. Story
@@ -37,6 +49,16 @@ simply infested.
 The player must: 1. Fight through the station 2. Initiate the
 self-destruct sequence 3. Escape to a shuttle before the station
 explodes
+
+**Decided (2026-09):** The station is a large, modular orbital station,
+not a small or ground-based one. It is presented to the player as a
+handful of named modules (zones), each with its own look (9.5). Levels do
+not need to fit together into one literal floorplan; cohesion comes from
+zone theming, level names, and a consistent direction of travel. Long
+corridors and right-angle turns are read as connecting spines between
+modules. Infestation spreads visibly from zone to zone: alien lettering
+appears in otherwise normal areas before the fully alien and organic
+zones.
 
 ## Story Delivery
 
@@ -53,8 +75,11 @@ The player reaches the shuttle.\
 The station explodes.\
 Credits roll.
 
-**Open:** Develop middle story beats per level.\
-**Open:** Decide whether word enemies are sentient or incidental.
+**Open:** Develop middle story beats per level (one beat per zone
+transition is the minimum).\
+**Open:** Decide whether word enemies are sentient or incidental. Note
+the organic "hive" zone (9.5) implies an origin, and the final boss
+phrases (5.6) imply speech; the answer should reconcile both.
 
 ------------------------------------------------------------------------
 
@@ -98,19 +123,32 @@ Now locked onto apple
 -   While locked: mistype plays misfire sound.
 -   ESC abandons target.
 
+**Decided (2026-09):** A keystroke that no candidate word takes is a
+*misfire*: misfire sound, no bullet, counted as a mistake, and every word the
+player currently targets speeds up 10% (tunable). Targeted words that could
+not take the typed letter are dropped and restored to full text instantly (the
+"ape / ate / apple" narrowing). A single-letter word always wins over
+multi-letter candidates. Only on-screen words can be targeted; a targeted word
+that leaves the screen is released.
+
 ------------------------------------------------------------------------
 
 ## 4.2 Bullets
 
 -   Travel at fixed speed.
--   Do not track moving words.
+-   **Decided (2026-09):** home toward their word every frame (replaces
+    "do not track moving words"). A bullet only hits a wall when the word is
+    genuinely behind cover.
 -   Pass through other words.
 -   Collide with walls.
 
-If *any* bullet hits a wall: - All in-flight bullets cancel. - Word
-resets fully.
+**Decided (2026-09):** If a bullet hits a wall: - the word is deselected - its
+other in-flight bullets cancel - letters already shot off **regrow one at a
+time** on a timer unless the word is re-targeted (replaces "word resets
+fully"). Letters leave the *remaining* text when typed but leave the *displayed*
+text only when the bullet arrives, so typing runs ahead of the bullets.
 
-ESC also cancels bullets and resets word.
+ESC deselects everything, cancels bullets, and starts the same regrow.
 
 ------------------------------------------------------------------------
 
@@ -229,8 +267,10 @@ skilled player - Has health - Can die
 
 Targets closest word.
 
-If both NPC and player target same word: - First bullet wins - Other
-cancels and retargets
+**Decided (2026-09):** The player takes precedence on a shared word. The NPC
+never targets a word the player has claimed. If the player types into the
+NPC's word, the NPC's bullets abort and it retargets; the player continues
+from the displayed text. (Replaces "first bullet wins".)
 
 NPC continues fighting during panel use.
 
@@ -331,8 +371,31 @@ availability
 
 Level 10 includes final boss + self-destruct.
 
-**Open:** - Individual level designs - Station continuity - NPC rescue
-timing - Difficulty scaling model
+**Decided (2026-09):** Progression is a linear list of levels, not a
+Metroidvania. One or two later levels are *revisits*: the same shape as
+an earlier level, retextured with the organic tileset, repopulated, and
+ideally traversed in reverse. The escape after self-destruct is the
+natural place for a revisit. Light gating (a door in one level opened by
+a code found later) may be added after playtesting if exploration proves
+fun; it is not planned.
+
+**Decided (2026-09):** Level building blocks, all proven in the Godot 3
+prototype and all expressible in the level pipeline (13):
+
+-   **Fullscreen room** --- 28x13 tiles interior; fills the screen with
+    walls at 1920x1080. The default room.
+-   **Small room** --- deliberately smaller, for pacing and variety.
+-   **Bonus room** --- small side room with loot and a fight, off a
+    hallway; optional.
+-   **Hallway** --- 3 tiles wide, straight or with right-angle turns.
+-   **Gauntlet hallway** --- long narrow hallway full of continuously
+    spawning words; frantic, and reaching the end is a big moment.
+    (Last complete prototype level: fight down a long hall, turn a
+    corner, fight up a long vertical hall to the exit.)
+-   **Wide room** --- larger than the screen; camera locks one axis.
+
+**Open:** - Individual level designs - NPC rescue timing - Difficulty
+scaling model
 
 ## 9.3 Final Level & Self-Destruct
 
@@ -345,6 +408,54 @@ timing - Difficulty scaling model
 
 After escape: - Station explodes - Credits appear as word enemies -
 Unwinnable - Ends when player dies
+
+## 9.5 Zones & Tilesets
+
+**Decided (2026-09):** Each level uses a single tileset. Zones appear in
+this order of travel, matching the DithArt packs owned:
+
+1.  **Habitation / work areas** --- SciFi Tileset (grey station). Early
+    levels and the tutorial.
+2.  **Medbay / labs** --- SciFi Tileset 2 (white tiles). Where the
+    outbreak is understood.
+3.  **Alien takeover** --- Alien Ship Tileset (red tint, alien
+    lettering).
+4.  **Hive** --- Organic Ship Tileset (creepy organic growth). Final
+    levels, reactor, self-destruct, shuttle run.
+
+The SciFi Dungeon pack (stone walls) is not used.
+
+**Corruption ramp:** alien lettering and stains are introduced as
+decorations on normal tiles before the alien zone, controlled by a single
+per-level value; the same mechanism later lets organic growth creep into
+alien levels.
+
+## 9.6 Art Sources
+
+**Decided (2026-09):** - Tiles: DithArt packs above, 64 px upscaled
+sheets, styled after the fullscreen test room: two-row top walls (plain
+fill over the detailed face strip), single-column side walls, the face
+strip also used as room bottom walls, mostly plain floors with sparse
+accents. - Player and NPC: DithArt SciFi Characters. - Pickups and props:
+DithArt SciFi Items and Sci-Fi Objects. - Words: text. - Mini boss,
+shooter, final boss, and effects (explosions, shields): placeholders or
+prototype sprites until each mechanic is proven; then decide whether to
+generate matching art.
+
+## 9.7 Camera
+
+**Decided (2026-09):**
+
+-   In a room the camera sits on the room's centre.
+-   In a hallway or corridor it follows the player.
+-   In rooms wider or taller than the screen it locks one axis to the
+    room centre and follows the other.
+-   Transitions are a gentle glide (about a third of a screen per
+    second, eased in and out) that a player should barely notice.
+-   The player is always kept inside the central 80% of the view; a slow
+    glide never loses them at a doorway.
+-   The camera ignores the NPC companion. If the NPC is left behind it
+    catches up off screen.
 
 ------------------------------------------------------------------------
 
@@ -387,9 +498,49 @@ Self-destruct timer (Level 10)
 -   Achievements
 -   Internationalization
 -   Accuracy bonuses
--   Station map
+-   Station map (a module diagram is also a cheap way to reinforce the
+    zone framing in 9.5)
 -   Browser play
 
 ------------------------------------------------------------------------
 
-**End of Game Design Document • v1.1**
+# 13. Level Design Pipeline (Production)
+
+**Decided (2026-09):** The Godot 3 prototype is a source of validated
+ideas, not a codebase to port. The current phase is rapid prototyping of
+a better version: rebuild the mechanics in a modular form, then iterate
+quickly on level ideas.
+
+Levels are authored as **shape files** (`levels/*.level`): an ASCII grid
+of floor cells plus markers, rooms as one-line rectangles with a camera
+mode, and encounter configuration. A headless build step derives the
+walls, picks tiles from the full DithArt sheet with seeded variety, and
+writes a normal Godot scene. Nothing is generated at runtime.
+
+-   The shape file is a shortcut for the first version of a level. Final
+    polish happens in the Godot editor; after that the shape file is a
+    reference, and an un-bake tool can regenerate it from the scene.
+-   Rooms, camera modes, encounters (waves, triggers, continuous
+    streams), pickups, doors and locks are data in the file and become
+    nodes with editable properties. Props and one-off tiles are editor
+    work.
+-   Wall tiles are chosen by neighbour pattern from a catalog mined from
+    the artist's own metadata; style rules (face strips, doorway caps)
+    live in the catalog, so a look change is a data change.
+-   A level's theme is its tileset and catalog; the four packs share one
+    atlas layout, so each zone costs one catalog.
+-   Random generation (stretch) means generating shape files; it needs
+    no new pipeline.
+
+Tooling and conventions are documented in `tools/README.md`.
+
+**Mechanics order for the prototype-to-game rebuild:** 1. Standard word,
+targeting, bullets, wall-reset, misfire; player health and HUD; exit;
+access panel; health and grenade pickups (the tutorial). 2. Spawner and
+encounter config: waves, triggers, streams (the gauntlet). 3. Mini boss,
+shooter word, weapon types, shield. 4. NPC companion. 5. Final boss and
+self-destruct.
+
+------------------------------------------------------------------------
+
+**End of Game Design Document • v1.3**

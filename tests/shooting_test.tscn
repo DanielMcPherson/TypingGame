@@ -1,0 +1,52 @@
+[gd_scene load_steps=4 format=3]
+
+[ext_resource type="PackedScene" uid="uid://dekrrorx6oc63" path="res://Player/Player.tscn" id="1_player"]
+[ext_resource type="PackedScene" path="res://words/Word.tscn" id="2_word"]
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_wall"]
+size = Vector2(64, 400)
+
+[node name="ShootingTest" type="Node2D"]
+
+[node name="Player" parent="." instance=ExtResource("1_player")]
+position = Vector2(400, 540)
+
+[node name="Camera2D" type="Camera2D" parent="."]
+position = Vector2(960, 540)
+
+[node name="Projectiles" type="Node2D" parent="." groups=["projectiles"]]
+
+[node name="Wall" type="StaticBody2D" parent="."]
+position = Vector2(1300, 900)
+collision_layer = 1
+collision_mask = 0
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Wall"]
+shape = SubResource("RectangleShape2D_wall")
+
+[node name="Words" type="Node2D" parent="." groups=["words_layer"]]
+
+[node name="Ape" parent="Words" instance=ExtResource("2_word")]
+position = Vector2(1000, 400)
+text = "ape"
+speed = 0.0
+
+[node name="Ate" parent="Words" instance=ExtResource("2_word")]
+position = Vector2(1000, 540)
+text = "ate"
+speed = 0.0
+
+[node name="Apple" parent="Words" instance=ExtResource("2_word")]
+position = Vector2(1000, 680)
+text = "apple"
+speed = 0.0
+
+[node name="Zoo" parent="Words" instance=ExtResource("2_word")]
+position = Vector2(1600, 900)
+text = "zoo"
+speed = 0.0
+
+[node name="Moon" parent="Words" instance=ExtResource("2_word")]
+position = Vector2(1000, 200)
+text = "moon"
+speed = 0.0

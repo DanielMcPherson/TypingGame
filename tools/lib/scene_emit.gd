@@ -6,6 +6,9 @@ const CELL := 64
 const PLAYER_SCENE := "res://Player/Player.tscn"
 const ROOM_SCRIPT := "res://scenes/room.gd"
 const CAMERA_SCRIPT := "res://scenes/level_camera.gd"
+const LEVEL_SCRIPT := "res://scenes/level.gd"
+const SPAWNER_SCRIPT := "res://words/word_spawner.gd"
+const HUD_SCENE := "res://ui/HUD.tscn"
 
 var warnings: PackedStringArray = []
 
@@ -15,6 +18,7 @@ func build(level, walls: Dictionary, classified, catalog, tileset: TileSet, leve
 	root.name = String(level.meta.name).validate_node_name()
 	root.set_meta("level_source", level_path)
 	root.set_meta("seed", level.seed_value())
+	root.set_script(load(LEVEL_SCRIPT))
 
 	var floors_layer := _layer("Floors", tileset, 0)
 	root.add_child(floors_layer)
@@ -96,6 +100,25 @@ func build(level, walls: Dictionary, classified, catalog, tileset: TileSet, leve
 				var room := _room_for(e.cell, room_nodes, e.name)
 				if room:
 					_marker(e.name, e.cell, room.get_node("Triggers"), room)
+
+	# Runtime containers and services
+	var words_layer := Node2D.new()
+	words_layer.name = "Words"
+	words_layer.add_to_group("words_layer", true)
+	words_layer.z_index = 8
+	root.add_child(words_layer)
+	var projectiles := Node2D.new()
+	projectiles.name = "Projectiles"
+	projectiles.add_to_group("projectiles", true)
+	projectiles.z_index = 9
+	root.add_child(projectiles)
+	var spawner := Node.new()
+	spawner.name = "WordSpawner"
+	spawner.set_script(load(SPAWNER_SCRIPT))
+	root.add_child(spawner)
+	var hud: Node = (load(HUD_SCENE) as PackedScene).instantiate()
+	hud.name = "HUD"
+	root.add_child(hud)
 
 	# Free-standing markers
 	var markers := Node2D.new()

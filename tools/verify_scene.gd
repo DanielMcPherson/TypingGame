@@ -28,6 +28,11 @@ func _run() -> int:
 	elif cam.get_script() == null:
 		failures.append("LevelCamera has no script")
 
+	if root.get_script() == null:
+		failures.append("root has no level script")
+	for required in ["Words", "Projectiles", "WordSpawner", "HUD", "Rooms"]:
+		if root.get_node_or_null(required) == null:
+			failures.append("missing %s node" % required)
 	var floors := root.get_node_or_null("Floors") as TileMapLayer
 	var walls := root.get_node_or_null("Walls") as TileMapLayer
 	if floors == null or walls == null:

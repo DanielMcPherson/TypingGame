@@ -1,0 +1,18 @@
+[gd_scene load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://ui/hud.gd" id="1"]
+
+[sub_resource type="LabelSettings" id="LabelSettings_hud"]
+font_size = 24
+
+[node name="HUD" type="CanvasLayer"]
+layer = 10
+script = ExtResource("1")
+
+[node name="Label" type="Label" parent="."]
+offset_left = 24.0
+offset_top = 16.0
+offset_right = 800.0
+offset_bottom = 48.0
+text = "Health 100   Score 0"
+label_settings = SubResource("LabelSettings_hud")
