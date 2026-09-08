@@ -11,6 +11,8 @@ const SPAWNER_SCRIPT := "res://words/word_spawner.gd"
 const HUD_SCENE := "res://ui/HUD.tscn"
 const DIRECTOR_SCRIPT := "res://encounters/encounter_director.gd"
 const PICKUP_SCENE := "res://pickups/Pickup.tscn"
+const DOOR_SCENE := "res://doors/Door.tscn"
+const PANEL_SCENE := "res://doors/AccessPanel.tscn"
 const TRIGGER_SIZE := 96.0
 
 var warnings: PackedStringArray = []
@@ -33,12 +35,6 @@ func build(level, walls: Dictionary, classified, catalog, tileset: TileSet, leve
 	for cell in classified.wall_tiles:
 		walls_layer.set_cell(cell, 0, classified.wall_tiles[cell], 0)
 
-	var doors: Array[Dictionary] = level.entities_of("door")
-	if not doors.is_empty():
-		var doors_layer := _layer("Doors", tileset, 2)
-		doors_layer.collision_enabled = false
-		root.add_child(doors_layer)
-		_place_doors(level, walls, catalog, doors, doors_layer)
 
 	# Player + camera
 	var players: Array[Dictionary] = level.entities_of("player")
@@ -151,16 +147,53 @@ func build(level, walls: Dictionary, classified, catalog, tileset: TileSet, leve
 	var markers := Node2D.new()
 	markers.name = "Markers"
 	root.add_child(markers)
+	# Doors: each connected run of D cells becomes one sliding Door.
+	var doors_node := Node2D.new()
+	doors_node.name = "Doors"
+	root.add_child(doors_node)
+	var door_nodes: Array[Node2D] = []
+	var door_scene: PackedScene = load(DOOR_SCENE)
+	for run in _door_runs(level):
+		var door: Node2D = door_scene.instantiate()
+		door.name = "Door%d" % (door_nodes.size() + 1)
+		door.set("width_tiles", run.cells.size())
+		door.set("orientation", 0 if run.horizontal else 1)
+		var sum := Vector2.ZERO
+		for c in run.cells:
+			sum += _center(c)
+		door.position = sum / run.cells.size()
+		doors_node.add_child(door)
+		door_nodes.append(door)
+	# Access panels: c markers, each linked to the nearest door.
+	var panels_node := Node2D.new()
+	panels_node.name = "Panels"
+	root.add_child(panels_node)
+	var panel_scene: PackedScene = load(PANEL_SCENE)
+	for e in level.entities_of("doorlock"):
+		var panel: Node2D = panel_scene.instantiate()
+		panel.name = String(e.name).validate_node_name()
+		panel.position = _center(e.cell)
+		panels_node.add_child(panel)
+		var best: Node2D = null
+		for d in door_nodes:
+			if best == null or d.position.distance_to(panel.position) < best.position.distance_to(panel.position):
+				best = d
+		if best:
+			panel.set("door_path", NodePath("../../Doors/" + String(best.name)))
+		else:
+			warnings.append("panel %s has no door to unlock" % panel.name)
+
 	var pickups := Node2D.new()
 	pickups.name = "Pickups"
 	root.add_child(pickups)
+	var pickup_counts := {}
 	var pickup_scene: PackedScene = load(PICKUP_SCENE)
 	for e in level.entities:
-		if e.type in ["player", "spawn", "trigger"]:
+		if e.type in ["player", "spawn", "trigger", "door", "doorlock"]:
 			continue
 		if e.type in ["heart", "grenade"]:
 			var pk: Node2D = pickup_scene.instantiate()
-			pk.name = String(e.name).validate_node_name()
+			pk.name = _pickup_name(e, room_nodes, pickup_counts)
 			pk.set("kind", 0 if e.type == "heart" else 1)
 			pk.set("amount", 25.0 if e.type == "heart" else 1.0)
 			pk.position = _center(e.cell)
@@ -247,21 +280,43 @@ func _room_for(cell: Vector2i, room_nodes: Dictionary, label: String) -> Node2D:
 	return best
 
 
-func _place_doors(level, walls: Dictionary, catalog, doors: Array[Dictionary], layer: TileMapLayer) -> void:
-	# Horizontal doorways (walls to the W and E of the run) get door art when the
-	# catalog defines it; everything else keeps only its marker.
-	var h1: Dictionary = catalog.doors.get("h1", {})
-	if h1.is_empty():
-		return
-	var top := Vector2i(int(h1.top[0]), int(h1.top[1]))
-	var bottom := Vector2i(int(h1.bottom[0]), int(h1.bottom[1]))
-	for e in doors:
-		var c: Vector2i = e.cell
-		var horizontal := walls.has(c + Vector2i.LEFT) and walls.has(c + Vector2i.RIGHT)
-		if not horizontal:
+## Pickup names are scoped to the room that contains them ("Room3_Grenade1"), or
+## global ("Grenade1") outside every room, numbered in grid order. Spawn lines refer
+## to them as pickup(Room3_Grenade1).
+func _pickup_name(e: Dictionary, room_nodes: Dictionary, counts: Dictionary) -> String:
+	var room_name := ""
+	for name in room_nodes:
+		if (room_nodes[name].rect as Rect2i).has_point(e.cell):
+			room_name = String(name)
+			break
+	var kind: String = String(e.type).capitalize()
+	var key := "%s_%s" % [room_name, kind] if not room_name.is_empty() else kind
+	counts[key] = int(counts.get(key, 0)) + 1
+	return "%s%d" % [key, counts[key]]
+
+
+## Group D cells into straight runs; a run is horizontal when its cells share a row.
+func _door_runs(level) -> Array[Dictionary]:
+	var cells := {}
+	for e in level.entities_of("door"):
+		cells[e.cell] = true
+	var runs: Array[Dictionary] = []
+	var seen := {}
+	for start in cells:
+		if seen.has(start):
 			continue
-		var upper: bool = level.is_floor(c + Vector2i.UP) and level.floor_cells[c + Vector2i.UP] == "D"
-		layer.set_cell(c, 0, bottom if upper else top, 0)
+		var horizontal: bool = cells.has(start + Vector2i.RIGHT) or cells.has(start + Vector2i.LEFT)
+		var step := Vector2i.RIGHT if horizontal else Vector2i.DOWN
+		var c: Vector2i = start
+		while cells.has(c - step):
+			c -= step
+		var run: Array[Vector2i] = []
+		while cells.has(c):
+			run.append(c)
+			seen[c] = true
+			c += step
+		runs.append({"cells": run, "horizontal": horizontal})
+	return runs
 
 
 static func _own(n: Node, root: Node) -> void:

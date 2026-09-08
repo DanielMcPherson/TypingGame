@@ -96,3 +96,11 @@ func _print_encounters(root: Node, level) -> void:
 	for m in root.get_node("Markers").get_children():
 		names.append(m.name)
 	print("  markers: %s" % " ".join(names))
+	var pk := PackedStringArray()
+	for pnode in root.get_node("Pickups").get_children():
+		pk.append(pnode.name)
+	print("  pickups: %s" % " ".join(pk))
+	for d in root.get_node("Doors").get_children():
+		print("  door %s: %d tiles, %s" % [d.name, d.get("width_tiles"), "horizontal" if d.get("orientation") == 0 else "vertical"])
+	for pnl in root.get_node("Panels").get_children():
+		print("  panel %s -> %s" % [pnl.name, pnl.get("door_path")])

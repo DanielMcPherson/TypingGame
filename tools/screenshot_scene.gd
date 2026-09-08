@@ -6,6 +6,8 @@ extends SceneTree
 ## --grenade throws a grenade 20 frames before the capture; --hurt deals 10 damage 4 frames before;
 ## --type abc types those letters 12 frames before the capture (bullets in flight).
 ## --touch spawns a stationary word on the player at frame 5 (electricity / self-destruct).
+## --unlock types the first access panel's code 40 frames before the capture (door opening).
+## --wrong types two correct letters then a wrong one at the first panel 20 frames before the capture.
 
 var _out := ""
 var _frames := 30
@@ -15,6 +17,8 @@ var _grenade := false
 var _hurt := false
 var _type := ""
 var _touch := false
+var _unlock := false
+var _wrong := false
 
 
 func _initialize() -> void:
@@ -33,6 +37,14 @@ func _initialize() -> void:
 			continue
 		if all_args[i] == "--hurt":
 			_hurt = true
+			i += 1
+			continue
+		if all_args[i] == "--wrong":
+			_wrong = true
+			i += 1
+			continue
+		if all_args[i] == "--unlock":
+			_unlock = true
 			i += 1
 			continue
 		if all_args[i] == "--touch":
@@ -73,6 +85,19 @@ func _process(_delta: float) -> bool:
 	if _grenade and _count == _frames - 20 and player:
 		root.get_node("GameState").add_grenades(1)
 		player.use_grenade()
+	if _wrong and _count == _frames - 20:
+		var panel = get_first_node_in_group("panels")
+		if panel:
+			panel.accepting = true
+			panel.type_letter(panel.code[0])
+			panel.type_letter(panel.code[1])
+			panel.type_letter("z" if panel.code[2] != "z" else "q")
+	if _unlock and _count == _frames - 40:
+		var panel = get_first_node_in_group("panels")
+		if panel:
+			panel.accepting = true
+			for ch in panel.code:
+				panel.type_letter(ch)
 	if _touch and _count == 5 and player:
 		var w: Node = (load("res://words/Word.tscn") as PackedScene).instantiate()
 		_scene.add_child(w)

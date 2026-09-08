@@ -1,0 +1,151 @@
+[gd_scene load_steps=14 format=3]
+
+[ext_resource type="Script" path="res://doors/access_panel.gd" id="1"]
+[ext_resource type="Texture2D" path="res://LevelArt/DithArt/Scifi_Objects/images/52_dark_keyboard_04.png" id="2_console"]
+[ext_resource type="Texture2D" path="res://assets/ui/glassPanel_corners.png" id="3_glass"]
+[ext_resource type="Texture2D" path="res://assets/gfx/keyboard.png" id="8_keyboard"]
+[ext_resource type="Texture2D" path="res://assets/ui/green_boxCheckmark.png" id="4_check"]
+[ext_resource type="Texture2D" path="res://assets/ui/barHorizontal_red_mid.png" id="5_bar"]
+[ext_resource type="FontFile" path="res://assets/fonts/commodore_rounded.ttf" id="6_c64"]
+[ext_resource type="FontFile" path="res://assets/fonts/kenney_future.ttf" id="7_future"]
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_cell"]
+size = Vector2(56, 56)
+
+[sub_resource type="LabelSettings" id="LabelSettings_code"]
+font = ExtResource("6_c64")
+font_size = 22
+font_color = Color(0.384314, 0, 0.0392157, 1)
+
+[sub_resource type="LabelSettings" id="LabelSettings_input"]
+font = ExtResource("6_c64")
+font_size = 22
+font_color = Color(0, 0, 0, 1)
+
+[sub_resource type="LabelSettings" id="LabelSettings_screen"]
+font = ExtResource("6_c64")
+font_size = 7
+font_color = Color(0.6, 0.95, 0.9, 1)
+
+[sub_resource type="LabelSettings" id="LabelSettings_screen_code"]
+font = ExtResource("6_c64")
+font_size = 7
+font_color = Color(0.95, 0.45, 0.45, 1)
+
+[node name="AccessPanel" type="Node2D" groups=["panels"]]
+z_index = 6
+script = ExtResource("1")
+
+[node name="Console" type="Sprite2D" parent="."]
+texture_filter = 1
+position = Vector2(0, -44)
+scale = Vector2(5, 5)
+texture = ExtResource("2_console")
+
+[node name="Screen" type="ColorRect" parent="."]
+offset_left = -40.0
+offset_top = -79.0
+offset_right = 40.0
+offset_bottom = -54.0
+color = Color(0.03, 0.08, 0.09, 1)
+
+[node name="ScreenCode" type="Label" parent="Screen"]
+layout_mode = 0
+offset_left = 2.0
+offset_top = 0.0
+offset_right = 78.0
+offset_bottom = 12.0
+label_settings = SubResource("LabelSettings_screen_code")
+horizontal_alignment = 1
+vertical_alignment = 1
+text = "code"
+
+[node name="ScreenInput" type="Label" parent="Screen"]
+layout_mode = 0
+offset_left = 2.0
+offset_top = 12.0
+offset_right = 78.0
+offset_bottom = 24.0
+label_settings = SubResource("LabelSettings_screen")
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="Keyboard" type="Sprite2D" parent="."]
+texture_filter = 1
+position = Vector2(0, -19)
+scale = Vector2(4, 4)
+texture = ExtResource("8_keyboard")
+
+[node name="Area2D" type="Area2D" parent="."]
+collision_layer = 0
+collision_mask = 2
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Area2D"]
+shape = SubResource("RectangleShape2D_cell")
+
+[node name="UI" type="Node2D" parent="."]
+visible = false
+z_index = 20
+top_level = true
+
+[node name="NinePatchRect" type="NinePatchRect" parent="UI"]
+offset_left = -160.0
+offset_top = -44.0
+offset_right = 160.0
+offset_bottom = 44.0
+texture = ExtResource("3_glass")
+patch_margin_left = 10
+patch_margin_top = 10
+patch_margin_right = 10
+patch_margin_bottom = 10
+
+[node name="Prompt" type="Label" parent="UI"]
+offset_left = -150.0
+offset_top = -34.0
+offset_right = 150.0
+offset_bottom = -4.0
+label_settings = SubResource("LabelSettings_code")
+horizontal_alignment = 1
+text = "door code"
+
+[node name="Input" type="Label" parent="UI"]
+offset_left = -150.0
+offset_top = 2.0
+offset_right = 150.0
+offset_bottom = 32.0
+label_settings = SubResource("LabelSettings_input")
+horizontal_alignment = 1
+
+[node name="RightAnswer" type="Node2D" parent="UI"]
+visible = false
+
+[node name="Check1" type="Sprite2D" parent="UI/RightAnswer"]
+position = Vector2(125, 0)
+texture = ExtResource("4_check")
+
+[node name="Check2" type="Sprite2D" parent="UI/RightAnswer"]
+position = Vector2(-125, 0)
+texture = ExtResource("4_check")
+
+[node name="WrongAnswer" type="TextureRect" parent="UI"]
+visible = false
+modulate = Color(0.734375, 0.00860596, 0.00860596, 1)
+offset_left = -150.0
+offset_top = -22.0
+offset_right = 150.0
+offset_bottom = 22.0
+texture = ExtResource("5_bar")
+expand_mode = 1
+stretch_mode = 1
+
+[node name="Label" type="Label" parent="UI/WrongAnswer"]
+layout_mode = 0
+offset_left = 0.0
+offset_top = 6.0
+offset_right = 300.0
+offset_bottom = 40.0
+theme_override_fonts/font = ExtResource("7_future")
+theme_override_font_sizes/font_size = 22
+theme_override_colors/font_color = Color(0, 0, 0, 1)
+horizontal_alignment = 1
+text = "Input Incorrect!"

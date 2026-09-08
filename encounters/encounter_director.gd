@@ -142,7 +142,7 @@ func _event_for(trigger: String, room_name: String) -> String:
 		return "start"
 	if t == "enter" or t == "exit":
 		return "%s:%s" % [t, room_name]
-	var m := RegEx.create_from_string("^(hit|cleared|pickup|panel)\\((.+)\\)$").search(t)
+	var m := RegEx.create_from_string("^(hit|cleared|pickup|panel|opened)\\((.+)\\)$").search(t)
 	if m:
 		return "%s:%s" % [m.get_string(1), m.get_string(2).strip_edges()]
 	if t.contains(".t"):

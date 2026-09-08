@@ -106,7 +106,7 @@ Room1.1 = grunt length=medium speed=slow trigger=start
 Room2.1 = slow_long count=1 trigger=Room2.t1
 Room2.2 = fast_short trigger=hit(Room2.1)
 Hallway.1 = grunt trigger=Hallway.t1
-Room3.1 = grunt trigger=pickup(Grenade1)
+Room3.1 = grunt trigger=pickup(Room3_Grenade1)
 Room4.1 = grunt trigger=Room4.t1
 Room4.2 = grunt trigger=panel(Doorlock)
 

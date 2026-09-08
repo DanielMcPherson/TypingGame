@@ -41,7 +41,12 @@ func is_floor(cell: Vector2i) -> bool:
 
 
 func floor_group(cell: Vector2i) -> String:
-	return FLOOR_FEATURES.get(floor_cells.get(cell, "."), "plain")
+	var ch: String = floor_cells.get(cell, ".")
+	if ch == "D":
+		return "hazard"  # door thresholds get the hazard stripes, as in the artist's examples
+	if ch == "c":
+		return "glow"  # the access-panel standing spot is a lit floor plate
+	return FLOOR_FEATURES.get(ch, "plain")
 
 
 func seed_value() -> int:

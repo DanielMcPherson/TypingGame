@@ -142,24 +142,54 @@ func _build_tutorial_steps() -> void:
 
 	_step("heart pickup heals", func():
 			_gs.damage(40.0)
-			_move_player(_scene.get_node("Pickups/Heart1").global_position),
-		func(): return _gs.health > 60.0 and _scene.get_node_or_null("Pickups/Heart1") == null, 30)
-	_step("Room3 waits for the grenade pickup", Callable(), func():
-		_expect(_words_in("Room3.1").is_empty(), "Room3 should not spawn before pickup")
-		_move_player(_scene.get_node("Pickups/Grenade1").global_position)
+			_move_player(_scene.get_node("Pickups/Hallway_Heart1").global_position),
+		func(): return _gs.health > 60.0 and _scene.get_node_or_null("Pickups/Hallway_Heart1") == null, 30)
+	_step("corridor grenade does not trigger Room3", func():
+			_move_player(_scene.get_node("Pickups/Grenade1").global_position),
+		func(): return _gs.grenades == 1 and _scene.get_node_or_null("Pickups/Grenade1") == null, 30)
+	_step("Room3 waits for its own grenade pickup", Callable(), func():
+		_expect(_words_in("Room3.1").is_empty(), "Room3 should not spawn before its pickup")
+		_move_player(_scene.get_node("Pickups/Room3_Grenade1").global_position)
 		return true)
 	_step("grenade pickup counts and spawns Room3", Callable(),
-		func(): return _gs.grenades == 1 and _words_in("Room3.1").size() == 5, 60)
+		func(): return _gs.grenades == 2 and _words_in("Room3.1").size() == 5, 60)
 	_step("grenade destroys nearby words", func():
 			_expect(_player.use_grenade(), "grenade thrown")
-			_expect(_gs.grenades == 0, "grenade consumed"),
+			_expect(_gs.grenades == 1, "grenade consumed"),
 		func(): return _words_in("Room3.1").filter(func(w): return w.global_position.distance_to(_player.global_position) < _player.grenade_radius).is_empty(), 60)
 
 	_step("Room4 trigger then panel event",
 		func(): _teleport("Room4", "t1"),
 		func(): return _words_in("Room4.1").size() == 3, 60)
-	_step("panel event spawns Room4 group 2", func(): _director.fire_event("panel:Doorlock"),
+	_step("stand at the panel: player switches to typing", func():
+			var panel = _scene.get_node("Panels/Doorlock")
+			_move_player(panel.global_position),
+		func():
+			var panel = _scene.get_node("Panels/Doorlock")
+			return panel.accepting and not _player.typing_enabled, 30)
+	_step("first keystroke at the panel spawns Room4 group 2", func():
+			var panel = _scene.get_node("Panels/Doorlock")
+			_expect(panel.type_letter(panel.code[0]), "first code letter accepted"),
 		func(): return _words_in("Room4.2").size() == 3, 60)
+	_step("wrong letter resets the code", func():
+			var panel = _scene.get_node("Panels/Doorlock")
+			var wrong := "a" if panel.code[1] != "a" else "b"
+			_expect(not panel.type_letter(wrong), "wrong letter rejected")
+			_expect(_gs.mistakes >= 1, "mistake counted"),
+		func():
+			var panel = _scene.get_node("Panels/Doorlock")
+			return panel.accepting and panel.typed.is_empty(), 90)
+	_step("typing the code opens the door", func():
+			var panel = _scene.get_node("Panels/Doorlock")
+			var door = _scene.get_node("Doors/Door1")
+			_expect(not door.get_node("Body").get_child(0).disabled, "door blocks before unlock")
+			for ch in panel.code:
+				panel.type_letter(ch)
+			_expect(panel.opened, "panel unlocked")
+			_expect(door.is_open, "door opening"),
+		func():
+			var door = _scene.get_node("Doors/Door1")
+			return door.get_node("Body").get_child(0).disabled and _player.typing_enabled, 120)
 	_step("events fire once", Callable(), func():
 		var before := _words().size()
 		_director.fire_event("panel:Doorlock")

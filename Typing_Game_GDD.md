@@ -182,6 +182,12 @@ Words can still damage player during panel use.
 
 Passwords may be readable words or random strings.
 
+**Decided (2026-09):** The panel is a DithArt keyboard and computer mounted on
+the wall above a floor cell; the door is DithArt orange slabs in a dark frame
+whose halves slide apart into the walls, spanning the corridor. Codes are
+medium words from the word list. First keystroke at a panel and the door
+opening are both encounter triggers.
+
 ------------------------------------------------------------------------
 
 # 5. Word Enemies

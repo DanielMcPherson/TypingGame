@@ -75,7 +75,8 @@ Room4.2   = grunt                                 trigger=panel(Doorlock)
 
 Triggers: `start`, `enter`, `exit` (this room), `Room.tN`, `hit(group)` (first
 letter shot off any word of the group), `cleared(group)`, `pickup(name)`,
-`panel(name)`; add `delay=2` to wait. `count=N` uses a random subset of the
+`panel(name)` (first keystroke at the panel), `opened(name)` (its door opened);
+add `delay=2` to wait. `count=N` uses a random subset of the
 markers; `word=` pins the text. Groups with markers but no line default to a
 grunt per marker on `enter`. Streams spawn one word every `every` seconds at a
 random marker of the group (not near the player) while the player is inside the
@@ -90,8 +91,10 @@ systems raise events with
 `get_tree().call_group("encounter_director", "fire_event", "pickup:Grenade1")`.
 
 Pickups: `h` (heart, +25 health) and `g` (grenade, +1) markers become
-`pickups/Pickup.tscn` instances under `Pickups/`, named `Heart1`, `Grenade1`, ...
-Touching one applies it and raises `pickup:<name>`. Enter throws a grenade
+`pickups/Pickup.tscn` instances under `Pickups/`, named per containing room
+(`Room3_Grenade1`, `Hallway_Heart1`; `Grenade1` outside every room), numbered in
+grid order; the `--debug` build lists them. Touching one applies it and raises
+`pickup:<name>`. Enter throws a grenade
 (destroys every word within `grenade_radius` of the player, 448 px, 1 s
 cooldown) with the prototype's flash burst; the explosion sound is the dying
 words' death clips, as in the prototype. Pickup sprites, sounds and the laser
@@ -102,6 +105,18 @@ the touching word; a word that self-destructs plays the electric explosion
 (`fx/electric_explosion.gd`). Word death plays one of the prototype's five clips,
 gain-levelled to equal loudness. Prototype music is not brought over.
 `screenshot_scene.gd --grenade` / `--hurt` capture those effects.
+
+Doors and panels: each straight run of `D` cells becomes one `doors/Door.tscn`
+(DithArt orange slabs in a dark frame; the halves slide apart into the walls,
+blocking words and bullets while closed; door cells get hazard-stripe floor). A
+`c` marker becomes `doors/AccessPanel.tscn`: a DithArt console unit on the wall
+above a lit floor plate, linked to the nearest door, with the prototype's glass
+panel UI (C64 font code and input, checkmarks, red "Input Incorrect!" bar) and
+the console's own tiny display echoing code and input. Standing on the plate
+switches the player to the typing pose and routes letters to the panel: the
+code is a medium word, a mistake resets after a moment, success opens the door. Events:
+`panel:<name>` on the first keystroke, `opened:<name>` when the door opens.
+`screenshot_scene.gd --unlock` captures the door opening.
 
 `tools/test_encounters.gd` walks the tutorial's triggers and the range's guards
 and stream headlessly. After adding a script with `class_name`, run

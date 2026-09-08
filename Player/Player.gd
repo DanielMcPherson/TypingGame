@@ -22,6 +22,7 @@ const BLAST_SCENE := preload("res://weapons/grenade_blast.gd")
 var _hurt_tween: Tween
 var _grenade_ready := true
 var _hurt_cooldown := 0.0
+var _panel: Node2D = null
 
 
 func _ready() -> void:
@@ -35,7 +36,9 @@ func _physics_process(delta: float) -> void:
 	_hurt_cooldown = maxf(_hurt_cooldown - delta, 0.0)
 	var direction := Input.get_vector("move_left", "move_right", "move_up", "move_down").normalized()
 	var aim := _nearest_target()
-	if aim:
+	if _panel:
+		rotation = (_panel.global_position + Vector2(0, -48) - global_position).angle()
+	elif aim:
 		rotation = (aim.global_position - global_position).angle()
 	elif direction != Vector2.ZERO:
 		rotation = direction.angle()
@@ -78,6 +81,22 @@ func take_damage(amount: float) -> void:
 		_hurt_tween.kill()
 	_hurt_tween = create_tween()
 	_hurt_tween.tween_property(animated_sprite_2d, "modulate", Color.WHITE, 0.3)
+
+
+## Standing at an access panel: letters go to the panel, not the gun.
+func enter_panel(panel: Node2D) -> void:
+	_panel = panel
+	typing_enabled = false
+	shooter.release_all(Word.ReleaseReason.ESC)
+	animated_sprite_2d.play("typing")
+
+
+func leave_panel(panel: Node2D) -> void:
+	if _panel != panel:
+		return
+	_panel = null
+	typing_enabled = true
+	animated_sprite_2d.play("default")
 
 
 ## Throw a grenade: destroy every word within grenade_radius. Returns true if thrown.
