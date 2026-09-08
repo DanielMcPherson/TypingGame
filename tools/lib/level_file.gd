@@ -1,25 +1,35 @@
 extends RefCounted
-## Parser for .level shape files. See levels/*.level for the format:
-## [meta] key = value lines, [rooms] name = x y w h, [grid] ... [end] ASCII
-## rows (row 0 at the top, one char per tile), [entities] overflow lines.
+## Parser for .level shape files. See tools/README.md for the format:
+## [meta] key = value lines; [rooms] `A = Name camera=...` (label mapping) or
+## `Name = x y w h` (explicit rect); [grid] ... [end] ASCII rows (row 0 at the
+## top, one char per tile) where '.' is floor, '#', '+', '-', '|' are walls, and
+## an uppercase letter at two opposite outer wall corners brackets a room;
+## [entities], [types], [spawns], [streams].
 
 const FLOOR_FEATURES := {"H": "hazard", "V": "vent", "G": "grate"}
+const WALL_GLYPHS := "#+-|"
+## Uppercase letters usable as room labels (P E D H V G are entity/feature chars).
+const ROOM_LETTERS := "ABCFIJKLMNOQRSTUWXYZ"
 const ENTITY_CHARS := {
 	"P": "player", "E": "exit", "D": "door", "c": "doorlock",
 	"h": "heart", "g": "grenade", "t": "trigger",
 }
 
 var meta := {
-	"name": "Level", "seed": 1, "void_is_solid": true,
-	"wall_top": 2, "wall_bottom": 1, "wall_left": 1, "wall_right": 1,
+	"name": "Level", "seed": 1, "void_is_solid": true, "wall_margin": 16,
 	"camera_zoom": 1.0, "catalog": "res://tiles/catalogs/scifi_01.json",
 	"tileset": "res://tiles/scifi_01_tileset.tres",
 }
-var rooms: Array[Dictionary] = []      # {name: String, rect: Rect2i, fill: bool, camera: String}
+var rooms: Array[Dictionary] = []      # {name: String, rect: Rect2i, fill: bool, camera: String, label: String}
+var _labels := {}                      # letter -> Array[Vector2i] corner cells seen in the grid
+var _label_rooms := {}                 # letter -> {name, camera, fill} from [rooms]
 var floor_cells := {}                  # Vector2i -> char
 var forced_walls := {}                 # Vector2i -> true
 var entities: Array[Dictionary] = []   # {type, name, cell: Vector2i, wave: int, props: Dictionary}
 var extras := {}                       # non-positional [entities] lines, e.g. exit_width
+var local_types := {}                  # [types]: name -> {key: value}
+var spawns: Array[Dictionary] = []     # [spawns]: {room, group, type, options, trigger}
+var streams: Array[Dictionary] = []    # [streams]: same shape
 var warnings: PackedStringArray = []
 var errors: PackedStringArray = []
 var width := 0
@@ -77,9 +87,16 @@ func parse_text(text: String) -> bool:
 				_parse_room(stripped)
 			"entities":
 				_parse_entity_line(stripped, counters)
+			"types":
+				_parse_type_line(stripped)
+			"spawns":
+				_parse_encounter_line(stripped, spawns)
+			"streams":
+				_parse_encounter_line(stripped, streams)
 			_:
 				warnings.append("line outside a known section ignored: %s" % stripped)
 	height = row
+	_rooms_from_labels()
 	for r in rooms:
 		if not r.fill:
 			continue
@@ -112,11 +129,10 @@ func _parse_meta(line: String) -> void:
 	var key := parts[0].strip_edges()
 	var value := parts[1].strip_edges()
 	match key:
-		"seed", "wall_top", "wall_bottom", "wall_left", "wall_right":
+		"seed", "wall_margin":
 			meta[key] = int(value)
-		"wall_thickness":
-			for side in ["wall_top", "wall_bottom", "wall_left", "wall_right"]:
-				meta[side] = int(value)
+		"wall_thickness", "wall_top", "wall_bottom", "wall_left", "wall_right":
+			warnings.append("meta '%s' is obsolete: everything not floor is wall mass now (see wall_margin)" % key)
 		"camera_zoom":
 			meta[key] = float(value)
 		"void_is_solid":
@@ -131,13 +147,28 @@ func _parse_room(line: String) -> void:
 		warnings.append("bad room line: %s" % line)
 		return
 	var tokens := parts[1].strip_edges().split(" ", false)
+	var lhs := parts[0].strip_edges()
+	if lhs.length() == 1 and ROOM_LETTERS.contains(lhs) and tokens.size() >= 1 and not tokens[0].is_valid_int():
+		# `A = Room1 camera=lockv`: names the room bracketed by letter A in the grid.
+		var info := {"name": tokens[0], "camera": "center", "fill": true, "zoom": 1.0}
+		for t in tokens.slice(1):
+			if t == "nofill":
+				info.fill = false
+			elif t.begins_with("camera="):
+				info.camera = t.substr(7)
+			elif t.begins_with("zoom="):
+				info.zoom = t.substr(5).to_float()
+			else:
+				warnings.append("unknown room token '%s' in: %s" % [t, line])
+		_label_rooms[lhs] = info
+		return
 	if tokens.size() < 4:
-		warnings.append("room needs x y w h [nofill] [camera=center|follow|lockv]: %s" % line)
+		warnings.append("room needs `A = Name [camera=..]` or `Name = x y w h [nofill] [camera=..]`: %s" % line)
 		return
 	var room := {
-		"name": parts[0].strip_edges(),
+		"name": lhs,
 		"rect": Rect2i(int(tokens[0]), int(tokens[1]), int(tokens[2]), int(tokens[3])),
-		"fill": true, "camera": "center",
+		"fill": true, "camera": "center", "label": "", "zoom": 1.0,
 	}
 	for t in tokens.slice(4):
 		if t == "nofill":
@@ -146,6 +177,8 @@ func _parse_room(line: String) -> void:
 			room.fill = true
 		elif t.begins_with("camera="):
 			room.camera = t.substr(7)
+		elif t.begins_with("zoom="):
+			room.zoom = t.substr(5).to_float()
 		else:
 			warnings.append("unknown room token '%s' in: %s" % [t, line])
 	rooms.append(room)
@@ -156,14 +189,41 @@ func _parse_grid_row(line: String, row: int, counters: Dictionary) -> void:
 	for x in line.length():
 		var ch := line[x]
 		var cell := Vector2i(x, row)
-		match ch:
-			" ":
-				pass
-			"#":
-				forced_walls[cell] = true
-			_:
-				floor_cells[cell] = ch
-				_add_entity_from_char(ch, cell, counters, "")
+		if ch == " ":
+			continue
+		if WALL_GLYPHS.contains(ch):
+			forced_walls[cell] = true
+			continue
+		if ROOM_LETTERS.contains(ch):
+			forced_walls[cell] = true
+			if not _labels.has(ch):
+				_labels[ch] = []
+			_labels[ch].append(cell)
+			continue
+		floor_cells[cell] = ch
+		_add_entity_from_char(ch, cell, counters, "")
+
+
+## A room letter at two opposite outer wall corners brackets the room interior.
+func _rooms_from_labels() -> void:
+	var letters := _labels.keys()
+	letters.sort()
+	for letter in letters:
+		var cells: Array = _labels[letter]
+		if cells.size() != 2:
+			warnings.append("room label %s must appear exactly twice (found %d)" % [letter, cells.size()])
+			continue
+		var lo := Vector2i(mini(cells[0].x, cells[1].x), mini(cells[0].y, cells[1].y)) + Vector2i.ONE
+		var hi := Vector2i(maxi(cells[0].x, cells[1].x), maxi(cells[0].y, cells[1].y)) - Vector2i.ONE
+		var size := hi - lo + Vector2i.ONE
+		if size.x <= 0 or size.y <= 0:
+			warnings.append("room label %s brackets an empty area" % letter)
+			continue
+		var info: Dictionary = _label_rooms.get(letter, {"name": "Room" + letter, "camera": "center", "fill": true, "zoom": 1.0})
+		rooms.append({"name": info.name, "rect": Rect2i(lo, size), "fill": info.fill, "camera": info.camera, "label": letter, "zoom": info.get("zoom", 1.0)})
+	for letter in _label_rooms:
+		if not _labels.has(letter):
+			warnings.append("[rooms] names label %s but the grid has no %s corners" % [letter, letter])
 
 
 func _add_entity_from_char(ch: String, cell: Vector2i, counters: Dictionary, name_hint: String) -> void:
@@ -204,6 +264,47 @@ func _parse_entity_line(line: String, counters: Dictionary) -> void:
 		entities[-1].props = props
 	else:
 		extras[head] = tokens.slice(1)
+
+
+## `name = key=value ...`
+func _parse_type_line(line: String) -> void:
+	var parts := _strip_comment(line).split("=", true, 1)
+	if parts.size() != 2:
+		warnings.append("bad type line: %s" % line)
+		return
+	var d := {}
+	for t in parts[1].strip_edges().split(" ", false):
+		var kv := t.split("=", true, 1)
+		if kv.size() == 2:
+			d[kv[0]] = kv[1]
+	local_types[parts[0].strip_edges()] = d
+
+
+## `Room.N = type key=value ... trigger=...`
+func _parse_encounter_line(line: String, into: Array[Dictionary]) -> void:
+	var parts := _strip_comment(line).split("=", true, 1)
+	if parts.size() != 2:
+		warnings.append("bad encounter line: %s" % line)
+		return
+	var lhs := parts[0].strip_edges().split(".")
+	if lhs.size() != 2 or not lhs[1].is_valid_int():
+		warnings.append("encounter group must be Room.N: %s" % line)
+		return
+	var tokens := parts[1].strip_edges().split(" ", false)
+	if tokens.is_empty():
+		warnings.append("encounter line needs a type: %s" % line)
+		return
+	var entry := {"room": lhs[0], "group": lhs[1].to_int(), "type": tokens[0], "options": {}, "trigger": "enter"}
+	for t in tokens.slice(1):
+		var kv := t.split("=", true, 1)
+		if kv.size() != 2:
+			warnings.append("bad option '%s' in: %s" % [t, line])
+			continue
+		if kv[0] == "trigger":
+			entry.trigger = kv[1]
+		else:
+			entry.options[kv[0]] = kv[1]
+	into.append(entry)
 
 
 func _has_entity(type: String) -> bool:

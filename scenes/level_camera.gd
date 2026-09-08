@@ -21,6 +21,9 @@ extends Camera2D
 @export var target_path: NodePath = ^"../Player"
 ## Room mode used when the player is outside every room.
 @export var default_mode := "follow"
+## Base zoom; a room's "zoom" metadata multiplies it (e.g. 1.5 in a narrow hallway).
+@export var base_zoom := 1.0
+@export var zoom_smooth_time := 0.8
 
 var _target: Node2D
 var _rooms: Array[Area2D] = []   # rooms currently containing the player, most recent last
@@ -36,14 +39,21 @@ func _ready() -> void:
 	_target = get_node_or_null(target_path) as Node2D
 	if _target == null:
 		push_warning("LevelCamera: target %s not found; camera will not move" % target_path)
+	base_zoom = zoom.x
 	global_position = _desired_position()
 	# Room areas detect the player on the first physics steps; snap once they have.
 	await get_tree().physics_frame
 	await get_tree().physics_frame
 	global_position = _desired_position()
+	var z := base_zoom * _desired_zoom()
+	zoom = Vector2(z, z)
 
 
 func _process(delta: float) -> void:
+	var target_zoom := base_zoom * _desired_zoom()
+	var zt := 1.0 - exp(-delta / maxf(zoom_smooth_time, 0.01))
+	var z := lerpf(zoom.x, target_zoom, zt)
+	zoom = Vector2(z, z)
 	var desired := _desired_position()
 	if _target:
 		# Aim inside the keep-in-view box so the glide itself keeps up with the player.
@@ -104,6 +114,11 @@ func _smooth_damp(current: Vector2, target: Vector2, delta: float) -> Vector2:
 		output = target
 		_velocity = Vector2.ZERO
 	return output
+
+
+func _desired_zoom() -> float:
+	var room := current_room()
+	return float(room.get_meta("zoom", 1.0)) if room else 1.0
 
 
 func _desired_position() -> Vector2:

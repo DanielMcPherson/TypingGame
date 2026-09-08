@@ -136,15 +136,27 @@ func _build_steps() -> void:
 			_expect(is_equal_approx(ape.speed, 110.0), "ape speed 110 after misfire, got %.1f" % ape.speed),
 		func(): return true)
 
-	_step("finish ape: destroyed and counted; apple dropped as a non-taker",
+	_step("finish ape, then start moon before ape's bullets land",
 		func():
 			_shooter.type_letter("e")
-			_expect(not _shooter.targets.has(apple) and apple.display == "apple", "apple restored when 'e' went to ape only"),
+			_expect(not _shooter.targets.has(apple) and apple.display == "apple", "apple restored when 'e' went to ape only")
+			_expect(ape.remaining().is_empty() and ape.display == "pe", "ape fully typed, letters still in flight")
+			_expect(_shooter.type_letter("m"), "next word starts while ape is pending")
+			_expect(ape.display == "pe" and ape.in_flight.size() == 2, "finished word must not be restored by the next word (display '%s', %d bullets)" % [ape.display, ape.in_flight.size()])
+			_expect(moon.claimed_by == _shooter, "moon claimed"),
 		func(): return _word("ape") == null, 200)
-	_step("words counted", Callable(), func():
+	_step("words counted; moon is the only target", Callable(), func():
 		_expect(_gs.words == 1, "words 1, got %d" % _gs.words)
-		_expect(_shooter.targets.is_empty(), "no targets left")
+		_expect(_shooter.targets.size() == 1 and _shooter.targets[0] == moon, "only moon targeted")
 		return true)
+
+	_step("regrow: moon lost a letter, then ESC",
+		Callable(),
+		func(): return moon.display == "oon")
+	_step("ESC releases", func():
+			_shooter.release_all(RELEASE_ESC)
+			_expect(moon.claimed_by == null and _shooter.targets.is_empty(), "moon released by ESC"),
+		func(): return moon.display == "moon", 120)
 
 	_step("finish apple from scratch",
 		func():
@@ -161,14 +173,6 @@ func _build_steps() -> void:
 	_step("zoo intact after wall hit", Callable(), func():
 		_expect(zoo.display == "zoo", "zoo display intact, got '%s'" % zoo.display)
 		return _proj.get_child_count() == 0)
-
-	_step("regrow: hit moon once then ESC",
-		func(): _shooter.type_letter("m"),
-		func(): return moon.display == "oon")
-	_step("ESC releases", func():
-			_shooter.release_all(RELEASE_ESC)
-			_expect(moon.claimed_by == null and _shooter.targets.is_empty(), "moon released by ESC"),
-		func(): return moon.display == "moon", 120)
 
 	_step("steal: second shooter claims moon, player takes it over",
 		func():
@@ -214,7 +218,7 @@ func _build_steps() -> void:
 			_touch_word.setup("hurt", 0.0),
 		func(): return _gs.health < 100.0, 30)
 	_step("explodes after touching", func(): _health_after_touch = _gs.health,
-		func(): return not _valid(_touch_word), 150)
+		func(): return not _valid(_touch_word), 260)
 	_step("explosion damage applied", Callable(), func():
 		_expect(_gs.health < _health_after_touch - 3.0, "explosion took health (%.1f -> %.1f)" % [_health_after_touch, _gs.health])
 		return true)

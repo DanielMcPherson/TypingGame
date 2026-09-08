@@ -5,13 +5,23 @@ extends CharacterBody2D
 @export var speed := 300.0
 ## Set false while a panel or menu owns the keyboard.
 @export var typing_enabled := true
+## Grenade: every word within this radius is destroyed.
+@export var grenade_radius := 576.0
+## Seconds between grenades, so excited keystrokes do not waste them.
+@export var grenade_cooldown := 1.0
+
+const BLAST_SCENE := preload("res://weapons/grenade_blast.gd")
 
 @onready var animated_sprite_2d: AnimatedSprite2D = $AnimatedSprite2D
 @onready var shooter: Shooter = $Muzzle/Shooter
 @onready var shoot_sfx: AudioStreamPlayer = $ShootSfx
 @onready var misfire_sfx: AudioStreamPlayer = $MisfireSfx
+@onready var hurt_sfx: AudioStreamPlayer = $HurtSfx
+@onready var electricity: Node = get_node_or_null("Electricity")
 
 var _hurt_tween: Tween
+var _grenade_ready := true
+var _hurt_cooldown := 0.0
 
 
 func _ready() -> void:
@@ -21,7 +31,8 @@ func _ready() -> void:
 	shooter.misfired.connect(_on_misfired)
 
 
-func _physics_process(_delta: float) -> void:
+func _physics_process(delta: float) -> void:
+	_hurt_cooldown = maxf(_hurt_cooldown - delta, 0.0)
 	var direction := Input.get_vector("move_left", "move_right", "move_up", "move_down").normalized()
 	var aim := _nearest_target()
 	if aim:
@@ -39,6 +50,11 @@ func _unhandled_key_input(event: InputEvent) -> void:
 		shooter.release_all(Word.ReleaseReason.ESC)
 		get_viewport().set_input_as_handled()
 		return
+	var key := event as InputEventKey
+	if key and key.pressed and not key.echo and (key.keycode == KEY_ENTER or key.keycode == KEY_KP_ENTER):
+		use_grenade()
+		get_viewport().set_input_as_handled()
+		return
 	var letter := Shooter.letter_from_event(event)
 	if letter.is_empty():
 		return
@@ -47,13 +63,42 @@ func _unhandled_key_input(event: InputEvent) -> void:
 		get_viewport().set_input_as_handled()
 
 
+## Damage feedback is rate-limited because contact damage arrives every frame.
 func take_damage(amount: float) -> void:
 	GameState.damage(amount)
-	if _hurt_tween and _hurt_tween.is_running():
+	if _hurt_cooldown > 0.0:
 		return
+	_hurt_cooldown = 0.35
+	hurt_sfx.play()
+	if electricity:
+		electricity.zap_player()
+	get_tree().call_group("level_camera", "shake", 0.15, 3.0)
 	animated_sprite_2d.modulate = Color(1.0, 0.35, 0.35)
+	if _hurt_tween and _hurt_tween.is_running():
+		_hurt_tween.kill()
 	_hurt_tween = create_tween()
-	_hurt_tween.tween_property(animated_sprite_2d, "modulate", Color.WHITE, 0.25)
+	_hurt_tween.tween_property(animated_sprite_2d, "modulate", Color.WHITE, 0.3)
+
+
+## Throw a grenade: destroy every word within grenade_radius. Returns true if thrown.
+func use_grenade() -> bool:
+	if not _grenade_ready or not GameState.use_grenade():
+		return false
+	_grenade_ready = false
+	get_tree().create_timer(grenade_cooldown).timeout.connect(func(): _grenade_ready = true)
+	var blast := Node2D.new()
+	blast.set_script(BLAST_SCENE)
+	blast.set("radius", grenade_radius)
+	blast.z_index = 12
+	get_parent().add_child(blast)
+	blast.global_position = global_position
+	for w in get_tree().get_nodes_in_group("words"):
+		if is_instance_valid(w) and w.global_position.distance_to(global_position) <= grenade_radius:
+			GameState.add_score(GameState.SCORE_WORD)
+			GameState.record_word()
+			w.die(self)
+	get_tree().call_group("level_camera", "shake", 0.5, 12.0)
+	return true
 
 
 func _nearest_target() -> Node2D:

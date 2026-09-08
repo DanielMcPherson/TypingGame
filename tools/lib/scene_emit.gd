@@ -9,6 +9,9 @@ const CAMERA_SCRIPT := "res://scenes/level_camera.gd"
 const LEVEL_SCRIPT := "res://scenes/level.gd"
 const SPAWNER_SCRIPT := "res://words/word_spawner.gd"
 const HUD_SCENE := "res://ui/HUD.tscn"
+const DIRECTOR_SCRIPT := "res://encounters/encounter_director.gd"
+const PICKUP_SCENE := "res://pickups/Pickup.tscn"
+const TRIGGER_SIZE := 96.0
 
 var warnings: PackedStringArray = []
 
@@ -67,6 +70,8 @@ func build(level, walls: Dictionary, classified, catalog, tileset: TileSet, leve
 		area.collision_layer = 0
 		area.collision_mask = 2
 		area.set_meta("camera", r.camera)
+		if not is_equal_approx(float(r.get("zoom", 1.0)), 1.0):
+			area.set_meta("zoom", float(r.zoom))
 		area.add_to_group("rooms", true)
 		var rect: Rect2i = r.rect
 		area.position = Vector2(rect.position) * CELL + Vector2(rect.size) * CELL * 0.5
@@ -79,27 +84,45 @@ func build(level, walls: Dictionary, classified, catalog, tileset: TileSet, leve
 		var sl := Node2D.new()
 		sl.name = "SpawnLocations"
 		area.add_child(sl)
-		for wave in [1, 2]:
-			var g := Node2D.new()
-			g.name = "Wave%d" % wave
-			sl.add_child(g)
 		var triggers := Node2D.new()
 		triggers.name = "Triggers"
 		area.add_child(triggers)
 		rooms.add_child(area)
-		room_nodes[area.name] = {"node": area, "rect": rect}
+		room_nodes[area.name] = {"node": area, "rect": rect, "triggers": 0}
+		# Encounter rules for this room, baked as editable metadata.
+		var room_spawns := []
+		for sp in level.spawns:
+			if sp.room == area.name:
+				room_spawns.append(sp.duplicate(true))
+		var room_streams := []
+		for st in level.streams:
+			if st.room == area.name:
+				room_streams.append(st.duplicate(true))
+		area.set_meta("spawns", room_spawns)
+		area.set_meta("streams", room_streams)
+	if not level.local_types.is_empty():
+		root.set_meta("word_types", level.local_types.duplicate(true))
+	for sp in level.spawns + level.streams:
+		if not room_nodes.has(sp.room):
+			warnings.append("encounter line for unknown room '%s'" % sp.room)
 
 	for e in level.entities:
 		match e.type:
 			"spawn":
 				var room := _room_for(e.cell, room_nodes, e.name)
 				if room:
-					var wave: int = clampi(e.wave, 1, 2)
-					_marker(e.name, e.cell, room.get_node("SpawnLocations/Wave%d" % wave), room)
+					var idx: int = clampi(e.wave, 1, 9)
+					var group := room.get_node_or_null("SpawnLocations/Group%d" % idx)
+					if group == null:
+						group = Node2D.new()
+						group.name = "Group%d" % idx
+						room.get_node("SpawnLocations").add_child(group)
+					_marker(e.name, e.cell, group, room)
 			"trigger":
 				var room := _room_for(e.cell, room_nodes, e.name)
 				if room:
-					_marker(e.name, e.cell, room.get_node("Triggers"), room)
+					room_nodes[room.name].triggers += 1
+					_trigger_area("t%d" % room_nodes[room.name].triggers, e.cell, room)
 
 	# Runtime containers and services
 	var words_layer := Node2D.new()
@@ -119,13 +142,29 @@ func build(level, walls: Dictionary, classified, catalog, tileset: TileSet, leve
 	var hud: Node = (load(HUD_SCENE) as PackedScene).instantiate()
 	hud.name = "HUD"
 	root.add_child(hud)
+	var director := Node.new()
+	director.name = "EncounterDirector"
+	director.set_script(load(DIRECTOR_SCRIPT))
+	root.add_child(director)
 
 	# Free-standing markers
 	var markers := Node2D.new()
 	markers.name = "Markers"
 	root.add_child(markers)
+	var pickups := Node2D.new()
+	pickups.name = "Pickups"
+	root.add_child(pickups)
+	var pickup_scene: PackedScene = load(PICKUP_SCENE)
 	for e in level.entities:
 		if e.type in ["player", "spawn", "trigger"]:
+			continue
+		if e.type in ["heart", "grenade"]:
+			var pk: Node2D = pickup_scene.instantiate()
+			pk.name = String(e.name).validate_node_name()
+			pk.set("kind", 0 if e.type == "heart" else 1)
+			pk.set("amount", 25.0 if e.type == "heart" else 1.0)
+			pk.position = _center(e.cell)
+			pickups.add_child(pk)
 			continue
 		var m := _marker(e.name, e.cell, markers, null)
 		m.set_meta("type", e.type)
@@ -170,6 +209,23 @@ func _marker(name: String, cell: Vector2i, parent: Node, room: Node2D) -> Marker
 	m.position = world - room.position if room else world
 	parent.add_child(m)
 	return m
+
+
+## A one-shot player trigger: Area2D named tN under the room's Triggers node.
+func _trigger_area(name: String, cell: Vector2i, room: Node2D) -> Area2D:
+	var area := Area2D.new()
+	area.name = name
+	area.collision_layer = 0
+	area.collision_mask = 2
+	area.position = _center(cell) - room.position
+	var cs := CollisionShape2D.new()
+	cs.name = "CollisionShape2D"
+	var shape := RectangleShape2D.new()
+	shape.size = Vector2(TRIGGER_SIZE, TRIGGER_SIZE)
+	cs.shape = shape
+	area.add_child(cs)
+	room.get_node("Triggers").add_child(area)
+	return area
 
 
 func _room_for(cell: Vector2i, room_nodes: Dictionary, label: String) -> Node2D:

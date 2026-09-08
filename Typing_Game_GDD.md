@@ -34,9 +34,12 @@ standard typing games.
 
 **Stretch Goal** - Randomly generated levels for replayability
 
-**Presentation** --- **Decided (2026-09):** Godot 4.6, 1920x1080, top-down,
-64 px tiles. Art is the DithArt sci-fi tile family (see 9.6). Word enemies
-are rendered text, not sprites. Outside the station hull is black void.
+**Presentation** --- **Decided (2026-09):** Godot 4.6, 1920x1080, top-down
+with a slight front angle (wall faces visible on downward edges), 64 px tiles.
+Art is the DithArt sci-fi tile family used the way the artist's examples use
+it: everything that is not floor is wall mass, rooms and corridors are carved
+out of it, so no void is ever on screen (see 9.6). Word enemies are rendered
+text, not sprites.
 
 ------------------------------------------------------------------------
 
@@ -194,6 +197,13 @@ They: - Move toward player - Deal damage on contact
 -   Block each other (no pushing)
 
 Activation: - Triggered by player entering zone
+
+**Decided (2026-09):** Behaviours are swappable movement components: *chase*
+(straight at the player), *guard* (wander near the spawn point until the player
+is near or the word is hit), *patrol* (walk the group's markers in a loop until
+provoked). Planned: words navigate around walls by a shared flow field with
+straight-line pursuit when in line of sight; the NPC uses context steering over
+the same field.
 
 De-aggro types:
 
@@ -394,8 +404,19 @@ prototype and all expressible in the level pipeline (13):
     corner, fight up a long vertical hall to the exit.)
 -   **Wide room** --- larger than the screen; camera locks one axis.
 
+**Decided (2026-09):** Encounters are data in the level file, not level code.
+Word *types* are named presets (kind, length, speed band, behaviour such as
+chase, guard or patrol). Spawn markers in a room form numbered groups; a spawn
+line names the group, the type and a trigger (level start, room entry, a
+trigger marker, first hit on another group, a group cleared, a pickup, a
+panel). Streams spawn continuously while the player is in a room, with a cap
+and a total, which is how gauntlet hallways are written. See `tools/README.md`.
+
 **Open:** - Individual level designs - NPC rescue timing - Difficulty
-scaling model
+scaling model - What fills large expanses of wall mass on screen (hallways
+and room approaches show mostly blank grey; decoration, denser layouts, or
+something else, decided after more levels exist). Camera zoom per room exists
+but enlarging enemy text is disliked.
 
 ## 9.3 Final Level & Self-Destruct
 
@@ -433,10 +454,11 @@ alien levels.
 ## 9.6 Art Sources
 
 **Decided (2026-09):** - Tiles: DithArt packs above, 64 px upscaled
-sheets, styled after the fullscreen test room: two-row top walls (plain
-fill over the detailed face strip), single-column side walls, the face
-strip also used as room bottom walls, mostly plain floors with sparse
-accents. - Player and NPC: DithArt SciFi Characters. - Pickups and props:
+sheets, used as in the artist's example screenshots (kept in
+`LevelArt/DithArt/SciFiTileset/examples/`): wall mass everywhere, the
+detailed face strip only on downward-facing edges, thin slab edges on room
+bottoms, single-tile side walls, two tiles between vertically stacked floors,
+mostly plain floors with sparse accents. - Player and NPC: DithArt SciFi Characters. - Pickups and props:
 DithArt SciFi Items and Sci-Fi Objects. - Words: text. - Mini boss,
 shooter, final boss, and effects (explosions, shields): placeholders or
 prototype sprites until each mechanic is proven; then decide whether to

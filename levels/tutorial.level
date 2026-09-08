@@ -1,102 +1,112 @@
 # Tutorial at the new scale. Same topology as the prototype tutorial:
 # start room -> corridor up -> second room -> long fight hallway -> third room
 # with the grenade -> corridor up -> fourth room with the door-lock computer ->
-# exit corridor. Rooms are 28x13 (fullscreen at 1920x1080 with walls), hallways 3 wide.
+# exit corridor. Rooms are 28x13 (fullscreen at 1920x1080), hallways 3 wide. Everything
+# that is not floor is wall mass, the way the DithArt examples use the set.
 #
-# Rooms fill their own rectangles with floor, so the grid only draws corridors and
-# entity markers. Build with --debug to print the full derived shape.
+# The map below is the level: '.' is floor, letters at two outer corners bracket a
+# room (named in [rooms]); the # outline is only a drawing aid. Edit the map, then
+# rebuild. tools/format_level.gd redraws a hand-edited map in this canonical form.
+
 [meta]
 name = Tutorial
 seed = 20260904
-wall_top = 2
-wall_bottom = 1
-wall_left = 1
-wall_right = 1
+wall_margin = 16
 void_is_solid = true
 camera_zoom = 1.0
 catalog = res://tiles/catalogs/scifi_01.json
 tileset = res://tiles/scifi_01_tileset.tres
 
 [rooms]
-# Name = x y w h [nofill] [camera=center|follow|lockv]
-Room4 = 62 8 28 13
-Room3 = 60 29 28 13
-Room2 = 2 29 28 13
+# letter = Name [camera=center|follow|lockv|lockh] [nofill]: the letter marks the room's
+# two outer wall corners in the map. Name = x y w h [..] for rooms that abut other floor.
+A = Room4
+B = Room3
+C = Room2
+I = Room1
 Hallway = 30 34 30 3 camera=lockv
-Room1 = 2 52 28 13
 
 [grid]
-# '.' floor  ' ' void  P player  E exit  D door  c doorlock computer
-# h heart  g grenade  t spawn trigger  1-9 spawn marker (digit = wave)
-# H hazard floor  V vent floor  G grate floor  '#' forced wall
+# . floor   P player  E exit  D door  c computer  h heart  g grenade  t trigger
+# 1-9 spawn group  H/V/G hazard/vent/grate floor  A.. room corners
+# Everything that is not floor is wall; the # outline is only a drawing aid.
 
-
-                                                                           .E.
-                                                                           ...
-                                                                           ...
-                                                                           ...
-                                                                           ...
-                                                                           DDD
-                                                                        c
-                                                                  1                 1
-                                                                           1
-
-
-
-
-
-
-
-                                                                             2
-                                                                2                t     2
-
-                                                                                ...
-                                                                                ...
-                                                                                ...
-                                                                                ...
-                                                                                ...
-                                                                                ...
-                                                                                ...
-                                                                                ...
-
-               1                                                         1
-                                                               1                    1
-
-
-
-                                t                 1     h                g
-
-
-
-                                                               1                    1
-     2         t          2
-
-              ...
-              ...
-              ...
-              ...
-              ...
-              ...
-              ...
-              ...
-              ...
-              ...
-
-     1         1          1
-
-
-
-
-
-
-
-               P
-
-
-
-
+                                                                          #####
+                                                                          #.E.#
+                                                                          #...#
+                                                                          #...#
+                                                                          #...#
+                                                                          #...#
+                                                             A#############DDD#############
+                                                             #..........c.................#
+                                                             #....1.................1.....#
+                                                             #.............1..............#
+                                                             #............................#
+                                                             #............................#
+                                                             #............................#
+                                                             #............................#
+                                                             #............................#
+                                                             #............................#
+                                                             #............................#
+                                                             #...............2............#
+                                                             #..2................t.....2..#
+                                                             #............................#
+                                                             ###################...#######A
+                                                                               #...#
+                                                                               #...#
+                                                                               #...#
+                                                                               #.g.#
+                                                                               #...#
+                                                                               #...#
+ C#############################                            B####################...######
+ #............................#                            #............................#
+ #.............1..............#                            #............................#
+ #............................#                            #.............1..............#
+ #............................#                            #.......1...........1........#
+ #............................##############################............................#
+ #......................................................................................#
+ #..............................t.................1.....h................g..............#
+ #......................................................................................#
+ #............................##############################............................#
+ #............................#                            #.......1...........1........#
+ #............................#                            #............................#
+ #...2.........t..........2...#                            #............................#
+ #............................#                            #............................#
+ #############...#############C                            #############################B
+             #...#
+             #...#
+             #...#
+             #...#
+             #...#
+             #...#
+             #...#
+             #...#
+ I############...##############
+ #............................#
+ #...1.........1..........1...#
+ #............................#
+ #............................#
+ #............................#
+ #............................#
+ #............................#
+ #............................#
+ #............................#
+ #.............P..............#
+ #............................#
+ #............................#
+ #............................#
+ #############################I
 [end]
 
 [entities]
-# type name x y [key=value]
 exit_width Exit 3
+
+[spawns]
+Room1.1 = grunt length=medium speed=slow trigger=start
+Room2.1 = slow_long count=1 trigger=Room2.t1
+Room2.2 = fast_short trigger=hit(Room2.1)
+Hallway.1 = grunt trigger=Hallway.t1
+Room3.1 = grunt trigger=pickup(Grenade1)
+Room4.1 = grunt trigger=Room4.t1
+Room4.2 = grunt trigger=panel(Doorlock)
+

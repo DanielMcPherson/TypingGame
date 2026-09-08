@@ -1,7 +1,8 @@
-[gd_scene load_steps=4 format=3]
+[gd_scene load_steps=5 format=3]
 
 [ext_resource type="Script" path="res://words/word.gd" id="1"]
 [ext_resource type="Script" path="res://words/movers/chase_mover.gd" id="2"]
+[ext_resource type="Script" path="res://fx/electricity.gd" id="3_elec"]
 
 [sub_resource type="LabelSettings" id="LabelSettings_word"]
 font_size = 28
@@ -41,3 +42,6 @@ one_shot = true
 
 [node name="DieTimer" type="Timer" parent="."]
 one_shot = true
+
+[node name="Electricity" type="AnimatedSprite2D" parent="."]
+script = ExtResource("3_elec")

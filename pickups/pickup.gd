@@ -1,0 +1,46 @@
+class_name Pickup
+extends Area2D
+## A collectable on the floor. Applies its effect to the player on contact,
+## raises the encounter event "pickup:<node name>", and disappears.
+
+enum Kind { HEART, GRENADE }
+
+@export var kind: Kind = Kind.HEART
+## Health restored (heart) or grenades added (grenade).
+@export var amount := 25.0
+## Art and sounds come from the Godot 3 prototype (its gameplay feel is the reference).
+@export var heart_texture: Texture2D = preload("res://assets/gfx/heart.png")
+@export var grenade_texture: Texture2D = preload("res://assets/gfx/grenade.png")
+@export var heart_scale := 2.0
+@export var grenade_scale := 0.7
+const HEART_SFX := preload("res://assets/sfx/pickup.wav")
+const GRENADE_SFX := preload("res://assets/sfx/powerup.wav")
+
+@onready var sprite: Sprite2D = $Sprite2D
+
+
+func _ready() -> void:
+	add_to_group("pickups")
+	collision_layer = 64
+	collision_mask = 2
+	sprite.texture = heart_texture if kind == Kind.HEART else grenade_texture
+	sprite.scale = Vector2.ONE * (heart_scale if kind == Kind.HEART else grenade_scale)
+	body_entered.connect(_on_body_entered)
+	var tween := create_tween().set_loops()
+	tween.tween_property(sprite, "position:y", -6.0, 0.6).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
+	tween.tween_property(sprite, "position:y", 0.0, 0.6).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
+
+
+func _on_body_entered(body: Node2D) -> void:
+	if not body.is_in_group("player"):
+		return
+	match kind:
+		Kind.HEART:
+			GameState.heal(amount)
+			Sfx.play(HEART_SFX)
+		Kind.GRENADE:
+			GameState.add_grenades(int(amount))
+			Sfx.play(GRENADE_SFX)
+	get_tree().call_group("encounter_director", "fire_event", "pickup:%s" % name)
+	set_deferred("monitoring", false)
+	queue_free()

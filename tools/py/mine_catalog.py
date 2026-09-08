@@ -201,14 +201,9 @@ def main():
         "plates_2x2": plates,
         # Style rules, evaluated before pattern lookup. Downward-facing hull walls
         # (void below, anything but void above) show the face strip, as in test.tscn.
-        "rules": [
-            # A downward corridor leaving a room through its (face-strip) bottom wall:
-            # the face row ends with the same caps the artist uses at doorway gaps.
-            # Alternative look: door-post pillar heads, tile (2,0); give it its own key if wanted.
-            {"name": "bottom_gap_right_cap", "N": "floor", "S": "wall", "W": "wall", "E": "floor", "use": "11010000"},
-            {"name": "bottom_gap_left_cap", "N": "floor", "S": "wall", "E": "wall", "W": "floor", "use": "01101000"},
-            {"name": "hull_face", "S": "void", "N": "notvoid", "use": "11111000"},
-        ],
+        # No style rules: the sets are used the artist's way (wall mass everywhere,
+        # faces only on downward edges), which the template mapping already gives.
+        "rules": [],
         "shadows": {k: [{"tile": gid_to_tile(g), "gid": g, "w": round(n / max(c.values()), 3)} for g, n in c.most_common()] for k, c in sorted(shadows.items())},
         "_unassigned_floor": unassigned,
         "_conflicts": conflicts,

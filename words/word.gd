@@ -18,6 +18,8 @@ signal destroyed(word: Word, killer: Node)
 @export var speed := 120.0
 @export var contact_dps := 6.0
 @export var explode_damage := 5.0
+## Seconds of continuous contact with the player before the word blows itself up.
+@export var explode_after := 3.0
 @export var knockback_impulse := 250.0
 @export var knockback_decay := 8.0
 @export var regrow_interval := 0.7
@@ -26,8 +28,25 @@ signal destroyed(word: Word, killer: Node)
 @export var color_normal := Color.WHITE
 @export var color_targeted := Color(1.0, 0.1, 0.3)
 
+## The prototype's five random death clips, with per-clip gain so they sit at the
+## same loudness (measured RMS ranged from -12.8 to -17.7 dB).
+const DEATH_SFX := [
+	[preload("res://assets/sfx/sci-fi_explosion_03.wav"), 0.0],
+	[preload("res://assets/sfx/sci-fi_explosion_04.wav"), 1.9],
+	[preload("res://assets/sfx/sci-fi_explosion_05.wav"), -0.9],
+	[preload("res://assets/sfx/sci-fi_explosion_06.wav"), 0.8],
+	[preload("res://assets/sfx/word_die.wav"), 3.7],
+]
+const DEATH_VOLUME_DB := -6.0
+
 var original := ""
 var display := ""
+## Spawn position; guard words wander around it.
+var home := Vector2.ZERO
+## Set once any bullet has landed; patrol/guard words switch to chasing.
+var was_hit := false
+## Encounter group key ("Room2.1") this word was spawned for, or "".
+var group := ""
 var in_flight: Array[Node] = []
 var claimed_by: Node = null
 
@@ -47,6 +66,7 @@ var _hurt_shape: RectangleShape2D
 @onready var regrow_timer: Timer = $RegrowTimer
 @onready var explode_timer: Timer = $ExplodeTimer
 @onready var die_timer: Timer = $DieTimer
+@onready var electricity: Node = get_node_or_null("Electricity")
 
 
 func _ready() -> void:
@@ -81,6 +101,7 @@ func setup(word_text: String, move_speed: float) -> void:
 	original = word_text
 	display = word_text
 	speed = move_speed
+	home = global_position
 	label.text = original
 	_height = label.get_minimum_size().y
 	_refit()
@@ -134,6 +155,7 @@ func apply_hit(bullet: Node) -> void:
 		return
 	var letter := display[0]
 	display = display.substr(1)
+	was_hit = true
 	_refit()
 	if bullet is Node2D:
 		# Knock back along the bullet's line of travel (its rotation tracks that),
@@ -213,6 +235,8 @@ func die(killer: Node) -> void:
 	explode_timer.stop()
 	regrow_timer.stop()
 	destroyed.emit(self, killer)
+	var clip: Array = DEATH_SFX[randi() % DEATH_SFX.size()]
+	Sfx.play(clip[0], DEATH_VOLUME_DB + clip[1])
 	velocity = Vector2.ZERO
 	body_shape_node.set_deferred("disabled", true)
 	hurt_shape_node.set_deferred("disabled", true)
@@ -225,6 +249,16 @@ func die(killer: Node) -> void:
 
 
 # --- movement and contact ---------------------------------------------------
+
+## Replace the movement component (chase, guard, patrol, ...).
+func set_mover(new_mover: Node) -> void:
+	if mover and mover.get_parent() == self:
+		mover.queue_free()
+	mover = new_mover
+	if new_mover:
+		new_mover.name = "Mover"
+		add_child(new_mover)
+
 
 func _physics_process(delta: float) -> void:
 	if _dying:
@@ -240,13 +274,18 @@ func _physics_process(delta: float) -> void:
 	for p in _touching:
 		if is_instance_valid(p) and p.has_method("take_damage"):
 			p.take_damage(contact_dps * delta)
+	if electricity:
+		if _touching.is_empty():
+			electricity.stop_zapping_word()
+		else:
+			electricity.zap_word()
 
 
 func _on_hurtbox_body_entered(body: Node2D) -> void:
 	if body.is_in_group("player") and not _touching.has(body):
 		_touching.append(body)
 		if explode_timer.is_stopped():
-			explode_timer.start(1.5)
+			explode_timer.start(explode_after)
 
 
 func _on_hurtbox_body_exited(body: Node2D) -> void:
@@ -261,6 +300,7 @@ func _on_explode_timeout() -> void:
 	for p in _touching:
 		if is_instance_valid(p) and p.has_method("take_damage"):
 			p.take_damage(explode_damage)
+	ElectricExplosion.spawn(get_parent(), global_position)
 	die(null)
 
 

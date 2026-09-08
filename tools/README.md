@@ -26,34 +26,101 @@ $G --path . --script res://tools/screenshot_scene.gd -- res://levels/tutorial.ts
 ## Level file
 
 ```
-[meta]      name, seed, wall_top (2), wall_bottom (1), wall_left (1), wall_right (1),
-            wall_thickness (sets all four), void_is_solid (true), camera_zoom, catalog, tileset
-[rooms]     Name = x y w h [nofill] [camera=center|follow|lockv]
-            Rooms fill their rectangle with floor unless `nofill`; spawn markers and
-            triggers inside the rectangle belong to the room. `camera=` is stored as
-            metadata on the Room node for the camera controller (default center).
-[grid]      one char per 64px tile, row 0 at the top; lines starting with "# " are comments
-  .  floor        ' ' void     #  forced wall
+[meta]      name, seed, wall_margin (16), void_is_solid (true), camera_zoom, catalog, tileset
+[rooms]     A = Name [camera=center|follow|lockv|lockh] [zoom=1.5] [nofill]
+            The letter A sits at the room's two opposite OUTER wall corners in the map
+            and brackets the interior. Use `Name = x y w h [..]` instead for a room that
+            opens straight into other floor (a hallway abutting a room), where a corner
+            letter would land on floor. Rooms fill their interior with floor unless
+            `nofill`; markers inside belong to the room; `camera=` is stored on the
+            Room node for the camera controller.
+[grid]      the map: one char per 64px tile, row 0 at the top; "# " lines are comments
+  .  floor        ' ' wall     # + - |  also wall (the formatter draws a # outline)
   P  player       E  exit      D  door (walkable)    c  door-lock computer
-  h  heart        g  grenade   t  spawn trigger      1-9 spawn marker (digit = wave)
-  H  hazard floor V  vent      G  grate floor
+  h  heart        g  grenade   t  spawn trigger      1-9 spawn group
+  H  hazard floor V  vent      G  grate floor        A-Z room corners (not P E D H V G)
 [end]
 [entities]  overflow lines: "<char> <name> <x> <y> [k=v]" or "exit_width Exit 2"
+[types]     level-local word types: name = key=value ...   (see words/types.cfg)
+[spawns]    Room.N = type [key=value ...] trigger=<when>
+[streams]   Room.N = type [every=s] [max=n] [total=n] [speed=mixed]
 ```
 
-Walls are never drawn by hand: every non-floor cell within the per-side band of
-a floor cell (`wall_top` rows above it, `wall_bottom` below, `wall_left`,
-`wall_right`) becomes wall, everything else is void. The defaults match
-`test.tscn`: a two-row top wall (plain fill over the face strip) and single
-rows/columns elsewhere. Each wall cell is classified by its 8-neighbour solid
-pattern (`NW N NE W E SW S SE`); catalog style rules run first (the `hull_face`
-rule puts the face strip on any downward-facing hull wall), then exact key,
-then blob-47 canonical reduction, then fallback. One of the weighted
-candidates is picked with an RNG seeded from `seed` and the cell, so editing
-one cell never reshuffles the rest.
+### Sketching a level
 
-Fullscreen room convention: 28x13 interior. With walls that is 30x16 tiles,
-which fits 1920x1080 at zoom 1. Corridors and hallways are 3 wide.
+The map is the level. Draw rooms as boxes of `#` with a letter at two opposite
+outer corners, corridors as runs of dots, and drop entity characters where they
+go; name the lettered rooms in `[rooms]`. Or write rooms as rectangles and let
+the formatter draw the map in canonical form. Rebuild after every edit:
+
+```
+$G --headless --path . --script res://tools/format_level.gd -- res://levels/x.level
+```
+
+### Encounters
+
+Digits in the grid are spawn *groups* per room: `Room2.1` is every `1` marker
+inside Room2; `t` markers become one-shot player triggers named `Room2.t1`,
+`Room2.t2`, ... in grid order (the `--debug` build prints them). A spawn line
+places one word per marker of the group when its trigger fires:
+
+```
+Room1.1   = grunt      length=medium speed=slow   trigger=start
+Room2.1   = slow_long  count=1 word=father        trigger=Room2.t1
+Room2.2   = fast_short                            trigger=hit(Room2.1)
+Hallway.1 = grunt                                 trigger=Hallway.t1
+Room3.1   = grunt                                 trigger=pickup(Grenade1)
+Room4.2   = grunt                                 trigger=panel(Doorlock)
+```
+
+Triggers: `start`, `enter`, `exit` (this room), `Room.tN`, `hit(group)` (first
+letter shot off any word of the group), `cleared(group)`, `pickup(name)`,
+`panel(name)`; add `delay=2` to wait. `count=N` uses a random subset of the
+markers; `word=` pins the text. Groups with markers but no line default to a
+grunt per marker on `enter`. Streams spawn one word every `every` seconds at a
+random marker of the group (not near the player) while the player is inside the
+room, keeping at most `max` alive, up to `total`.
+
+Types come from `words/types.cfg` (`kind`, `length`, `speed` bands or a number,
+`behaviour` chase|guard|patrol, `radius` in tiles, `aggro` in px); any key can
+be overridden inline. A patrol group's markers are its route. The builder bakes
+the rules into each Room node's `spawns`/`streams` metadata (editable in the
+inspector); `encounters/encounter_director.gd` runs them at play time. Other
+systems raise events with
+`get_tree().call_group("encounter_director", "fire_event", "pickup:Grenade1")`.
+
+Pickups: `h` (heart, +25 health) and `g` (grenade, +1) markers become
+`pickups/Pickup.tscn` instances under `Pickups/`, named `Heart1`, `Grenade1`, ...
+Touching one applies it and raises `pickup:<name>`. Enter throws a grenade
+(destroys every word within `grenade_radius` of the player, 448 px, 1 s
+cooldown) with the prototype's flash burst; the explosion sound is the dying
+words' death clips, as in the prototype. Pickup sprites, sounds and the laser
+bullet are the prototype's (`assets/gfx`, `assets/sfx`). Player damage flashes
+the prototype's red overlay (HUD), plays the zap sound, shakes the camera and
+shows the prototype's electricity bolts (`fx/electricity.gd`) on the player and on
+the touching word; a word that self-destructs plays the electric explosion
+(`fx/electric_explosion.gd`). Word death plays one of the prototype's five clips,
+gain-levelled to equal loudness. Prototype music is not brought over.
+`screenshot_scene.gd --grenade` / `--hurt` capture those effects.
+
+`tools/test_encounters.gd` walks the tutorial's triggers and the range's guards
+and stream headlessly. After adding a script with `class_name`, run
+`$G --headless --path . --import` once so `--script` tools see the new class.
+
+Walls are never drawn by hand. The sets are used the way the artist's examples
+use them (`LevelArt/DithArt/SciFiTileset/examples/`): everything that is not
+floor is wall mass, rooms and corridors are carved out of it, and only
+downward-facing wall edges show the detailed face strip. The builder fills the
+floor's bounding box plus `wall_margin` tiles (16, about half a screen) with
+wall, so the player never sees past the mass. Each wall cell is classified by
+its 8-neighbour solid pattern (`NW N NE W E SW S SE`): catalog rules (none by
+default), then exact key, then blob-47 canonical reduction, then fallback. One
+of the weighted candidates is picked with an RNG seeded from `seed` and the
+cell, so editing one cell never reshuffles the rest. Two floors stacked
+vertically need two wall tiles between them (edge + face); side by side, one.
+
+Fullscreen room convention: 28x13 interior, which with one wall tile each side
+fits 1920x1080 at zoom 1. Corridors and hallways are 3 wide.
 
 ## Camera
 

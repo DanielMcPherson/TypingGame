@@ -1000,30 +1000,7 @@
    ]
   ]
  },
- "rules": [
-  {
-   "name": "bottom_gap_right_cap",
-   "N": "floor",
-   "S": "wall",
-   "W": "wall",
-   "E": "floor",
-   "use": "11010000"
-  },
-  {
-   "name": "bottom_gap_left_cap",
-   "N": "floor",
-   "S": "wall",
-   "E": "wall",
-   "W": "floor",
-   "use": "01101000"
-  },
-  {
-   "name": "hull_face",
-   "S": "void",
-   "N": "notvoid",
-   "use": "11111000"
-  }
- ],
+ "rules": [],
  "shadows": {
   "00001111": [
    {

@@ -6,6 +6,7 @@ signal score_changed(score: int)
 signal health_changed(health: float, max_health: float)
 signal stats_changed(letters: int, words: int, keys: int, mistakes: int)
 signal player_died
+signal grenades_changed(count: int)
 
 const SCORE_LETTER := 1
 const SCORE_WORD := 10
@@ -17,6 +18,7 @@ var letters := 0
 var words := 0
 var keys := 0
 var mistakes := 0
+var grenades := 0
 var _dead := false
 
 
@@ -60,14 +62,30 @@ func heal(amount: float) -> void:
 	health_changed.emit(health, max_health)
 
 
+func add_grenades(count: int) -> void:
+	grenades += count
+	grenades_changed.emit(grenades)
+
+
+## Returns true if a grenade was available and consumed.
+func use_grenade() -> bool:
+	if grenades <= 0:
+		return false
+	grenades -= 1
+	grenades_changed.emit(grenades)
+	return true
+
+
 func reset_level_stats() -> void:
 	letters = 0
 	words = 0
 	keys = 0
 	mistakes = 0
 	health = max_health
+	grenades = 0
 	_dead = false
 	_emit_stats()
+	grenades_changed.emit(grenades)
 	health_changed.emit(health, max_health)
 	score_changed.emit(score)
 

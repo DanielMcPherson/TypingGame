@@ -48,7 +48,8 @@ func _run() -> int:
 		return 1
 
 	var walls: Dictionary = WallDerive.derive(level)
-	var bounds: Rect2i = WallDerive.bounds(level, walls)
+	var fb: Rect2i = WallDerive.floor_bounds(level).grow(2)
+	var bounds := Rect2i(Vector2i(maxi(fb.position.x, 0), maxi(fb.position.y, 0)), Vector2i.ZERO).expand(fb.end)
 	var classified := Classify.new()
 	classified.run(level, walls, catalog, debug)
 
@@ -57,9 +58,12 @@ func _run() -> int:
 	for w in emit.warnings:
 		print("warning: %s" % w)
 	var err := emit.save(root, out_path)
-	root.free()
 	if err != OK:
+		root.free()
 		return 1
+	if debug:
+		_print_encounters(root, level)
+	root.free()
 
 	print("%s: %d floor, %d wall cells (exact %d, canonical %d, rule %d, fallback %d), %d rooms, %d entities -> %s" % [
 		level.meta.name, level.floor_cells.size(), walls.size(), classified.counts.exact,
@@ -71,3 +75,24 @@ func _run() -> int:
 	elif not classified.unmatched.is_empty():
 		print(classified.unmatched_report())
 	return 0
+
+
+## Per-room markers, triggers and rules, so spawn lines can be checked by eye.
+func _print_encounters(root: Node, level) -> void:
+	print("encounters:")
+	for room in root.get_node("Rooms").get_children():
+		var groups := PackedStringArray()
+		for g in room.get_node("SpawnLocations").get_children():
+			groups.append("%s(%d)" % [g.name, g.get_child_count()])
+		var triggers := PackedStringArray()
+		for t in room.get_node("Triggers").get_children():
+			triggers.append(t.name)
+		print("  %-10s markers: %s  triggers: %s" % [room.name, " ".join(groups) if groups.size() else "-", " ".join(triggers) if triggers.size() else "-"])
+		for sp in room.get_meta("spawns", []):
+			print("      spawn  %s.%d = %s %s trigger=%s" % [room.name, sp.group, sp.type, sp.options, sp.trigger])
+		for st in room.get_meta("streams", []):
+			print("      stream %s.%d = %s %s" % [room.name, st.group, st.type, st.options])
+	var names := PackedStringArray()
+	for m in root.get_node("Markers").get_children():
+		names.append(m.name)
+	print("  markers: %s" % " ".join(names))

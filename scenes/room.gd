@@ -1,9 +1,9 @@
 extends Area2D
 ## A room or hallway region of a level. Generated levels attach this script to
 ## every Area2D under Rooms/ and put them in the "rooms" group. Children:
-## CollisionShape2D, SpawnLocations/Wave1, SpawnLocations/Wave2, Triggers.
-## Metadata "camera" selects the camera mode (see scenes/level_camera.gd).
-## Encounter behaviour is added in a later phase.
+## CollisionShape2D, SpawnLocations/Group1..9 (Marker2Ds), Triggers/t1.. (Area2Ds).
+## Metadata: "camera" (scenes/level_camera.gd), "spawns" and "streams"
+## (encounters/encounter_director.gd).
 
 signal player_entered(room: Area2D)
 signal player_exited(room: Area2D)
@@ -23,9 +23,9 @@ func bounds() -> Rect2:
 	return Rect2(global_position, Vector2.ZERO)
 
 
-func spawn_points(wave: int) -> Array[Marker2D]:
+func spawn_points(group_index: int) -> Array[Marker2D]:
 	var out: Array[Marker2D] = []
-	var group := get_node_or_null("SpawnLocations/Wave%d" % wave)
+	var group := get_node_or_null("SpawnLocations/Group%d" % group_index)
 	if group:
 		for child in group.get_children():
 			if child is Marker2D:

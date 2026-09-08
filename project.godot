@@ -19,6 +19,7 @@ config/icon="res://icon.svg"
 
 EditorFocusFix="*uid://cia172dbxxpk8"
 GameState="*res://autoload/game_state.gd"
+Sfx="*res://autoload/sfx.gd"
 
 [display]
 

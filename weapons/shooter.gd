@@ -39,7 +39,7 @@ func candidates() -> Array[Node]:
 	if not out.is_empty():
 		return out
 	for w in get_tree().get_nodes_in_group("words"):
-		if w.can_be_claimed_by(self):
+		if w.can_be_claimed_by(self) and not w.peek_next(self).is_empty():
 			out.append(w)
 	return out
 
@@ -81,8 +81,11 @@ func type_letter(letter: String) -> bool:
 			fired.emit(w, letter, bullet)
 			first = false
 	# Disambiguation: claimed words that could have taken this letter but did not.
+	# A fully typed word whose bullets are still flying has nothing left to take
+	# and must be left alone, or finishing one word and starting the next would
+	# restore the finished word.
 	for w in cands:
-		if not takers.has(w) and targets.has(w):
+		if not takers.has(w) and targets.has(w) and not w.remaining().is_empty():
 			w.restore_instantly()
 	GameState.record_letter()
 	targets_changed.emit(targets)

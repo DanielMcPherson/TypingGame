@@ -30,7 +30,7 @@ func _run() -> int:
 
 	if root.get_script() == null:
 		failures.append("root has no level script")
-	for required in ["Words", "Projectiles", "WordSpawner", "HUD", "Rooms"]:
+	for required in ["Words", "Projectiles", "WordSpawner", "HUD", "Rooms", "EncounterDirector"]:
 		if root.get_node_or_null(required) == null:
 			failures.append("missing %s node" % required)
 	var floors := root.get_node_or_null("Floors") as TileMapLayer
@@ -72,8 +72,8 @@ func _run() -> int:
 				failures.append("room %s has no rectangle shape" % room.name)
 				continue
 			var rect := Rect2(room.position - cs.shape.size * 0.5, cs.shape.size)
-			for wave in room.get_node("SpawnLocations").get_children():
-				for m in wave.get_children():
+			for group in room.get_node("SpawnLocations").get_children():
+				for m in group.get_children():
 					spawn_count += 1
 					if not rect.has_point(room.position + m.position):
 						failures.append("spawn %s/%s lies outside its room" % [room.name, m.name])
