@@ -42,6 +42,7 @@ $G --path . --script res://tools/screenshot_scene.gd -- res://levels/tutorial.ts
 [end]
 [entities]  overflow lines: "<char> <name> <x> <y> [k=v]" or "exit_width Exit 2"
 [types]     level-local word types: name = key=value ...   (see words/types.cfg)
+[prompts]   name = "text" show=<trigger> [hide=<trigger>] [arrow=x,y]
 [spawns]    Room.N = type [key=value ...] trigger=<when>
 [streams]   Room.N = type [every=s] [max=n] [total=n] [speed=mixed]
 ```
@@ -56,6 +57,15 @@ the formatter draw the map in canonical form. Rebuild after every edit:
 ```
 $G --headless --path . --script res://tools/format_level.gd -- res://levels/x.level
 ```
+
+### Prompts
+
+Tutorial text at the bottom of the screen, shown and hidden by the same events
+as spawns (`start`, `Room.tN`, `hit(group)`, `cleared(group)`, `pickup(name)`,
+`panel(name)`, `opened(name)`, `enter(Room)`, `exit(Room)`). The most recently
+shown prompt is displayed; `arrow=x,y` puts a blinking arrow over that cell while
+the prompt is visible. Baked into the root's `prompts` metadata and run by
+`ui/prompt_director.gd`.
 
 ### Encounters
 

@@ -8,6 +8,7 @@ extends SceneTree
 ## --touch spawns a stationary word on the player at frame 5 (electricity / self-destruct).
 ## --unlock types the first access panel's code 40 frames before the capture (door opening).
 ## --wrong types two correct letters then a wrong one at the first panel 20 frames before the capture.
+## --event <name> fires an encounter event (e.g. cleared:Room1.1) 30 frames before the capture.
 
 var _out := ""
 var _frames := 30
@@ -19,6 +20,7 @@ var _type := ""
 var _touch := false
 var _unlock := false
 var _wrong := false
+var _event := ""
 
 
 func _initialize() -> void:
@@ -38,6 +40,10 @@ func _initialize() -> void:
 		if all_args[i] == "--hurt":
 			_hurt = true
 			i += 1
+			continue
+		if all_args[i] == "--event" and i + 1 < all_args.size():
+			_event = all_args[i + 1]
+			i += 2
 			continue
 		if all_args[i] == "--wrong":
 			_wrong = true
@@ -85,6 +91,10 @@ func _process(_delta: float) -> bool:
 	if _grenade and _count == _frames - 20 and player:
 		root.get_node("GameState").add_grenades(1)
 		player.use_grenade()
+	if not _event.is_empty() and _count == _frames - 30:
+		var director = _scene.get_node_or_null("EncounterDirector")
+		if director:
+			director.fire_event(_event)
 	if _wrong and _count == _frames - 20:
 		var panel = get_first_node_in_group("panels")
 		if panel:

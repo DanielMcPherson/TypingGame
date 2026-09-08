@@ -378,6 +378,13 @@ Game includes: - Tutorial - 10 levels - Credits scene
 
 Introduces mechanics sequentially. Cannot be failed.
 
+**Decided (2026-09):** Tutorial prompts are level data: each prompt has text,
+a show event and a hide event drawn from the encounter events, and an optional
+arrow over a target cell. The tutorial's sequence follows the prototype: type
+to shoot, move, type to shoot again, ESC to clear the target, pick up the
+heart, pick up the grenade, use it, access the computer, type the code, go
+through the airlock.
+
 ## 9.2 Levels 1--10
 
 Station rooms and corridors.

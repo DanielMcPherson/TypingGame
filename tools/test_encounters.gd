@@ -105,6 +105,7 @@ func _build_tutorial_steps() -> void:
 			var ws := _words_in("Room1.1")
 			if ws.size() < 3:
 				return false
+			_expect(_scene.get_node("PromptDirector").current_text() == "Type to Shoot", "start prompt shown, got '%s'" % _scene.get_node("PromptDirector").current_text())
 			for w in ws:
 				_expect(w.original.length() >= 5 and w.original.length() < 10, "medium word, got '%s'" % w.original)
 				_expect(w.speed <= 60.0, "slow speed, got %.0f" % w.speed)
@@ -139,14 +140,24 @@ func _build_tutorial_steps() -> void:
 	_step("hallway trigger spawns its word",
 		func(): _teleport("Hallway", "t1"),
 		func(): return _words_in("Hallway.1").size() == 1, 60)
+	_step("hallway prompt and arrow", Callable(), func():
+		var pd = _scene.get_node("PromptDirector")
+		_expect(pd.current_text() == "Increase Health", "heart prompt shown, got '%s'" % pd.current_text())
+		_expect(pd._arrows.has("heart"), "heart arrow placed")
+		return true)
 
 	_step("heart pickup heals", func():
 			_gs.damage(40.0)
 			_move_player(_scene.get_node("Pickups/Hallway_Heart1").global_position),
 		func(): return _gs.health > 60.0 and _scene.get_node_or_null("Pickups/Hallway_Heart1") == null, 30)
-	_step("corridor grenade does not trigger Room3", func():
-			_move_player(_scene.get_node("Pickups/Grenade1").global_position),
-		func(): return _gs.grenades == 1 and _scene.get_node_or_null("Pickups/Grenade1") == null, 30)
+	_step("heart prompt hidden after pickup", Callable(), func():
+		var pd = _scene.get_node("PromptDirector")
+		_expect(pd.current_text() != "Increase Health", "heart prompt gone")
+		_expect(not pd._arrows.has("heart"), "heart arrow removed")
+		return true)
+	_step("Room4 entrance grenade does not trigger Room3", func():
+			_move_player(_scene.get_node("Pickups/Room4_Grenade1").global_position),
+		func(): return _gs.grenades == 1 and _scene.get_node_or_null("Pickups/Room4_Grenade1") == null, 30)
 	_step("Room3 waits for its own grenade pickup", Callable(), func():
 		_expect(_words_in("Room3.1").is_empty(), "Room3 should not spawn before its pickup")
 		_move_player(_scene.get_node("Pickups/Room3_Grenade1").global_position)
@@ -179,6 +190,10 @@ func _build_tutorial_steps() -> void:
 		func():
 			var panel = _scene.get_node("Panels/Doorlock")
 			return panel.accepting and panel.typed.is_empty(), 90)
+	_step("code prompt while typing", Callable(), func():
+		var pd = _scene.get_node("PromptDirector")
+		_expect(pd.current_text() == "Type Security Code to Open Airlock", "code prompt shown, got '%s'" % pd.current_text())
+		return true)
 	_step("typing the code opens the door", func():
 			var panel = _scene.get_node("Panels/Doorlock")
 			var door = _scene.get_node("Doors/Door1")

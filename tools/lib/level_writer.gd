@@ -112,6 +112,21 @@ static func write(level, walls: Dictionary, bounds: Rect2i, header: PackedString
 		for name in level.local_types:
 			out.append("%s = %s" % [name, _kv(level.local_types[name])])
 		out.append("")
+	if not level.prompts.is_empty():
+		out.append("[prompts]")
+		out.append("# name = \"text\" show=<trigger> [hide=<trigger>] [at=x,y] [arrow=x,y[,up|down|left|right]]")
+		for pr in level.prompts:
+			var line := "%s = \"%s\" show=%s" % [pr.name, pr.text, pr.show]
+			if not str(pr.hide).is_empty():
+				line += " hide=%s" % pr.hide
+			if pr.at != null:
+				line += " at=%d,%d" % [pr.at[0], pr.at[1]]
+			if pr.arrow != null:
+				line += " arrow=%d,%d" % [pr.arrow[0], pr.arrow[1]]
+				if str(pr.arrow[2]) != "down":
+					line += ",%s" % pr.arrow[2]
+			out.append(line)
+		out.append("")
 	for section in [["spawns", level.spawns], ["streams", level.streams]]:
 		if section[1].is_empty():
 			continue

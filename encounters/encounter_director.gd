@@ -95,7 +95,7 @@ func _make_rule(room: Node, raw: Dictionary) -> Dictionary:
 	return {
 		"room": room, "group": int(raw.get("group", 1)),
 		"key": "%s.%d" % [room.name, int(raw.get("group", 1))],
-		"spec": spec, "event": _event_for(str(raw.get("trigger", "enter")), room.name),
+		"spec": spec, "event": event_for(str(raw.get("trigger", "enter")), room.name),
 		"delay": str(options.get("delay", "0")).to_float(),
 		"count": int(str(options.get("count", "0"))),
 		"word": str(options.get("word", "")),
@@ -136,18 +136,20 @@ func _add_default_rules(room: Node) -> void:
 				rules.append(_make_rule(room, {"group": idx, "type": "grunt", "trigger": "enter", "options": {}}))
 
 
-func _event_for(trigger: String, room_name: String) -> String:
+## Trigger text from a level file -> event string. `room_name` resolves bare
+## `enter`/`exit`; prompts use the explicit enter(Room)/exit(Room) forms.
+static func event_for(trigger: String, room_name: String) -> String:
 	var t := trigger.strip_edges()
 	if t == "start":
 		return "start"
 	if t == "enter" or t == "exit":
 		return "%s:%s" % [t, room_name]
-	var m := RegEx.create_from_string("^(hit|cleared|pickup|panel|opened)\\((.+)\\)$").search(t)
+	var m := RegEx.create_from_string("^(hit|cleared|pickup|panel|opened|enter|exit)\\((.+)\\)$").search(t)
 	if m:
 		return "%s:%s" % [m.get_string(1), m.get_string(2).strip_edges()]
 	if t.contains(".t"):
 		return "trigger:%s" % t
-	push_warning("EncounterDirector: unknown trigger '%s' in %s" % [trigger, room_name])
+	push_warning("EncounterDirector: unknown trigger '%s' (%s)" % [trigger, room_name])
 	return "never"
 
 

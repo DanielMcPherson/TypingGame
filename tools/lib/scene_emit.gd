@@ -10,6 +10,7 @@ const LEVEL_SCRIPT := "res://scenes/level.gd"
 const SPAWNER_SCRIPT := "res://words/word_spawner.gd"
 const HUD_SCENE := "res://ui/HUD.tscn"
 const DIRECTOR_SCRIPT := "res://encounters/encounter_director.gd"
+const PROMPTS_SCRIPT := "res://ui/prompt_director.gd"
 const PICKUP_SCENE := "res://pickups/Pickup.tscn"
 const DOOR_SCENE := "res://doors/Door.tscn"
 const PANEL_SCENE := "res://doors/AccessPanel.tscn"
@@ -142,6 +143,19 @@ func build(level, walls: Dictionary, classified, catalog, tileset: TileSet, leve
 	director.name = "EncounterDirector"
 	director.set_script(load(DIRECTOR_SCRIPT))
 	root.add_child(director)
+	var baked_prompts := []
+	for pr in level.prompts:
+		var d := {"name": pr.name, "text": pr.text, "show": pr.show, "hide": pr.hide}
+		if pr.arrow != null:
+			d["arrow"] = [pr.arrow[0], pr.arrow[1], pr.arrow[2]]
+		if pr.at != null:
+			d["at"] = [pr.at[0], pr.at[1]]
+		baked_prompts.append(d)
+	root.set_meta("prompts", baked_prompts)
+	var prompt_director := Node.new()
+	prompt_director.name = "PromptDirector"
+	prompt_director.set_script(load(PROMPTS_SCRIPT))
+	root.add_child(prompt_director)
 
 	# Free-standing markers
 	var markers := Node2D.new()

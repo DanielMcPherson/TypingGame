@@ -29,6 +29,7 @@ var entities: Array[Dictionary] = []   # {type, name, cell: Vector2i, wave: int,
 var extras := {}                       # non-positional [entities] lines, e.g. exit_width
 var local_types := {}                  # [types]: name -> {key: value}
 var spawns: Array[Dictionary] = []     # [spawns]: {room, group, type, options, trigger}
+var prompts: Array[Dictionary] = []    # [prompts]: {name, text, show, hide, arrow: Vector2i|null}
 var streams: Array[Dictionary] = []    # [streams]: same shape
 var warnings: PackedStringArray = []
 var errors: PackedStringArray = []
@@ -98,6 +99,8 @@ func parse_text(text: String) -> bool:
 				_parse_encounter_line(stripped, spawns)
 			"streams":
 				_parse_encounter_line(stripped, streams)
+			"prompts":
+				_parse_prompt_line(stripped)
 			_:
 				warnings.append("line outside a known section ignored: %s" % stripped)
 	height = row
@@ -122,8 +125,13 @@ func parse_text(text: String) -> bool:
 
 
 func _strip_comment(s: String) -> String:
-	var i := s.find("#")
-	return (s if i < 0 else s.substr(0, i)).strip_edges()
+	var in_quotes := false
+	for i in s.length():
+		if s[i] == "\"":
+			in_quotes = not in_quotes
+		elif s[i] == "#" and not in_quotes:
+			return s.substr(0, i).strip_edges()
+	return s.strip_edges()
 
 
 func _parse_meta(line: String) -> void:
@@ -310,6 +318,37 @@ func _parse_encounter_line(line: String, into: Array[Dictionary]) -> void:
 		else:
 			entry.options[kv[0]] = kv[1]
 	into.append(entry)
+
+
+## `name = "text" show=<trigger> [hide=<trigger>] [arrow=x,y]`
+func _parse_prompt_line(line: String) -> void:
+	var parts := _strip_comment(line).split("=", true, 1)
+	if parts.size() != 2:
+		warnings.append("bad prompt line: %s" % line)
+		return
+	var m := RegEx.create_from_string("^\\s*\"([^\"]*)\"\\s*(.*)$").search(parts[1])
+	if m == null:
+		warnings.append("prompt text must be in double quotes: %s" % line)
+		return
+	var entry := {"name": parts[0].strip_edges(), "text": m.get_string(1), "show": "start", "hide": "", "arrow": null, "at": null}
+	for t in m.get_string(2).split(" ", false):
+		var kv := t.split("=", true, 1)
+		if kv.size() != 2:
+			warnings.append("bad prompt option '%s' in: %s" % [t, line])
+			continue
+		match kv[0]:
+			"show": entry.show = kv[1]
+			"hide": entry.hide = kv[1]
+			"arrow":
+				var xy := kv[1].split(",")
+				if xy.size() >= 2:
+					entry.arrow = [xy[0].to_int(), xy[1].to_int(), xy[2] if xy.size() > 2 else "down"]
+			"at":
+				var xy := kv[1].split(",")
+				if xy.size() == 2:
+					entry.at = [xy[0].to_int(), xy[1].to_int()]
+			_: warnings.append("unknown prompt option '%s' in: %s" % [kv[0], line])
+	prompts.append(entry)
 
 
 func _has_entity(type: String) -> bool:

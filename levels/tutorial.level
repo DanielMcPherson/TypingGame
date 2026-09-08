@@ -50,12 +50,12 @@ Hallway = 30 34 30 3 camera=lockv
                                                              #............................#
                                                              #...............2............#
                                                              #..2................t.....2..#
-                                                             #............................#
+                                                             #...................g........#
                                                              ###################...#######A
                                                                                #...#
                                                                                #...#
                                                                                #...#
-                                                                               #.g.#
+                                                                               #...#
                                                                                #...#
                                                                                #...#
  C#############################                            B####################...######
@@ -100,6 +100,20 @@ Hallway = 30 34 30 3 camera=lockv
 
 [entities]
 exit_width Exit 3
+
+[prompts]
+# name = "text" show=<trigger> [hide=<trigger>] [at=x,y] [arrow=x,y[,up|down|left|right]]
+shoot = "Type to Shoot" show=start hide=cleared(Room1.1) at=15,62
+move = "Arrow Keys or Shift-WASD to Move" show=cleared(Room1.1) hide=Room2.t1 at=15,58 arrow=15,51,up
+shoot2 = "Type to Shoot" show=Room2.t1 hide=hit(Room2.1) at=15,30
+clear = "ESC to Clear Target" show=hit(Room2.1) hide=cleared(Room2.2) at=15,30
+go = "" show=cleared(Room2.2) hide=Hallway.t1 arrow=30,35,right
+heart = "Increase Health" show=Hallway.t1 hide=pickup(Hallway_Heart1) at=56,37 arrow=56,35,up
+grenade = "Pick up grenade" show=enter(Room3) hide=pickup(Room3_Grenade1) at=73,37 arrow=73,35,up
+use = "Press Enter to use grenade" show=pickup(Room3_Grenade1) hide=cleared(Room3.1) at=73,39
+door = "Access Computer to Open Airlock" show=Room4.t1 hide=panel(Doorlock) at=75,12 arrow=72,8,up
+code = "Type Security Code to Open Airlock" show=panel(Doorlock) hide=opened(Doorlock) at=75,12
+exit = "Go Through the Airlock" show=opened(Doorlock) at=76,11 arrow=76,7,up
 
 [spawns]
 Room1.1 = grunt length=medium speed=slow trigger=start
