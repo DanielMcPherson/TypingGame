@@ -341,7 +341,16 @@ Activate immediately on contact.
 -   Player also frozen
 -   Player can only type
 
-## 7.9 Word Shortener (Possible)
+## 7.9 Word Killer (Possible)
+
+-   Typing the first letter of a word destroys the whole word: either one
+    shot that blows up the word, or a burst of bullets, one per letter.
+-   Limited shots.
+-   Risk: a player who reflexively types the rest of the word wastes shots
+    (the first letter already destroyed it), and the burst could be
+    disorienting. Needs playtesting, and a weapon sprite has not been chosen.
+
+## 7.10 Word Shortener (Possible)
 
 -   Replaces current words with shorter ones
 -   New words unaffected

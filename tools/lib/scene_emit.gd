@@ -25,6 +25,7 @@ func build(level, walls: Dictionary, classified, catalog, tileset: TileSet, leve
 	root.name = String(level.meta.name).validate_node_name()
 	root.set_meta("level_source", level_path)
 	root.set_meta("seed", level.seed_value())
+	root.set_meta("start_health", float(level.meta.get("start_health", 100.0)))
 	root.set_script(load(LEVEL_SCRIPT))
 
 	var floors_layer := _layer("Floors", tileset, 0)

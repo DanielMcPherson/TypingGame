@@ -19,7 +19,6 @@ const BLAST_SCENE := preload("res://weapons/grenade_blast.gd")
 @onready var hurt_sfx: AudioStreamPlayer = $HurtSfx
 @onready var electricity: Node = get_node_or_null("Electricity")
 
-var _hurt_tween: Tween
 var _grenade_ready := true
 var _hurt_cooldown := 0.0
 var _panel: Node2D = null
@@ -34,7 +33,10 @@ func _ready() -> void:
 
 
 func _physics_process(delta: float) -> void:
-	_hurt_cooldown = maxf(_hurt_cooldown - delta, 0.0)
+	if _hurt_cooldown > 0.0:
+		_hurt_cooldown = maxf(_hurt_cooldown - delta, 0.0)
+		if _hurt_cooldown == 0.0:
+			animated_sprite_2d.modulate = Color.WHITE
 	var direction := Vector2.ZERO
 	if _controls_enabled:
 		direction = Input.get_vector("move_left", "move_right", "move_up", "move_down").normalized()
@@ -79,11 +81,8 @@ func take_damage(amount: float) -> void:
 	if electricity:
 		electricity.zap_player()
 	get_tree().call_group("level_camera", "shake", 0.15, 3.0)
-	animated_sprite_2d.modulate = Color(1.0, 0.35, 0.35)
-	if _hurt_tween and _hurt_tween.is_running():
-		_hurt_tween.kill()
-	_hurt_tween = create_tween()
-	_hurt_tween.tween_property(animated_sprite_2d, "modulate", Color.WHITE, 0.3)
+	# Stay red for as long as damage keeps arriving (prototype colour d83a3a).
+	animated_sprite_2d.modulate = Color("d83a3a")
 
 
 ## Movement and typing lock (airlock sequence, cutscenes).

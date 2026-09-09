@@ -108,6 +108,7 @@ func _build_tutorial_steps() -> void:
 			if ws.size() < 3:
 				return false
 			_expect(_scene.get_node("PromptDirector").current_text() == "Type to Shoot", "start prompt shown, got '%s'" % _scene.get_node("PromptDirector").current_text())
+			_expect(is_equal_approx(_gs.health, 75.0), "tutorial starts at 75 health, got %.0f" % _gs.health)
 			for w in ws:
 				_expect(w.original.length() >= 5 and w.original.length() < 10, "medium word, got '%s'" % w.original)
 				_expect(w.speed <= 60.0, "slow speed, got %.0f" % w.speed)
@@ -151,7 +152,7 @@ func _build_tutorial_steps() -> void:
 	_step("heart pickup heals", func():
 			_gs.damage(40.0)
 			_move_player(_scene.get_node("Pickups/Hallway_Heart1").global_position),
-		func(): return _gs.health > 60.0 and _scene.get_node_or_null("Pickups/Hallway_Heart1") == null, 30)
+		func(): return _gs.health > 50.0 and _scene.get_node_or_null("Pickups/Hallway_Heart1") == null, 30)
 	_step("heart prompt hidden after pickup", Callable(), func():
 		var pd = _scene.get_node("PromptDirector")
 		_expect(pd.current_text() != "Increase Health", "heart prompt gone")

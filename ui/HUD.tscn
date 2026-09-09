@@ -1,10 +1,22 @@
-[gd_scene load_steps=4 format=3]
+[gd_scene load_steps=14 format=3]
 
 [ext_resource type="Script" path="res://ui/hud.gd" id="1"]
 [ext_resource type="Texture2D" path="res://assets/fx/damageoverlay.png" id="2_overlay"]
+[ext_resource type="Texture2D" path="res://assets/ui/glassPanel_cornerBL.png" id="3_bl"]
+[ext_resource type="Texture2D" path="res://assets/ui/glassPanel_cornerBR.png" id="4_br"]
+[ext_resource type="Texture2D" path="res://assets/ui/glassPanel_cornerTL.png" id="5_tl"]
+[ext_resource type="Texture2D" path="res://assets/ui/glassPanel_cornerTR.png" id="12_tr"]
+[ext_resource type="Texture2D" path="res://assets/gfx/heart.png" id="6_heart"]
+[ext_resource type="Texture2D" path="res://assets/ui/lifebar_bg_25.png" id="7_barbg"]
+[ext_resource type="Texture2D" path="res://assets/ui/lifebar_fill_25.png" id="8_barfill"]
+[ext_resource type="Texture2D" path="res://assets/gfx/grenade_icon.png" id="9_grenade"]
+[ext_resource type="Texture2D" path="res://assets/gfx/gun_icon.png" id="10_gun"]
+[ext_resource type="FontFile" path="res://assets/fonts/kenney_future_narrow.ttf" id="11_font"]
 
 [sub_resource type="LabelSettings" id="LabelSettings_hud"]
-font_size = 24
+font = ExtResource("11_font")
+font_size = 26
+font_color = Color(0.95, 0.97, 1, 1)
 
 [node name="HUD" type="CanvasLayer"]
 layer = 10
@@ -22,10 +34,145 @@ expand_mode = 1
 stretch_mode = 6
 modulate = Color(1, 1, 1, 0)
 
-[node name="Label" type="Label" parent="."]
-offset_left = 24.0
-offset_top = 16.0
-offset_right = 800.0
-offset_bottom = 48.0
-text = "Health 100   Score 0"
+[node name="Score" type="NinePatchRect" parent="."]
+modulate = Color(1, 1, 1, 0.85)
+anchors_preset = 2
+anchor_top = 1.0
+anchor_bottom = 1.0
+offset_left = 16.0
+offset_top = -84.0
+offset_right = 236.0
+offset_bottom = -16.0
+texture = ExtResource("3_bl")
+patch_margin_left = 12
+patch_margin_top = 12
+patch_margin_right = 12
+patch_margin_bottom = 12
+
+[node name="HBox" type="HBoxContainer" parent="Score"]
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 18.0
+offset_right = -18.0
+theme_override_constants/separation = 12
+alignment = 1
+
+[node name="Label" type="Label" parent="Score/HBox"]
+layout_mode = 2
 label_settings = SubResource("LabelSettings_hud")
+text = "Score"
+
+[node name="Value" type="Label" parent="Score/HBox"]
+layout_mode = 2
+label_settings = SubResource("LabelSettings_hud")
+text = "0"
+
+[node name="Health" type="NinePatchRect" parent="."]
+modulate = Color(1, 1, 1, 0.85)
+anchors_preset = 3
+anchor_left = 1.0
+anchor_top = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = -236.0
+offset_top = -84.0
+offset_right = -16.0
+offset_bottom = -16.0
+texture = ExtResource("4_br")
+patch_margin_left = 12
+patch_margin_top = 12
+patch_margin_right = 12
+patch_margin_bottom = 12
+
+[node name="HBox" type="HBoxContainer" parent="Health"]
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 16.0
+offset_right = -16.0
+theme_override_constants/separation = 8
+alignment = 1
+
+[node name="Heart" type="TextureRect" parent="Health/HBox"]
+layout_mode = 2
+custom_minimum_size = Vector2(30, 30)
+size_flags_vertical = 4
+texture = ExtResource("6_heart")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="Bar" type="TextureProgressBar" parent="Health/HBox"]
+layout_mode = 2
+custom_minimum_size = Vector2(140, 25)
+size_flags_vertical = 4
+max_value = 100.0
+value = 100.0
+nine_patch_stretch = true
+stretch_margin_left = 6
+stretch_margin_right = 6
+texture_under = ExtResource("7_barbg")
+texture_progress = ExtResource("8_barfill")
+
+[node name="Weapon" type="NinePatchRect" parent="."]
+visible = false
+modulate = Color(1, 1, 1, 0.85)
+offset_left = 16.0
+offset_top = 16.0
+offset_right = 116.0
+offset_bottom = 76.0
+texture = ExtResource("5_tl")
+patch_margin_left = 12
+patch_margin_top = 12
+patch_margin_right = 12
+patch_margin_bottom = 12
+
+[node name="Icon" type="TextureRect" parent="Weapon"]
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 12.0
+offset_top = 8.0
+offset_right = -12.0
+offset_bottom = -8.0
+texture = ExtResource("10_gun")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="Grenades" type="NinePatchRect" parent="."]
+visible = false
+modulate = Color(1, 1, 1, 0.85)
+anchors_preset = 1
+anchor_left = 1.0
+anchor_right = 1.0
+offset_left = -136.0
+offset_top = 16.0
+offset_right = -16.0
+offset_bottom = 76.0
+texture = ExtResource("12_tr")
+patch_margin_left = 12
+patch_margin_top = 12
+patch_margin_right = 12
+patch_margin_bottom = 12
+
+[node name="HBox" type="HBoxContainer" parent="Grenades"]
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 14.0
+offset_right = -14.0
+theme_override_constants/separation = 10
+alignment = 1
+
+[node name="Icon" type="TextureRect" parent="Grenades/HBox"]
+layout_mode = 2
+custom_minimum_size = Vector2(24, 34)
+size_flags_vertical = 4
+texture = ExtResource("9_grenade")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="Value" type="Label" parent="Grenades/HBox"]
+layout_mode = 2
+label_settings = SubResource("LabelSettings_hud")
+text = "0"

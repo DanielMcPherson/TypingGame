@@ -16,7 +16,7 @@ const ENTITY_CHARS := {
 }
 
 var meta := {
-	"name": "Level", "seed": 1, "void_is_solid": true, "wall_margin": 16,
+	"name": "Level", "seed": 1, "void_is_solid": true, "wall_margin": 16, "start_health": 100.0,
 	"camera_zoom": 1.0, "catalog": "res://tiles/catalogs/scifi_01.json",
 	"tileset": "res://tiles/scifi_01_tileset.tres",
 }
@@ -146,7 +146,7 @@ func _parse_meta(line: String) -> void:
 			meta[key] = int(value)
 		"wall_thickness", "wall_top", "wall_bottom", "wall_left", "wall_right":
 			warnings.append("meta '%s' is obsolete: everything not floor is wall mass now (see wall_margin)" % key)
-		"camera_zoom":
+		"camera_zoom", "start_health":
 			meta[key] = float(value)
 		"void_is_solid":
 			meta[key] = value.to_lower() in ["true", "1", "yes"]

@@ -19,7 +19,9 @@ static func write(level, walls: Dictionary, bounds: Rect2i, header: PackedString
 		out.append("")
 
 	out.append("[meta]")
-	for key in ["name", "seed", "wall_margin", "void_is_solid", "camera_zoom", "catalog", "tileset"]:
+	for key in ["name", "seed", "wall_margin", "void_is_solid", "camera_zoom", "start_health", "catalog", "tileset"]:
+		if key == "start_health" and is_equal_approx(float(level.meta.get(key, 100.0)), 100.0):
+			continue
 		if level.meta.has(key):
 			out.append("%s = %s" % [key, str(level.meta[key]).to_lower() if key == "void_is_solid" else str(level.meta[key])])
 	out.append("")

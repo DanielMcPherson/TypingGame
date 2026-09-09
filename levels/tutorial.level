@@ -14,6 +14,7 @@ seed = 20260904
 wall_margin = 16
 void_is_solid = true
 camera_zoom = 1.0
+start_health = 75.0
 catalog = res://tiles/catalogs/scifi_01.json
 tileset = res://tiles/scifi_01_tileset.tres
 

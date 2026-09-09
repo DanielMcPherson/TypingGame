@@ -26,7 +26,8 @@ $G --path . --script res://tools/screenshot_scene.gd -- res://levels/tutorial.ts
 ## Level file
 
 ```
-[meta]      name, seed, wall_margin (16), void_is_solid (true), camera_zoom, catalog, tileset
+[meta]      name, seed, wall_margin (16), void_is_solid (true), camera_zoom, start_health (100),
+            catalog, tileset
 [rooms]     A = Name [camera=center|follow|lockv|lockh] [zoom=1.5] [nofill]
             The letter A sits at the room's two opposite OUTER wall corners in the map
             and brackets the interior. Use `Name = x y w h [..]` instead for a room that
