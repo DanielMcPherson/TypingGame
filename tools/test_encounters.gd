@@ -13,10 +13,12 @@ var _frames := 0
 var _failures := 0
 var _phase := "tutorial"
 var _gs: Node  # GameState autoload, fetched from the tree (not a global in --script mode)
+var _completed := false
 
 
 func _initialize() -> void:
 	_gs = root.get_node("GameState")
+	root.get_node("GameFlow").transitions_enabled = false
 	_load_level("res://levels/tutorial.tscn")
 	_build_tutorial_steps()
 
@@ -196,15 +198,36 @@ func _build_tutorial_steps() -> void:
 		return true)
 	_step("typing the code opens the door", func():
 			var panel = _scene.get_node("Panels/Doorlock")
-			var door = _scene.get_node("Doors/Door1")
+			var door = panel.get_node(panel.door_path)
 			_expect(not door.get_node("Body").get_child(0).disabled, "door blocks before unlock")
 			for ch in panel.code:
 				panel.type_letter(ch)
 			_expect(panel.opened, "panel unlocked")
 			_expect(door.is_open, "door opening"),
 		func():
-			var door = _scene.get_node("Doors/Door1")
+			var panel = _scene.get_node("Panels/Doorlock")
+			var door = panel.get_node(panel.door_path)
 			return door.get_node("Body").get_child(0).disabled and _player.typing_enabled, 120)
+	_step("airlock: stepping into the chamber seals the near door and opens the far one",
+		func():
+			var flow = root.get_node("GameFlow")
+			flow.level_completed.connect(func(): _completed = true)
+			var airlock = _scene.get_node("Doors/Airlock")
+			_expect(airlock.get_node_or_null(airlock.far_door_path) != null, "far door exists")
+			_move_player(airlock.global_position),
+		func():
+			# keep walking toward the far door once it opens, as a player would
+			var airlock = _scene.get_node("Doors/Airlock")
+			if airlock._far_open and not _completed:
+				var far = airlock.get_node(airlock.far_door_path)
+				_player.global_position = _player.global_position.move_toward(far.global_position + Vector2(0, -40), 300.0 / 60.0)
+			return _completed, 400)
+	_step("airlock outcome", Callable(), func():
+		var airlock = _scene.get_node("Doors/Airlock")
+		_expect(not airlock.get_node(airlock.near_door_path).is_open, "near door sealed")
+		_expect(airlock.get_node(airlock.far_door_path).is_open, "far door open")
+		_expect(root.get_node("GameFlow").last_outcome == "complete", "level marked complete")
+		return true)
 	_step("events fire once", Callable(), func():
 		var before := _words().size()
 		_director.fire_event("panel:Doorlock")

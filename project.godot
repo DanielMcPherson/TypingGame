@@ -11,7 +11,7 @@ config_version=5
 [application]
 
 config/name="Typing Game 2026"
-run/main_scene="uid://cbwlhgo37hant"
+run/main_scene="res://ui/MainMenu.tscn"
 config/features=PackedStringArray("4.6", "Forward Plus")
 config/icon="res://icon.svg"
 
@@ -20,6 +20,7 @@ config/icon="res://icon.svg"
 EditorFocusFix="*uid://cia172dbxxpk8"
 GameState="*res://autoload/game_state.gd"
 Sfx="*res://autoload/sfx.gd"
+GameFlow="*res://autoload/game_flow.gd"
 
 [display]
 

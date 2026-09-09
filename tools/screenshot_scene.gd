@@ -9,6 +9,7 @@ extends SceneTree
 ## --unlock types the first access panel's code 40 frames before the capture (door opening).
 ## --wrong types two correct letters then a wrong one at the first panel 20 frames before the capture.
 ## --event <name> fires an encounter event (e.g. cleared:Room1.1) 30 frames before the capture.
+## --airlock unlocks the first panel at frame 20 and walks the player into the airlock at frame 40.
 
 var _out := ""
 var _frames := 30
@@ -21,6 +22,7 @@ var _touch := false
 var _unlock := false
 var _wrong := false
 var _event := ""
+var _airlock := false
 
 
 func _initialize() -> void:
@@ -39,6 +41,10 @@ func _initialize() -> void:
 			continue
 		if all_args[i] == "--hurt":
 			_hurt = true
+			i += 1
+			continue
+		if all_args[i] == "--airlock":
+			_airlock = true
 			i += 1
 			continue
 		if all_args[i] == "--event" and i + 1 < all_args.size():
@@ -83,6 +89,7 @@ func _initialize() -> void:
 		if player:
 			player.position = Vector2(float(p[0]), float(p[1]))
 	root.add_child(_scene)
+	current_scene = _scene  # so GameFlow scene changes replace it, as in the game
 
 
 func _process(_delta: float) -> bool:
@@ -91,6 +98,16 @@ func _process(_delta: float) -> bool:
 	if _grenade and _count == _frames - 20 and player:
 		root.get_node("GameState").add_grenades(1)
 		player.use_grenade()
+	if _airlock and _count == 20:
+		var panel = get_first_node_in_group("panels")
+		if panel:
+			panel.accepting = true
+			for ch in panel.code:
+				panel.type_letter(ch)
+	if _airlock and _count == 40 and player:
+		var lock = get_first_node_in_group("airlocks")
+		if lock:
+			player.global_position = lock.global_position
 	if not _event.is_empty() and _count == _frames - 30:
 		var director = _scene.get_node_or_null("EncounterDirector")
 		if director:

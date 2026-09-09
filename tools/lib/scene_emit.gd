@@ -14,6 +14,7 @@ const PROMPTS_SCRIPT := "res://ui/prompt_director.gd"
 const PICKUP_SCENE := "res://pickups/Pickup.tscn"
 const DOOR_SCENE := "res://doors/Door.tscn"
 const PANEL_SCENE := "res://doors/AccessPanel.tscn"
+const AIRLOCK_SCRIPT := "res://doors/airlock.gd"
 const TRIGGER_SIZE := 96.0
 
 var warnings: PackedStringArray = []
@@ -116,10 +117,7 @@ func build(level, walls: Dictionary, classified, catalog, tileset: TileSet, leve
 						room.get_node("SpawnLocations").add_child(group)
 					_marker(e.name, e.cell, group, room)
 			"trigger":
-				var room := _room_for(e.cell, room_nodes, e.name)
-				if room:
-					room_nodes[room.name].triggers += 1
-					_trigger_area("t%d" % room_nodes[room.name].triggers, e.cell, room)
+				pass  # handled as runs below
 
 	# Runtime containers and services
 	var words_layer := Node2D.new()
@@ -157,6 +155,16 @@ func build(level, walls: Dictionary, classified, catalog, tileset: TileSet, leve
 	prompt_director.set_script(load(PROMPTS_SCRIPT))
 	root.add_child(prompt_director)
 
+	# Triggers: adjacent t cells form one area spanning them, so a line of t across
+	# a corridor cannot be walked around. Named t1, t2, ... per room in grid order.
+	for run in _cell_runs(level, "trigger"):
+		var first: Vector2i = run.cells[0]
+		var room := _room_for(first, room_nodes, "trigger at %s" % first)
+		if room == null:
+			continue
+		room_nodes[room.name].triggers += 1
+		_trigger_area("t%d" % room_nodes[room.name].triggers, run.cells, room)
+
 	# Free-standing markers
 	var markers := Node2D.new()
 	markers.name = "Markers"
@@ -169,6 +177,7 @@ func build(level, walls: Dictionary, classified, catalog, tileset: TileSet, leve
 	var door_scene: PackedScene = load(DOOR_SCENE)
 	for run in _door_runs(level):
 		var door: Node2D = door_scene.instantiate()
+		door.set("start_open", false)
 		door.name = "Door%d" % (door_nodes.size() + 1)
 		door.set("width_tiles", run.cells.size())
 		door.set("orientation", 0 if run.horizontal else 1)
@@ -178,6 +187,38 @@ func build(level, walls: Dictionary, classified, catalog, tileset: TileSet, leve
 		door.position = sum / run.cells.size()
 		doors_node.add_child(door)
 		door_nodes.append(door)
+	# Exit airlocks: an E marker with door runs on two sides becomes a chamber.
+	var door_runs := _door_runs(level)
+	var airlocked_exits := {}
+	for e in level.entities_of("exit"):
+		if door_runs.size() < 2:
+			break
+		var order := door_runs.duplicate()
+		order.sort_custom(func(a, b): return _run_center(a).distance_to(_center(e.cell)) < _run_center(b).distance_to(_center(e.cell)))
+		var a: Dictionary = order[0]
+		var b: Dictionary = order[1]
+		var start := _center(players[0].cell)
+		var near: Dictionary = a if _run_center(a).distance_to(start) <= _run_center(b).distance_to(start) else b
+		var far: Dictionary = b if near == a else a
+		var near_door: Node2D = door_nodes[door_runs.find(near)]
+		var far_door: Node2D = door_nodes[door_runs.find(far)]
+		var airlock := Area2D.new()
+		airlock.name = "Airlock"
+		airlock.set_script(load(AIRLOCK_SCRIPT))
+		var chamber := Rect2(_run_center(near), Vector2.ZERO).expand(_run_center(far))
+		chamber = chamber.grow_individual(CELL * 1.5 if chamber.size.x == 0 else 0.0, CELL * 1.5 if chamber.size.y == 0 else 0.0, CELL * 1.5 if chamber.size.x == 0 else 0.0, CELL * 1.5 if chamber.size.y == 0 else 0.0)
+		chamber = chamber.grow(-CELL * 0.4)  # stop just short of both doors
+		airlock.position = chamber.get_center()
+		var cs := CollisionShape2D.new()
+		var shape := RectangleShape2D.new()
+		shape.size = chamber.size
+		cs.shape = shape
+		airlock.add_child(cs)
+		doors_node.add_child(airlock)
+		airlock.set("near_door_path", NodePath("../" + String(near_door.name)))
+		airlock.set("far_door_path", NodePath("../" + String(far_door.name)))
+		airlocked_exits[e.cell] = true
+
 	# Access panels: c markers, each linked to the nearest door.
 	var panels_node := Node2D.new()
 	panels_node.name = "Panels"
@@ -204,6 +245,8 @@ func build(level, walls: Dictionary, classified, catalog, tileset: TileSet, leve
 	var pickup_scene: PackedScene = load(PICKUP_SCENE)
 	for e in level.entities:
 		if e.type in ["player", "spawn", "trigger", "door", "doorlock"]:
+			continue
+		if e.type == "exit" and airlocked_exits.has(e.cell):
 			continue
 		if e.type in ["heart", "grenade"]:
 			var pk: Node2D = pickup_scene.instantiate()
@@ -258,21 +301,55 @@ func _marker(name: String, cell: Vector2i, parent: Node, room: Node2D) -> Marker
 	return m
 
 
-## A one-shot player trigger: Area2D named tN under the room's Triggers node.
-func _trigger_area(name: String, cell: Vector2i, room: Node2D) -> Area2D:
+## A one-shot player trigger: Area2D named tN under the room's Triggers node,
+## covering the given run of cells plus a margin.
+func _trigger_area(name: String, cells: Array, room: Node2D) -> Area2D:
+	var lo: Vector2i = cells[0]
+	var hi: Vector2i = cells[0]
+	for c in cells:
+		lo = Vector2i(mini(lo.x, c.x), mini(lo.y, c.y))
+		hi = Vector2i(maxi(hi.x, c.x), maxi(hi.y, c.y))
+	var size := Vector2(hi - lo + Vector2i.ONE) * CELL + Vector2.ONE * (TRIGGER_SIZE - CELL)
+	var centre := (Vector2(lo) + Vector2(hi) + Vector2.ONE) * 0.5 * CELL
 	var area := Area2D.new()
 	area.name = name
 	area.collision_layer = 0
 	area.collision_mask = 2
-	area.position = _center(cell) - room.position
+	area.position = centre - room.position
 	var cs := CollisionShape2D.new()
 	cs.name = "CollisionShape2D"
 	var shape := RectangleShape2D.new()
-	shape.size = Vector2(TRIGGER_SIZE, TRIGGER_SIZE)
+	shape.size = size
 	cs.shape = shape
 	area.add_child(cs)
 	room.get_node("Triggers").add_child(area)
 	return area
+
+
+## Group cells of one entity type into straight runs (horizontal preferred), in grid order.
+func _cell_runs(level, type: String) -> Array[Dictionary]:
+	var cells := {}
+	var ordered: Array[Vector2i] = []
+	for e in level.entities_of(type):
+		cells[e.cell] = true
+		ordered.append(e.cell)
+	var runs: Array[Dictionary] = []
+	var seen := {}
+	for start in ordered:
+		if seen.has(start):
+			continue
+		var horizontal: bool = cells.has(start + Vector2i.RIGHT) or cells.has(start + Vector2i.LEFT)
+		var step := Vector2i.RIGHT if horizontal else Vector2i.DOWN
+		var c: Vector2i = start
+		while cells.has(c - step):
+			c -= step
+		var run: Array[Vector2i] = []
+		while cells.has(c):
+			run.append(c)
+			seen[c] = true
+			c += step
+		runs.append({"cells": run, "horizontal": horizontal})
+	return runs
 
 
 func _room_for(cell: Vector2i, room_nodes: Dictionary, label: String) -> Node2D:
@@ -307,6 +384,13 @@ func _pickup_name(e: Dictionary, room_nodes: Dictionary, counts: Dictionary) -> 
 	var key := "%s_%s" % [room_name, kind] if not room_name.is_empty() else kind
 	counts[key] = int(counts.get(key, 0)) + 1
 	return "%s%d" % [key, counts[key]]
+
+
+func _run_center(run: Dictionary) -> Vector2:
+	var sum := Vector2.ZERO
+	for c in run.cells:
+		sum += _center(c)
+	return sum / run.cells.size()
 
 
 ## Group D cells into straight runs; a run is horizontal when its cells share a row.

@@ -71,7 +71,10 @@ the prompt is visible. Baked into the root's `prompts` metadata and run by
 
 Digits in the grid are spawn *groups* per room: `Room2.1` is every `1` marker
 inside Room2; `t` markers become one-shot player triggers named `Room2.t1`,
-`Room2.t2`, ... in grid order (the `--debug` build prints them). A spawn line
+`Room2.t2`, ... in grid order (the `--debug` build prints them). Adjacent `t`
+cells form one trigger spanning them: draw `ttt` across a corridor so it cannot
+be walked around. For spawns that must not be skippable, prefer `trigger=enter`
+(the room area itself) over marker triggers. A spawn line
 places one word per marker of the group when its trigger fires:
 
 ```
@@ -127,6 +130,16 @@ switches the player to the typing pose and routes letters to the panel: the
 code is a medium word, a mistake resets after a moment, success opens the door. Events:
 `panel:<name>` on the first keystroke, `opened:<name>` when the door opens.
 `screenshot_scene.gd --unlock` captures the door opening.
+
+Exit airlock: an `E` marker lying between two `D` runs makes the builder emit an
+`Airlock` area (doors/airlock.gd) over the chamber between the doors. The door
+nearer the player start is the near door (what the panel unlocks); once the player
+is inside, the near door seals (words caught inside die), the far door opens, and
+`GameFlow.level_complete()` shows `ui/LevelComplete.tscn` (Score, Damage = health
+lost, Accuracy, Words Typed, Letters Typed; Try Again / Next Level / Quit).
+`autoload/game_flow.gd` holds the level list and scene transitions; player death
+shows the same screen as GAME OVER. `ui/MainMenu.tscn` is the project's main
+scene. `screenshot_scene.gd --airlock` captures the exit sequence.
 
 `tools/test_encounters.gd` walks the tutorial's triggers and the range's guards
 and stream headlessly. After adding a script with `class_name`, run

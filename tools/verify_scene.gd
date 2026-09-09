@@ -78,6 +78,9 @@ func _run() -> int:
 					if not rect.has_point(room.position + m.position):
 						failures.append("spawn %s/%s lies outside its room" % [room.name, m.name])
 		print("Rooms: %d, spawn markers: %d" % [rooms.get_child_count(), spawn_count])
+	var airlock := root.get_node_or_null("Doors/Airlock")
+	if airlock:
+		print("Airlock: near %s, far %s" % [airlock.get("near_door_path"), airlock.get("far_door_path")])
 	var markers := root.get_node_or_null("Markers")
 	if markers:
 		var names := PackedStringArray()

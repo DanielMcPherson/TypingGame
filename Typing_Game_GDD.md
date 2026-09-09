@@ -431,6 +431,17 @@ and room approaches show mostly blank grey; decoration, denser layouts, or
 something else, decided after more levels exist). Camera zoom per room exists
 but enlarging enemy text is disliked.
 
+**Decided (2026-09):** Every level exit is an airlock: a short chamber with a
+door at each end. The code opens the near door; once the player is inside it
+seals behind them (nothing else gets through, a companion follows within a short
+grace period), the far door opens onto the way ahead, and the level completes.
+This explains why the way back is closed, gives level completion a physical
+moment, and lets a level optionally start inside the far side of the previous
+airlock. Interior coded doors simply open and stay open. The results screen
+shows the prototype's statistics: score gained, damage (health lost), accuracy
+(correct keys over all keys), words typed, letters typed; with Try Again, Next
+Level and Quit.
+
 ## 9.3 Final Level & Self-Destruct
 
 -   Timer triggered mid-level

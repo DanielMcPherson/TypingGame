@@ -23,6 +23,7 @@ var _hurt_tween: Tween
 var _grenade_ready := true
 var _hurt_cooldown := 0.0
 var _panel: Node2D = null
+var _controls_enabled := true
 
 
 func _ready() -> void:
@@ -34,7 +35,9 @@ func _ready() -> void:
 
 func _physics_process(delta: float) -> void:
 	_hurt_cooldown = maxf(_hurt_cooldown - delta, 0.0)
-	var direction := Input.get_vector("move_left", "move_right", "move_up", "move_down").normalized()
+	var direction := Vector2.ZERO
+	if _controls_enabled:
+		direction = Input.get_vector("move_left", "move_right", "move_up", "move_down").normalized()
 	var aim := _nearest_target()
 	if _panel:
 		rotation = (_panel.global_position + Vector2(0, -48) - global_position).angle()
@@ -47,7 +50,7 @@ func _physics_process(delta: float) -> void:
 
 
 func _unhandled_key_input(event: InputEvent) -> void:
-	if not typing_enabled or get_viewport().gui_get_focus_owner() != null:
+	if not typing_enabled or not _controls_enabled or get_viewport().gui_get_focus_owner() != null:
 		return
 	if event.is_action_pressed("ui_cancel"):
 		shooter.release_all(Word.ReleaseReason.ESC)
@@ -81,6 +84,14 @@ func take_damage(amount: float) -> void:
 		_hurt_tween.kill()
 	_hurt_tween = create_tween()
 	_hurt_tween.tween_property(animated_sprite_2d, "modulate", Color.WHITE, 0.3)
+
+
+## Movement and typing lock (airlock sequence, cutscenes).
+func set_controls_enabled(enabled: bool) -> void:
+	_controls_enabled = enabled
+	if not enabled:
+		velocity = Vector2.ZERO
+		shooter.release_all(Word.ReleaseReason.ESC)
 
 
 ## Standing at an access panel: letters go to the panel, not the gun.

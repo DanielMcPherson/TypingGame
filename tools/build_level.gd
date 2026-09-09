@@ -101,6 +101,9 @@ func _print_encounters(root: Node, level) -> void:
 		pk.append(pnode.name)
 	print("  pickups: %s" % " ".join(pk))
 	for d in root.get_node("Doors").get_children():
-		print("  door %s: %d tiles, %s" % [d.name, d.get("width_tiles"), "horizontal" if d.get("orientation") == 0 else "vertical"])
+		if d.get("width_tiles") != null:
+			print("  door %s: %d tiles, %s" % [d.name, d.get("width_tiles"), "horizontal" if d.get("orientation") == 0 else "vertical"])
+		else:
+			print("  airlock %s: near %s, far %s" % [d.name, d.get("near_door_path"), d.get("far_door_path")])
 	for pnl in root.get_node("Panels").get_children():
 		print("  panel %s -> %s" % [pnl.name, pnl.get("door_path")])

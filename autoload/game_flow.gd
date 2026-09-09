@@ -1,0 +1,70 @@
+extends Node
+## Level list and scene transitions: main menu -> level -> results -> next.
+## Tests set `transitions_enabled = false` to observe the signals without scene changes.
+
+signal level_completed
+signal level_failed
+
+const MAIN_MENU := "res://ui/MainMenu.tscn"
+const RESULTS := "res://ui/LevelComplete.tscn"
+const LEVELS: Array[String] = [
+	"res://levels/tutorial.tscn",
+]
+
+var current_level := 0
+var transitions_enabled := true
+## "complete" or "failed"; read by the results screen.
+var last_outcome := ""
+var _ending := false
+
+
+func _ready() -> void:
+	GameState.player_died.connect(_on_player_died)
+
+
+func start_level(index: int) -> void:
+	current_level = clampi(index, 0, LEVELS.size() - 1)
+	_ending = false
+	_go(LEVELS[current_level])
+
+
+func restart_level() -> void:
+	start_level(current_level)
+
+
+func has_next_level() -> bool:
+	return current_level + 1 < LEVELS.size()
+
+
+func next_level() -> void:
+	if has_next_level():
+		start_level(current_level + 1)
+
+
+func main_menu() -> void:
+	_ending = false
+	_go(MAIN_MENU)
+
+
+## Called by the exit airlock once the player is sealed in and the far door has opened.
+func level_complete() -> void:
+	if _ending:
+		return
+	_ending = true
+	last_outcome = "complete"
+	level_completed.emit()
+	_go(RESULTS)
+
+
+func _on_player_died() -> void:
+	if _ending:
+		return
+	_ending = true
+	last_outcome = "failed"
+	level_failed.emit()
+	_go(RESULTS)
+
+
+func _go(path: String) -> void:
+	if transitions_enabled:
+		get_tree().change_scene_to_file.call_deferred(path)

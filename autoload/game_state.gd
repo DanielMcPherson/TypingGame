@@ -19,6 +19,10 @@ var words := 0
 var keys := 0
 var mistakes := 0
 var grenades := 0
+## Health lost during the level ("Damage" on the results screen).
+var damage_taken := 0.0
+## Score when the level started; the results screen shows score gained this level.
+var level_start_score := 0
 var _dead := false
 
 
@@ -50,6 +54,7 @@ func record_mistake() -> void:
 func damage(amount: float) -> void:
 	if _dead:
 		return
+	damage_taken += minf(amount, health)
 	health = maxf(0.0, health - amount)
 	health_changed.emit(health, max_health)
 	if health <= 0.0:
@@ -83,6 +88,8 @@ func reset_level_stats() -> void:
 	mistakes = 0
 	health = max_health
 	grenades = 0
+	damage_taken = 0.0
+	level_start_score = score
 	_dead = false
 	_emit_stats()
 	grenades_changed.emit(grenades)
