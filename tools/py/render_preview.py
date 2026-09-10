@@ -51,6 +51,26 @@ def main():
         for x, y, src, ax, ay, alt in cells:
             tile = sheet.crop((ax * TILE, ay * TILE, (ax + 1) * TILE, (ay + 1) * TILE))
             img.alpha_composite(tile, ((x - min_x) * TILE, (y - min_y) * TILE))
+    # props: the Props node carries metadata/preview = [[path, x, y, flip], ...]
+    root_dir = re.sub(r"/levels/.*$", "", scene) if "/levels/" in scene else "."
+    pm = re.search(r'\[node name="Props"[^\]]*\](.*?)(?=\n\[node|\Z)', text, re.S)
+    if pm:
+        pv = re.search(r'metadata/preview = (\[.*?\])\n', pm.group(1), re.S)
+        if pv:
+            n = 0
+            for path, px, py, flip in re.findall(r'\["([^"]+)", ([-\d.]+), ([-\d.]+), (true|false)\]', pv.group(1)):
+                fp = path.replace("res://", root_dir + "/")
+                try:
+                    sp = Image.open(fp).convert("RGBA")
+                except OSError:
+                    continue
+                sp = sp.resize((sp.size[0] * 2, sp.size[1] * 2), Image.NEAREST)
+                if flip == "true":
+                    sp = sp.transpose(Image.FLIP_LEFT_RIGHT)
+                cx, cy = float(px) - min_x * TILE, float(py) - min_y * TILE
+                img.alpha_composite(sp, (int(cx - sp.size[0] / 2), int(cy - sp.size[1] / 2)))
+                n += 1
+            print(f"{n} props drawn")
     # markers: any node with a position that is a Marker2D or the Player
     draw = ImageDraw.Draw(img)
     for m in re.finditer(r'\[node name="([^"]+)"([^\]]*)\](.*?)(?=\n\[node|\Z)', text, re.S):

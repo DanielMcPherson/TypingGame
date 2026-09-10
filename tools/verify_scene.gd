@@ -75,9 +75,54 @@ func _run() -> int:
 			for group in room.get_node("SpawnLocations").get_children():
 				for m in group.get_children():
 					spawn_count += 1
-					if not rect.has_point(room.position + m.position):
+					if not rect.has_point(room.position + m.position) and not m.get_meta("remote", false):
 						failures.append("spawn %s/%s lies outside its room" % [room.name, m.name])
 		print("Rooms: %d, spawn markers: %d" % [rooms.get_child_count(), spawn_count])
+	var props := root.get_node_or_null("Props")
+	if props:
+		var solids := props.get_node_or_null("Solids")
+		var solid_rects: Array[Rect2] = []
+		var counts := {}
+		for group in props.get_children():
+			counts[group.name] = group.get_child_count()
+			for p in group.get_children():
+				var has_sprite := false
+				for c in p.get_children():
+					if c is Sprite2D and (c as Sprite2D).texture != null:
+						has_sprite = true
+					elif c is AnimatedSprite2D and (c as AnimatedSprite2D).sprite_frames != null and (c as AnimatedSprite2D).sprite_frames.get_frame_count("default") > 0:
+						has_sprite = true
+				if not has_sprite:
+					failures.append("prop %s/%s has no textured sprite" % [group.name, p.name])
+				if group == solids:
+					var body := p as StaticBody2D
+					var cs := p.get_node_or_null("CollisionShape2D") as CollisionShape2D
+					if body == null or cs == null or not (cs.shape is RectangleShape2D):
+						failures.append("solid prop %s has no rectangle body" % p.name)
+						continue
+					if body.collision_layer != 1:
+						failures.append("solid prop %s is not on the World layer" % p.name)
+					solid_rects.append(Rect2(p.position - cs.shape.size * 0.5, cs.shape.size))
+		# Nothing that must be reachable may sit inside furniture.
+		var points := {}
+		if player:
+			points["Player"] = player.position
+		if rooms:
+			for room in rooms.get_children():
+				for group in room.get_node("SpawnLocations").get_children():
+					for m in group.get_children():
+						points["%s/%s" % [room.name, m.name]] = room.position + m.position
+		for holder in ["Pickups", "Panels", "Markers"]:
+			var h := root.get_node_or_null(holder)
+			if h:
+				for n in h.get_children():
+					points["%s/%s" % [holder, n.name]] = (n as Node2D).position
+		for key in points:
+			for r in solid_rects:
+				if r.has_point(points[key]):
+					failures.append("%s sits inside a solid prop" % key)
+					break
+		print("Props: %s" % str(counts))
 	var airlock := root.get_node_or_null("Doors/Airlock")
 	if airlock:
 		print("Airlock: near %s, far %s" % [airlock.get("near_door_path"), airlock.get("far_door_path")])

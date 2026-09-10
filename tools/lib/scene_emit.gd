@@ -15,6 +15,7 @@ const PICKUP_SCENE := "res://pickups/Pickup.tscn"
 const DOOR_SCENE := "res://doors/Door.tscn"
 const PANEL_SCENE := "res://doors/AccessPanel.tscn"
 const AIRLOCK_SCRIPT := "res://doors/airlock.gd"
+const VICTIM_SCENE := "res://npcs/Victim.tscn"
 const TRIGGER_SIZE := 96.0
 
 var warnings: PackedStringArray = []
@@ -26,6 +27,10 @@ func build(level, walls: Dictionary, classified, catalog, tileset: TileSet, leve
 	root.set_meta("level_source", level_path)
 	root.set_meta("seed", level.seed_value())
 	root.set_meta("start_health", float(level.meta.get("start_health", 100.0)))
+	root.set_meta("music", int(level.meta.get("music", 1)))
+	if bool(level.meta.get("alarm", false)):
+		root.set_meta("alarm", true)
+		root.set_meta("alarm_off", str(level.meta.get("alarm_off", "panel:*")))
 	root.set_script(load(LEVEL_SCRIPT))
 
 	var floors_layer := _layer("Floors", tileset, 0)
@@ -108,7 +113,12 @@ func build(level, walls: Dictionary, classified, catalog, tileset: TileSet, leve
 	for e in level.entities:
 		match e.type:
 			"spawn":
-				var room := _room_for(e.cell, room_nodes, e.name)
+				var room := _room_for(e.cell, room_nodes, e.name) if not e.props.has("room") else null
+				if e.props.has("room"):
+					if room_nodes.has(e.props.room):
+						room = room_nodes[e.props.room].node
+					else:
+						warnings.append("spawn %s names unknown room %s" % [e.name, e.props.room])
 				if room:
 					var idx: int = clampi(e.wave, 1, 9)
 					var group := room.get_node_or_null("SpawnLocations/Group%d" % idx)
@@ -116,7 +126,14 @@ func build(level, walls: Dictionary, classified, catalog, tileset: TileSet, leve
 						group = Node2D.new()
 						group.name = "Group%d" % idx
 						room.get_node("SpawnLocations").add_child(group)
-					_marker(e.name, e.cell, group, room)
+					var mk := _marker(e.name, e.cell, group, room)
+					if e.props.has("room"):
+						mk.set_meta("remote", true)  # arrival point outside the room (words come from elsewhere)
+					# A marker within two cells of a wall vent: its words emerge from that vent.
+					for d in [Vector2i.UP, Vector2i.DOWN, Vector2i.LEFT, Vector2i.RIGHT]:
+						for dist in [2, 1]:
+							if level.vents.has(e.cell + d * dist):
+								mk.set_meta("emerge_from", _center(e.cell + d * dist))
 			"trigger":
 				pass  # handled as runs below
 
@@ -229,6 +246,11 @@ func build(level, walls: Dictionary, classified, catalog, tileset: TileSet, leve
 		var panel: Node2D = panel_scene.instantiate()
 		panel.name = String(e.name).validate_node_name()
 		panel.position = _center(e.cell)
+		for k in e.props:
+			if k == "code":
+				panel.set(k, e.props[k])
+			elif k == "show_code_before_use":
+				panel.set(k, str(e.props[k]).to_lower() in ["true", "1", "yes"])
 		panels_node.add_child(panel)
 		var best: Node2D = null
 		for d in door_nodes:
@@ -245,7 +267,7 @@ func build(level, walls: Dictionary, classified, catalog, tileset: TileSet, leve
 	var pickup_counts := {}
 	var pickup_scene: PackedScene = load(PICKUP_SCENE)
 	for e in level.entities:
-		if e.type in ["player", "spawn", "trigger", "door", "doorlock"]:
+		if e.type in ["player", "spawn", "trigger", "door", "doorlock", "victim"]:
 			continue
 		if e.type == "exit" and airlocked_exits.has(e.cell):
 			continue
@@ -263,6 +285,22 @@ func build(level, walls: Dictionary, classified, catalog, tileset: TileSet, leve
 			m.set_meta(k, e.props[k])
 		if e.type == "exit" and level.extras.has("exit_width"):
 			m.set_meta("width", int(level.extras.exit_width[-1]))
+
+	# Survivors (n): NPCs that words can kill.
+	var victims: Array[Dictionary] = level.entities_of("victim")
+	if not victims.is_empty():
+		var npcs := Node2D.new()
+		npcs.name = "NPCs"
+		npcs.z_index = 5
+		root.add_child(npcs)
+		var victim_scene: PackedScene = load(VICTIM_SCENE)
+		for e in victims:
+			var v: Node2D = victim_scene.instantiate()
+			v.name = String(e.name).validate_node_name()
+			v.position = _center(e.cell)
+			for k in e.props:
+				v.set(k, float(e.props[k]) if k == "health" else e.props[k])
+			npcs.add_child(v)
 
 	_own(root, root)
 	return root

@@ -1,4 +1,4 @@
-[gd_scene load_steps=10 format=3 uid="uid://dekrrorx6oc63"]
+[gd_scene load_steps=11 format=3 uid="uid://dekrrorx6oc63"]
 
 [ext_resource type="Script" uid="uid://cbv0gl5jr8qig" path="res://Player/Player.gd" id="1_script"]
 [ext_resource type="Texture2D" uid="uid://du3g5iq258o4t" path="res://Player/spaceAstronauts_009.png" id="2_tex009"]
@@ -8,6 +8,7 @@
 [ext_resource type="AudioStream" path="res://assets/sfx/misfire.wav" id="5_misfire"]
 [ext_resource type="AudioStream" path="res://assets/sfx/zap.wav" id="6_zap"]
 [ext_resource type="Script" path="res://fx/electricity.gd" id="7_elec"]
+[ext_resource type="Texture2D" path="res://assets/fx/muzzle_flash.png" id="8_flash"]
 
 [sub_resource type="SpriteFrames" id="SpriteFrames_player"]
 animations = [{
@@ -48,6 +49,13 @@ shape = SubResource("CapsuleShape2D_player")
 
 [node name="Muzzle" type="Marker2D" parent="."]
 position = Vector2(24, 0)
+
+[node name="Flash" type="Sprite2D" parent="Muzzle"]
+visible = false
+position = Vector2(10, 0)
+rotation = 1.5708
+scale = Vector2(1.4, 1.4)
+texture = ExtResource("8_flash")
 
 [node name="Shooter" type="Node2D" parent="Muzzle"]
 script = ExtResource("3_shooter")

@@ -1,0 +1,39 @@
+{
+ "_doc": "Decor kits for rooms (`decor=<kit>` in [rooms]) for quick drafts; finished levels place features by hand in [props]. Slots: corner (single props or small features), wall_n / wall_side / wall_s (features laid along the wall with a 2-cell gap), floor and wall_decal (damage and blood; only for kits meant for wrecked areas). Entries: [feature_or_prop, weight, {w: N | [min, max], left/right/top/bottom: variant prefix, var: variant}]. `{p}` becomes the room palette. rates scale the per-line chance; the room's density multiplies them.",
+ "defaults": {
+  "rates": {"corner": 0.6, "wall_n": 0.7, "wall_side": 0.4, "wall_s": 0.2, "floor": 0.0, "wall_decal": 0.0}
+ },
+ "kits": {
+  "lab": {
+   "palette": "dark", "density": 0.6,
+   "corner": [["generator_blue", 2], ["rack", 1, {"w": 2}]],
+   "wall_n": [["tank_row", 3, {"w": [3, 4]}], ["bench_{p}", 3, {"w": [3, 5]}], ["workstation_{p}", 2, {"w": [3, 4]}], ["lab_units", 1, {"w": [2, 3]}]],
+   "wall_side": [["rack", 2, {"w": [2, 3]}], ["desk_v_{p}", 1, {"w": [2, 3]}]],
+   "wall_s": [["lab_units", 1, {"w": [2, 3]}]]
+  },
+  "control": {
+   "palette": "dark", "density": 0.6,
+   "corner": [["plant_{p}_v", 2, {"left": "L", "right": "R"}], ["cabinet_row", 1, {"w": 2}]],
+   "wall_n": [["workstation_{p}", 4, {"w": [3, 5]}], ["cabinet_row", 1, {"w": [2, 3]}]],
+   "wall_side": [["desk_v_{p}", 1, {"w": [2, 3]}], ["cabinet_row", 1, {"w": 2}]],
+   "wall_s": [["lounge_{p}", 2], ["planter_{p}", 1, {"w": 2}]]
+  },
+  "storage": {
+   "palette": "dark", "density": 0.6,
+   "corner": [["crate_block", 2], ["barrels", 2], ["blue_barrels", 1]],
+   "wall_n": [["crate_row", 3, {"w": [3, 5]}], ["cabinet_row", 1, {"w": [2, 3]}], ["barrels", 1]],
+   "wall_side": [["crate_row", 1, {"w": 2}]],
+   "wall_s": [["crate_row", 2, {"w": [2, 4]}], ["barrels", 1]]
+  },
+  "wreck": {
+   "palette": "dark", "density": 0.6,
+   "rates": {"floor": 0.12, "wall_decal": 0.25},
+   "corner": [["generator_orange", 1], ["barrels", 1]],
+   "wall_n": [["cabinet_row", 2, {"w": [2, 3]}], ["crate_row", 1, {"w": [2, 3]}]],
+   "wall_side": [],
+   "wall_s": [],
+   "floor": [["blood_on_floor", 3], ["explosionstain_on_floor", 1], ["damage_on_floor", 2], ["grey_debris", 2], ["electronic_debris", 1]],
+   "wall_decal": [["blood_on_wall", 2], ["explosionstain_on_wall", 1], ["damage_on_wall", 1]]
+  }
+ }
+}

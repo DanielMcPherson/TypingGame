@@ -67,5 +67,6 @@ func _physics_process(delta: float) -> void:
 	if not hit.is_empty():
 		_done = true
 		blocked.emit(self, hit.collider, hit.position)
+		ImpactSmoke.spawn(get_parent(), hit.position, false)
 		target.release(Word.ReleaseReason.WALL)
 		queue_free()

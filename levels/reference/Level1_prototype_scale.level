@@ -1,0 +1,45 @@
+# Level1_prototype_scale: machine draft converted from Level1.tscn. Hand-fix before use.
+# origin offset applied: prototype cell (3,1) -> grid (0,0)
+[meta]
+name = Level1_prototype_scale
+seed = 20260904
+wall_thickness = 2  # uniform; the new style uses wall_top=2 and 1 elsewhere
+void_is_solid = true
+camera_zoom = 1.0
+catalog = res://tiles/catalogs/scifi_01.json
+tileset = res://tiles/scifi_01_tileset.tres
+
+[rooms]
+# name = x y w h
+Room1 = 2 3 7 3 nofill
+Room2 = -3 -10 17 10 nofill
+Room3 = -27 -21 17 10 nofill
+
+[grid]
+# '.' floor  ' ' void  P player  E exit  D door  c doorlock computer
+# h heart  g grenade  t spawn trigger  1-9 spawn marker (digit = wave)
+# H hazard floor  V vent floor  G grate floor  '#' forced wall
+
+
+  .
+  1......
+  .......
+  1....P.
+
+
+[end]
+
+[entities]
+# type name x y [key=value]
+c DoorLock 13 -8  # off-floor
+1 Room2/SpawnLocations/Position2D 1 -8  # off-floor
+1 Room2/SpawnLocations/Position2D2 9 -7  # off-floor
+1 Room2/SpawnLocations/Position2D3 5 -8  # off-floor
+1 Room3/SpawnLocations/Position2D -26 -20  # off-floor
+1 Room3/SpawnLocations/Position2D2 -21 -20  # off-floor
+1 Room3/SpawnLocations/Position2D3 -14 -19  # off-floor
+1 Room3/SpawnLocations/Position2D4 -25 -14  # off-floor
+1 Room3/SpawnLocations/Position2D5 -20 -15  # off-floor
+1 Room4/TimedSpawnLocations/Position2D -12 -30  # off-floor
+1 Room4/TimedSpawnLocations/Position2D2 -41 -30  # off-floor
+c DoorLock -25 -34  # off-floor

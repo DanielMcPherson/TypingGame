@@ -20,7 +20,7 @@ const OPEN_SFX := preload("res://assets/sfx/door.ogg")
 @export var width_tiles := 3
 @export var orientation: Orientation = HORIZONTAL
 @export var start_open := false
-@export var slide_time := 0.45
+@export var slide_time := 0.7
 
 var is_open := false
 var _left: Node2D

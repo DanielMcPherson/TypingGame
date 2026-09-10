@@ -1,0 +1,2059 @@
+{
+ "cell_px": 32,
+ "scale": 2,
+ "props": {
+  "medical_box": {
+   "kind": "solid",
+   "size": [
+    1,
+    1
+   ],
+   "footprint": [
+    1,
+    1
+   ],
+   "variants": {
+    "default": [
+     "res://LevelArt/DithArt/Scifi_Objects/images/01_medical_box.png"
+    ]
+   },
+   "fps": 6,
+   "animated": false,
+   "pickup_like": true
+  },
+  "weaponbox": {
+   "kind": "solid",
+   "size": [
+    1,
+    1
+   ],
+   "footprint": [
+    1,
+    1
+   ],
+   "variants": {
+    "01": [
+     "res://LevelArt/DithArt/Scifi_Objects/images/02_weaponbox_01.png"
+    ],
+    "02": [
+     "res://LevelArt/DithArt/Scifi_Objects/images/03_weaponbox_02.png"
+    ]
+   },
+   "fps": 6,
+   "animated": false
+  },
+  "weaponbox_with_gun": {
+   "kind": "solid",
+   "size": [
+    1,
+    1
+   ],
+   "footprint": [
+    1,
+    1
+   ],
+   "variants": {
+    "default": [
+     "res://LevelArt/DithArt/Scifi_Objects/images/04_weaponbox_with_gun.png"
+    ]
+   },
+   "fps": 6,
+   "animated": false
+  },
+  "weaponbox_with_energycells": {
+   "kind": "solid",
+   "size": [
+    1,
+    1
+   ],
+   "footprint": [
+    1,
+    1
+   ],
+   "variants": {
+    "default": [
+     "res://LevelArt/DithArt/Scifi_Objects/images/05_weaponbox_with_energycells.png"
+    ]
+   },
+   "fps": 6,
+   "animated": false,
+   "pickup_like": true
+  },
+  "first_aid_box_small": {
+   "kind": "decal",
+   "size": [
+    1,
+    1
+   ],
+   "footprint": [
+    1,
+    1
+   ],
+   "variants": {
+    "default": [
+     "res://LevelArt/DithArt/Scifi_Objects/images/06_first_aid_box_small.png"
+    ]
+   },
+   "fps": 6,
+   "animated": false,
+   "pickup_like": true
+  },
+  "first_aid_box_big": {
+   "kind": "solid",
+   "size": [
+    1,
+    1
+   ],
+   "footprint": [
+    1,
+    1
+   ],
+   "variants": {
+    "default": [
+     "res://LevelArt/DithArt/Scifi_Objects/images/07_first_aid_box_big.png"
+    ]
+   },
+   "fps": 6,
+   "animated": false,
+   "pickup_like": true
+  },
+  "simple_box": {
+   "kind": "solid",
+   "size": [
+    1,
+    1
+   ],
+   "footprint": [
+    1,
+    1
+   ],
+   "variants": {
+    "default": [
+     "res://LevelArt/DithArt/Scifi_Objects/images/08_simple_box.png"
+    ]
+   },
+   "fps": 6,
+   "animated": false
+  },
+  "biohazard_barrel": {
+   "kind": "solid",
+   "size": [
+    1,
+    1
+   ],
+   "footprint": [
+    1,
+    1
+   ],
+   "variants": {
+    "default": [
+     "res://LevelArt/DithArt/Scifi_Objects/images/09_biohazard_barrel.png"
+    ]
+   },
+   "fps": 6,
+   "animated": false
+  },
+  "blood_on_floor": {
+   "kind": "decal",
+   "size": [
+    1,
+    1
+   ],
+   "footprint": [
+    1,
+    1
+   ],
+   "variants": {
+    "01": [
+     "res://LevelArt/DithArt/Scifi_Objects/images/103_blood_on_floor_01.png"
+    ],
+    "02": [
+     "res://LevelArt/DithArt/Scifi_Objects/images/104_blood_on_floor_02.png"
+    ],
+    "03": [
+     "res://LevelArt/DithArt/Scifi_Objects/images/105_blood_on_floor_03.png"
+    ],
+    "04": [
+     "res://LevelArt/DithArt/Scifi_Objects/images/106_blood_on_floor_04.png"
+    ],
+    "05": [
+     "res://LevelArt/DithArt/Scifi_Objects/images/107_blood_on_floor_05.png"
+    ],
+    "06": [
+     "res://LevelArt/DithArt/Scifi_Objects/images/108_blood_on_floor_06.png"
+    ],
+    "07": [
+     "res://LevelArt/DithArt/Scifi_Objects/images/109_blood_on_floor_07.png"
+    ],
+    "08": [
+     "res://LevelArt/DithArt/Scifi_Objects/images/110_blood_on_floor_08.png"
+    ]
+   },
+   "fps": 6,
+   "animated": false
+  },
+  "biohazard_barrel_pair": {
+   "kind": "solid",
+   "size": [
+    1,
+    1
+   ],
+   "footprint": [
+    1,
+    1
+   ],
+   "variants": {
+    "default": [
+     "res://LevelArt/DithArt/Scifi_Objects/images/10_biohazard_barrels.png"
+    ]
+   },
+   "fps": 6,
+   "animated": false
+  },
+  "blood_on_wall": {
+   "kind": "wall",
+   "size": [
+    1,
+    1
+   ],
+   "footprint": [
+    1,
+    1
+   ],
+   "variants": {
+    "01": [
+     "res://LevelArt/DithArt/Scifi_Objects/images/111_blood_on_wall_01.png"
+    ],
+    "02": [
+     "res://LevelArt/DithArt/Scifi_Objects/images/112_blood_on_wall_02.png"
+    ],
+    "03": [
+     "res://LevelArt/DithArt/Scifi_Objects/images/113_blood_on_wall_03.png"
+    ],
+    "04": [
+     "res://LevelArt/DithArt/Scifi_Objects/images/114_blood_on_wall_04.png"
+    ],
+    "05": [
+     "res://LevelArt/DithArt/Scifi_Objects/images/115_blood_on_wall_05.png"
+    ],
+    "06": [
+     "res://LevelArt/DithArt/Scifi_Objects/images/116_blood_on_wall_06.png"
+    ],
+    "07": [
+     "res://LevelArt/DithArt/Scifi_Objects/images/117_blood_on_wall_07.png"
+    ],
+    "08": [
+     "res://LevelArt/DithArt/Scifi_Objects/images/118_blood_on_wall_08.png"
+    ]
+   },
+   "fps": 6,
+   "animated": false
+  },
+  "explosionstain_on_floor": {
+   "kind": "decal",
+   "size": [
+    1,
+    1
+   ],
+   "footprint": [
+    1,
+    1
+   ],
+   "variants": {
+    "01": [
+     "res://LevelArt/DithArt/Scifi_Objects/images/119_explosionstain_on_floor_01.png"
+    ],
+    "02": [
+     "res://LevelArt/DithArt/Scifi_Objects/images/120_explosionstain_on_floor_02.png"
+    ]
+   },
+   "fps": 6,
+   "animated": false
+  },
+  "blue_barrel": {
+   "kind": "solid",
+   "size": [
+    1,
+    1
+   ],
+   "footprint": [
+    1,
+    1
+   ],
+   "variants": {
+    "default": [
+     "res://LevelArt/DithArt/Scifi_Objects/images/11_blue_barrel.png"
+    ]
+   },
+   "fps": 6,
+   "animated": false
+  },
+  "explosionstain_on_floor_big": {
+   "kind": "decal",
+   "size": [
+    2,
+    2
+   ],
+   "footprint": [
+    2,
+    2
+   ],
+   "variants": {
+    "default": [
+     "res://LevelArt/DithArt/Scifi_Objects/images/121_explosionstain_on_floor_big.png"
+    ]
+   },
+   "fps": 6,
+   "animated": false
+  },
+  "damage_on_floor": {
+   "kind": "decal",
+   "size": [
+    1,
+    1
+   ],
+   "footprint": [
+    1,
+    1
+   ],
+   "variants": {
+    "01": [
+     "res://LevelArt/DithArt/Scifi_Objects/images/122_damage_on_floor_01.png"
+    ],
+    "02": [
+     "res://LevelArt/DithArt/Scifi_Objects/images/123_damage_on_floor_02.png"
+    ]
+   },
+   "fps": 6,
+   "animated": false
+  },
+  "damage_on_floor_big": {
+   "kind": "decal",
+   "size": [
+    2,
+    2
+   ],
+   "footprint": [
+    2,
+    2
+   ],
+   "variants": {
+    "default": [
+     "res://LevelArt/DithArt/Scifi_Objects/images/124_damage_on_floor_big.png"
+    ]
+   },
+   "fps": 6,
+   "animated": false
+  },
+  "explosionstain_on_wall": {
+   "kind": "wall",
+   "size": [
+    1,
+    1
+   ],
+   "footprint": [
+    1,
+    1
+   ],
+   "variants": {
+    "01": [
+     "res://LevelArt/DithArt/Scifi_Objects/images/125_explosionstain_on_wall_01.png"
+    ],
+    "02": [
+     "res://LevelArt/DithArt/Scifi_Objects/images/126_explosionstain_on_wall_02.png"
+    ]
+   },
+   "fps": 6,
+   "animated": false
+  },
+  "damage_on_wall": {
+   "kind": "wall",
+   "size": [
+    1,
+    1
+   ],
+   "footprint": [
+    1,
+    1
+   ],
+   "variants": {
+    "01": [
+     "res://LevelArt/DithArt/Scifi_Objects/images/127_damage_on_wall_01.png"
+    ],
+    "02": [
+     "res://LevelArt/DithArt/Scifi_Objects/images/128_damage_on_wall_02.png"
+    ]
+   },
+   "fps": 6,
+   "animated": false
+  },
+  "grey_debris": {
+   "kind": "decal",
+   "size": [
+    1,
+    1
+   ],
+   "footprint": [
+    1,
+    1
+   ],
+   "variants": {
+    "01": [
+     "res://LevelArt/DithArt/Scifi_Objects/images/129_grey_debris_01.png"
+    ],
+    "02": [
+     "res://LevelArt/DithArt/Scifi_Objects/images/130_grey_debris_02.png"
+    ],
+    "03": [
+     "res://LevelArt/DithArt/Scifi_Objects/images/131_grey_debris_03.png"
+    ],
+    "04": [
+     "res://LevelArt/DithArt/Scifi_Objects/images/132_grey_debris_04.png"
+    ],
+    "05": [
+     "res://LevelArt/DithArt/Scifi_Objects/images/133_grey_debris_05.png"
+    ]
+   },
+   "fps": 6,
+   "animated": false
+  },
+  "blue_barrel_pair": {
+   "kind": "solid",
+   "size": [
+    1,
+    1
+   ],
+   "footprint": [
+    1,
+    1
+   ],
+   "variants": {
+    "default": [
+     "res://LevelArt/DithArt/Scifi_Objects/images/12_blue_barrels.png"
+    ]
+   },
+   "fps": 6,
+   "animated": false
+  },
+  "metal_debris": {
+   "kind": "decal",
+   "size": [
+    1,
+    1
+   ],
+   "footprint": [
+    1,
+    1
+   ],
+   "variants": {
+    "01": [
+     "res://LevelArt/DithArt/Scifi_Objects/images/134_metal_debris_01.png"
+    ],
+    "02": [
+     "res://LevelArt/DithArt/Scifi_Objects/images/135_metal_debris_02.png"
+    ]
+   },
+   "fps": 6,
+   "animated": false
+  },
+  "electronic_debris": {
+   "kind": "decal",
+   "size": [
+    1,
+    1
+   ],
+   "footprint": [
+    1,
+    1
+   ],
+   "variants": {
+    "01": [
+     "res://LevelArt/DithArt/Scifi_Objects/images/136_electronic_debris_01.png"
+    ],
+    "02": [
+     "res://LevelArt/DithArt/Scifi_Objects/images/142_electronic_debris_02.png"
+    ],
+    "03": [
+     "res://LevelArt/DithArt/Scifi_Objects/images/143_electronic_debris_03.png"
+    ],
+    "04": [
+     "res://LevelArt/DithArt/Scifi_Objects/images/144_electronic_debris_04.png"
+    ],
+    "05": [
+     "res://LevelArt/DithArt/Scifi_Objects/images/145_electronic_debris_05.png"
+    ],
+    "06": [
+     "res://LevelArt/DithArt/Scifi_Objects/images/146_electronic_debris_06.png"
+    ],
+    "07": [
+     "res://LevelArt/DithArt/Scifi_Objects/images/147_electronic_debris_07.png"
+    ],
+    "08": [
+     "res://LevelArt/DithArt/Scifi_Objects/images/148_electronic_debris_08.png"
+    ]
+   },
+   "fps": 6,
+   "animated": false
+  },
+  "white_debris": {
+   "kind": "decal",
+   "size": [
+    1,
+    1
+   ],
+   "footprint": [
+    1,
+    1
+   ],
+   "variants": {
+    "01": [
+     "res://LevelArt/DithArt/Scifi_Objects/images/137_white_debris_01.png"
+    ],
+    "02": [
+     "res://LevelArt/DithArt/Scifi_Objects/images/138_white_debris_02.png"
+    ],
+    "03": [
+     "res://LevelArt/DithArt/Scifi_Objects/images/139_white_debris_03.png"
+    ],
+    "04": [
+     "res://LevelArt/DithArt/Scifi_Objects/images/140_white_debris_04.png"
+    ],
+    "05": [
+     "res://LevelArt/DithArt/Scifi_Objects/images/141_white_debris_05.png"
+    ]
+   },
+   "fps": 6,
+   "animated": false
+  },
+  "red_barrel": {
+   "kind": "solid",
+   "size": [
+    1,
+    1
+   ],
+   "footprint": [
+    1,
+    1
+   ],
+   "variants": {
+    "default": [
+     "res://LevelArt/DithArt/Scifi_Objects/images/13_red_barrel.png"
+    ]
+   },
+   "fps": 6,
+   "animated": false
+  },
+  "red_barrel_pair": {
+   "kind": "solid",
+   "size": [
+    1,
+    1
+   ],
+   "footprint": [
+    1,
+    1
+   ],
+   "variants": {
+    "default": [
+     "res://LevelArt/DithArt/Scifi_Objects/images/14_red_barrels.png"
+    ]
+   },
+   "fps": 6,
+   "animated": false
+  },
+  "lobby_table_white": {
+   "kind": "solid",
+   "size": [
+    1,
+    1
+   ],
+   "footprint": [
+    1,
+    1
+   ],
+   "variants": {
+    "default": [
+     "res://LevelArt/DithArt/Scifi_Objects/images/153_lobby_table_white.png"
+    ],
+    "triangle_L": [
+     "res://LevelArt/DithArt/Scifi_Objects/images/154_lobby_table_white_triangle_L.png"
+    ],
+    "triangle_R": [
+     "res://LevelArt/DithArt/Scifi_Objects/images/155_lobby_table_white_triangle_R.png"
+    ]
+   },
+   "fps": 6,
+   "animated": false
+  },
+  "lobby_chair_white": {
+   "kind": "solid",
+   "size": [
+    1,
+    1
+   ],
+   "footprint": [
+    1,
+    1
+   ],
+   "variants": {
+    "NS": [
+     "res://LevelArt/DithArt/Scifi_Objects/images/156_lobby_chair_white_NS.png"
+    ],
+    "E": [
+     "res://LevelArt/DithArt/Scifi_Objects/images/161_lobby_chair_white_E.png"
+    ],
+    "W": [
+     "res://LevelArt/DithArt/Scifi_Objects/images/162_lobby_chair_white_W.png"
+    ],
+    "S": [
+     "res://LevelArt/DithArt/Scifi_Objects/images/163_lobby_chair_white_S.png"
+    ],
+    "WE": [
+     "res://LevelArt/DithArt/Scifi_Objects/images/164_lobby_chair_white_WE.png"
+    ],
+    "N": [
+     "res://LevelArt/DithArt/Scifi_Objects/images/165_lobby_chair_white_N.png"
+    ]
+   },
+   "fps": 6,
+   "animated": false
+  },
+  "sofa_white": {
+   "kind": "solid",
+   "size": [
+    1,
+    1
+   ],
+   "footprint": [
+    1,
+    1
+   ],
+   "variants": {
+    "R_01": [
+     "res://LevelArt/DithArt/Scifi_Objects/images/157_sofa_white_R_01.png"
+    ],
+    "R_02": [
+     "res://LevelArt/DithArt/Scifi_Objects/images/158_sofa_white_R_02.png"
+    ],
+    "L_01": [
+     "res://LevelArt/DithArt/Scifi_Objects/images/159_sofa_white_L_01.png"
+    ],
+    "L_02": [
+     "res://LevelArt/DithArt/Scifi_Objects/images/160_sofa_white_L_02.png"
+    ],
+    "R_03": [
+     "res://LevelArt/DithArt/Scifi_Objects/images/166_sofa_white_R_03.png"
+    ],
+    "L_03": [
+     "res://LevelArt/DithArt/Scifi_Objects/images/167_sofa_white_L_03.png"
+    ]
+   },
+   "fps": 6,
+   "animated": false
+  },
+  "lobby_table_dark": {
+   "kind": "solid",
+   "size": [
+    1,
+    1
+   ],
+   "footprint": [
+    1,
+    1
+   ],
+   "variants": {
+    "default": [
+     "res://LevelArt/DithArt/Scifi_Objects/images/169_lobby_table_dark.png"
+    ],
+    "triangle_L": [
+     "res://LevelArt/DithArt/Scifi_Objects/images/170_lobby_table_dark_triangle_L.png"
+    ],
+    "triangle_R": [
+     "res://LevelArt/DithArt/Scifi_Objects/images/171_lobby_table_dark_triangle_R.png"
+    ]
+   },
+   "fps": 6,
+   "animated": false
+  },
+  "lobby_chair_dark": {
+   "kind": "solid",
+   "size": [
+    1,
+    1
+   ],
+   "footprint": [
+    1,
+    1
+   ],
+   "variants": {
+    "NS": [
+     "res://LevelArt/DithArt/Scifi_Objects/images/172_lobby_chair_dark_NS.png"
+    ],
+    "E": [
+     "res://LevelArt/DithArt/Scifi_Objects/images/177_lobby_chair_dark_E.png"
+    ],
+    "W": [
+     "res://LevelArt/DithArt/Scifi_Objects/images/178_lobby_chair_dark_W.png"
+    ],
+    "S": [
+     "res://LevelArt/DithArt/Scifi_Objects/images/179_lobby_chair_dark_S.png"
+    ],
+    "WE": [
+     "res://LevelArt/DithArt/Scifi_Objects/images/180_lobby_chair_dark_WE.png"
+    ],
+    "N": [
+     "res://LevelArt/DithArt/Scifi_Objects/images/181_lobby_chair_dark_N.png"
+    ]
+   },
+   "fps": 6,
+   "animated": false
+  },
+  "sofa_dark": {
+   "kind": "solid",
+   "size": [
+    1,
+    1
+   ],
+   "footprint": [
+    1,
+    1
+   ],
+   "variants": {
+    "R_01": [
+     "res://LevelArt/DithArt/Scifi_Objects/images/173_sofa_dark_R_01.png"
+    ],
+    "R_02": [
+     "res://LevelArt/DithArt/Scifi_Objects/images/174_sofa_dark_R_02.png"
+    ],
+    "L_01": [
+     "res://LevelArt/DithArt/Scifi_Objects/images/175_sofa_dark_L_01.png"
+    ],
+    "L_02": [
+     "res://LevelArt/DithArt/Scifi_Objects/images/176_sofa_dark_L_02.png"
+    ],
+    "R_03": [
+     "res://LevelArt/DithArt/Scifi_Objects/images/182_sofa_dark_R_03.png"
+    ],
+    "L_03": [
+     "res://LevelArt/DithArt/Scifi_Objects/images/183_sofa_dark_L_03.png"
+    ]
+   },
+   "fps": 6,
+   "animated": false
+  },
+  "tank": {
+   "kind": "solid",
+   "size": [
+    1,
+    1
+   ],
+   "footprint": [
+    1,
+    1
+   ],
+   "variants": {
+    "01": [
+     "res://LevelArt/DithArt/Scifi_Objects/images/17_liquidtank_top_01.png"
+    ],
+    "02": [
+     "res://LevelArt/DithArt/Scifi_Objects/images/18_liquidtank_top_02.png"
+    ],
+    "03": [
+     "res://LevelArt/DithArt/Scifi_Objects/images/19_liquidtank_top_03.png"
+    ],
+    "04": [
+     "res://LevelArt/DithArt/Scifi_Objects/images/20_liquidtank_top_04.png"
+    ],
+    "05": [
+     "res://LevelArt/DithArt/Scifi_Objects/images/21_liquidtank_top_05.png"
+    ],
+    "06": [
+     "res://LevelArt/DithArt/Scifi_Objects/images/22_liquidtank_top_06.png"
+    ],
+    "07": [
+     "res://LevelArt/DithArt/Scifi_Objects/images/23_liquidtank_top_07.png"
+    ],
+    "08": [
+     "res://LevelArt/DithArt/Scifi_Objects/images/24_liquidtank_top_08.png"
+    ]
+   },
+   "fps": 6,
+   "animated": false
+  },
+  "plant_white_v": {
+   "kind": "solid",
+   "size": [
+    1,
+    1
+   ],
+   "footprint": [
+    1,
+    1
+   ],
+   "variants": {
+    "R01": [
+     "res://LevelArt/DithArt/Scifi_Objects/images/185_plant_in_pot_white_vertical_R_01.png"
+    ],
+    "R02": [
+     "res://LevelArt/DithArt/Scifi_Objects/images/186_plant_in_pot_white_vertical_R_02.png"
+    ],
+    "R03": [
+     "res://LevelArt/DithArt/Scifi_Objects/images/187_plant_in_pot_white_vertical_R_03.png"
+    ],
+    "L01": [
+     "res://LevelArt/DithArt/Scifi_Objects/images/193_plant_in_pot_white_vertical_L_01.png"
+    ],
+    "L02": [
+     "res://LevelArt/DithArt/Scifi_Objects/images/194_plant_in_pot_white_vertical_L_02.png"
+    ],
+    "L03": [
+     "res://LevelArt/DithArt/Scifi_Objects/images/195_plant_in_pot_white_vertical_L_03.png"
+    ]
+   },
+   "fps": 6,
+   "animated": false
+  },
+  "plant_dark_v": {
+   "kind": "solid",
+   "size": [
+    1,
+    1
+   ],
+   "footprint": [
+    1,
+    1
+   ],
+   "variants": {
+    "R01": [
+     "res://LevelArt/DithArt/Scifi_Objects/images/188_plant_in_pot_dark_vertical_R_01.png"
+    ],
+    "R02": [
+     "res://LevelArt/DithArt/Scifi_Objects/images/189_plant_in_pot_dark_vertical_R_02.png"
+    ],
+    "R03": [
+     "res://LevelArt/DithArt/Scifi_Objects/images/190_plant_in_pot_dark_vertical_R_03.png"
+    ],
+    "L01": [
+     "res://LevelArt/DithArt/Scifi_Objects/images/196_plant_in_pot_dark_vertical_L_01.png"
+    ],
+    "L02": [
+     "res://LevelArt/DithArt/Scifi_Objects/images/197_plant_in_pot_dark_vertical_L_02.png"
+    ],
+    "L08": [
+     "res://LevelArt/DithArt/Scifi_Objects/images/198_plant_in_pot_dark_vertical_L_08.png"
+    ]
+   },
+   "fps": 6,
+   "animated": false
+  },
+  "tray": {
+   "kind": "decal",
+   "size": [
+    1,
+    1
+   ],
+   "footprint": [
+    1,
+    1
+   ],
+   "variants": {
+    "01": [
+     "res://LevelArt/DithArt/Scifi_Objects/images/191_tray_01.png"
+    ],
+    "02": [
+     "res://LevelArt/DithArt/Scifi_Objects/images/192_tray_02.png"
+    ],
+    "03": [
+     "res://LevelArt/DithArt/Scifi_Objects/images/199_tray_03.png"
+    ],
+    "04": [
+     "res://LevelArt/DithArt/Scifi_Objects/images/200_tray_04.png"
+    ]
+   },
+   "fps": 6,
+   "animated": false
+  },
+  "tankbase_white": {
+   "kind": "solid",
+   "size": [
+    1,
+    1
+   ],
+   "footprint": [
+    1,
+    1
+   ],
+   "variants": {
+    "green": [
+     "res://LevelArt/DithArt/Scifi_Objects/images/25_white_liquidtank_green_frame01.png",
+     "res://LevelArt/DithArt/Scifi_Objects/images/33_white_liquidtank_green_frame02.png"
+    ],
+    "red": [
+     "res://LevelArt/DithArt/Scifi_Objects/images/26_white_liquidtank_red_frame01.png",
+     "res://LevelArt/DithArt/Scifi_Objects/images/34_white_liquidtank_red_frame02.png"
+    ],
+    "green_empty": [
+     "res://LevelArt/DithArt/Scifi_Objects/images/27_white_liquidtank_green_empty.png"
+    ],
+    "red_empty": [
+     "res://LevelArt/DithArt/Scifi_Objects/images/28_white_liquidtank_red_empty.png"
+    ]
+   },
+   "fps": 2,
+   "animated": true
+  },
+  "tankbase_dark": {
+   "kind": "solid",
+   "size": [
+    1,
+    1
+   ],
+   "footprint": [
+    1,
+    1
+   ],
+   "variants": {
+    "green": [
+     "res://LevelArt/DithArt/Scifi_Objects/images/29_dark_liquidtank_green_frame01.png",
+     "res://LevelArt/DithArt/Scifi_Objects/images/37_dark_liquidtank_green_frame02.png"
+    ],
+    "red": [
+     "res://LevelArt/DithArt/Scifi_Objects/images/30_dark_liquidtank_red_frame01.png",
+     "res://LevelArt/DithArt/Scifi_Objects/images/38_dark_liquidtank_red_frame02.png"
+    ],
+    "green_empty": [
+     "res://LevelArt/DithArt/Scifi_Objects/images/31_dark_liquidtank_green_empty.png"
+    ],
+    "red_empty": [
+     "res://LevelArt/DithArt/Scifi_Objects/images/32_dark_liquidtank_red_empty.png"
+    ]
+   },
+   "fps": 2,
+   "animated": true
+  },
+  "keyboard_white": {
+   "kind": "decal",
+   "size": [
+    1,
+    1
+   ],
+   "footprint": [
+    1,
+    1
+   ],
+   "variants": {
+    "01": [
+     "res://LevelArt/DithArt/Scifi_Objects/images/41_white_keyboard_01.png"
+    ],
+    "02": [
+     "res://LevelArt/DithArt/Scifi_Objects/images/42_white_keyboard_02.png"
+    ],
+    "03": [
+     "res://LevelArt/DithArt/Scifi_Objects/images/43_white_keyboard_03.png"
+    ],
+    "04": [
+     "res://LevelArt/DithArt/Scifi_Objects/images/44_white_keyboard_04.png"
+    ]
+   },
+   "fps": 6,
+   "animated": false
+  },
+  "lab_equipment": {
+   "kind": "solid",
+   "size": [
+    1,
+    1
+   ],
+   "footprint": [
+    1,
+    1
+   ],
+   "variants": {
+    "01": [
+     "res://LevelArt/DithArt/Scifi_Objects/images/45_lab_equipment_01.png"
+    ],
+    "02": [
+     "res://LevelArt/DithArt/Scifi_Objects/images/46_lab_equipment_02.png"
+    ],
+    "03": [
+     "res://LevelArt/DithArt/Scifi_Objects/images/47_lab_equipment_03.png"
+    ],
+    "04": [
+     "res://LevelArt/DithArt/Scifi_Objects/images/48_lab_equipment_04.png"
+    ]
+   },
+   "fps": 6,
+   "animated": false
+  },
+  "keyboard_dark": {
+   "kind": "decal",
+   "size": [
+    1,
+    1
+   ],
+   "footprint": [
+    1,
+    1
+   ],
+   "variants": {
+    "01": [
+     "res://LevelArt/DithArt/Scifi_Objects/images/49_dark_keyboard_01.png"
+    ],
+    "02": [
+     "res://LevelArt/DithArt/Scifi_Objects/images/50_dark_keyboard_02.png"
+    ],
+    "03": [
+     "res://LevelArt/DithArt/Scifi_Objects/images/51_dark_keyboard_03.png"
+    ],
+    "04": [
+     "res://LevelArt/DithArt/Scifi_Objects/images/52_dark_keyboard_04.png"
+    ]
+   },
+   "fps": 6,
+   "animated": false
+  },
+  "lab_equipment_vertical": {
+   "kind": "solid",
+   "size": [
+    1,
+    1
+   ],
+   "footprint": [
+    1,
+    1
+   ],
+   "variants": {
+    "01": [
+     "res://LevelArt/DithArt/Scifi_Objects/images/53_lab_equipment_vertical_01.png"
+    ],
+    "02": [
+     "res://LevelArt/DithArt/Scifi_Objects/images/54_lab_equipment_vertical_02.png"
+    ],
+    "03": [
+     "res://LevelArt/DithArt/Scifi_Objects/images/55_lab_equipment_vertical_03.png"
+    ],
+    "04": [
+     "res://LevelArt/DithArt/Scifi_Objects/images/56_lab_equipment_vertical_04.png"
+    ],
+    "05": [
+     "res://LevelArt/DithArt/Scifi_Objects/images/63_lab_equipment_vertical_05.png"
+    ],
+    "06": [
+     "res://LevelArt/DithArt/Scifi_Objects/images/64_lab_equipment_vertical_06.png"
+    ]
+   },
+   "fps": 6,
+   "animated": false
+  },
+  "deskmonitor_white": {
+   "kind": "solid",
+   "size": [
+    1,
+    1
+   ],
+   "footprint": [
+    1,
+    1
+   ],
+   "variants": {
+    "left01": [
+     "res://LevelArt/DithArt/Scifi_Objects/images/57_white_computer_left_01.png"
+    ],
+    "left02": [
+     "res://LevelArt/DithArt/Scifi_Objects/images/58_white_computer_left_02.png"
+    ],
+    "left03": [
+     "res://LevelArt/DithArt/Scifi_Objects/images/59_white_computer_left_03.png"
+    ],
+    "right01": [
+     "res://LevelArt/DithArt/Scifi_Objects/images/91_white_computer_right_01.png"
+    ],
+    "right02": [
+     "res://LevelArt/DithArt/Scifi_Objects/images/92_white_computer_right_02.png"
+    ],
+    "right03": [
+     "res://LevelArt/DithArt/Scifi_Objects/images/93_white_computer_right_03.png"
+    ]
+   },
+   "fps": 6,
+   "animated": false
+  },
+  "deskmonitor_dark": {
+   "kind": "solid",
+   "size": [
+    1,
+    1
+   ],
+   "footprint": [
+    1,
+    1
+   ],
+   "variants": {
+    "left01": [
+     "res://LevelArt/DithArt/Scifi_Objects/images/60_dark_computer_left_01.png"
+    ],
+    "left02": [
+     "res://LevelArt/DithArt/Scifi_Objects/images/61_dark_computer_left_02.png"
+    ],
+    "left03": [
+     "res://LevelArt/DithArt/Scifi_Objects/images/62_dark_computer_left_03.png"
+    ],
+    "right01": [
+     "res://LevelArt/DithArt/Scifi_Objects/images/95_dark_computer_right_01.png"
+    ],
+    "right02": [
+     "res://LevelArt/DithArt/Scifi_Objects/images/96_dark_computer_right_02.png"
+    ],
+    "right03": [
+     "res://LevelArt/DithArt/Scifi_Objects/images/97_dark_computer_right_03.png"
+    ]
+   },
+   "fps": 6,
+   "animated": false
+  },
+  "desk_white": {
+   "kind": "solid",
+   "size": [
+    1,
+    1
+   ],
+   "footprint": [
+    1,
+    1
+   ],
+   "variants": {
+    "default": [
+     "res://LevelArt/DithArt/Scifi_Objects/images/68_white_desk_simple.png"
+    ]
+   },
+   "fps": 6,
+   "run": {
+    "axis": "h",
+    "start": "res://LevelArt/DithArt/Scifi_Objects/images/65_white_desk_L.png",
+    "mid": "res://LevelArt/DithArt/Scifi_Objects/images/66_white_desk_middle.png",
+    "end": "res://LevelArt/DithArt/Scifi_Objects/images/67_white_desk_R.png",
+    "single": "res://LevelArt/DithArt/Scifi_Objects/images/68_white_desk_simple.png"
+   },
+   "animated": false
+  },
+  "desk_white_v": {
+   "kind": "solid",
+   "size": [
+    1,
+    1
+   ],
+   "footprint": [
+    1,
+    1
+   ],
+   "variants": {
+    "default": [
+     "res://LevelArt/DithArt/Scifi_Objects/images/70_white_desk_vertical_middle.png"
+    ]
+   },
+   "fps": 6,
+   "run": {
+    "axis": "v",
+    "start": "res://LevelArt/DithArt/Scifi_Objects/images/69_white_desk_vertical_up.png",
+    "mid": "res://LevelArt/DithArt/Scifi_Objects/images/70_white_desk_vertical_middle.png",
+    "end": "res://LevelArt/DithArt/Scifi_Objects/images/71_white_desk_vertical_down.png",
+    "single": "res://LevelArt/DithArt/Scifi_Objects/images/70_white_desk_vertical_middle.png"
+   },
+   "animated": false
+  },
+  "desk_dark": {
+   "kind": "solid",
+   "size": [
+    1,
+    1
+   ],
+   "footprint": [
+    1,
+    1
+   ],
+   "variants": {
+    "default": [
+     "res://LevelArt/DithArt/Scifi_Objects/images/76_dark_desk_simple.png"
+    ]
+   },
+   "fps": 6,
+   "run": {
+    "axis": "h",
+    "start": "res://LevelArt/DithArt/Scifi_Objects/images/73_dark_desk_L.png",
+    "mid": "res://LevelArt/DithArt/Scifi_Objects/images/74_dark_desk_middle.png",
+    "end": "res://LevelArt/DithArt/Scifi_Objects/images/75_dark_desk_R.png",
+    "single": "res://LevelArt/DithArt/Scifi_Objects/images/76_dark_desk_simple.png"
+   },
+   "animated": false
+  },
+  "desk_dark_v": {
+   "kind": "solid",
+   "size": [
+    1,
+    1
+   ],
+   "footprint": [
+    1,
+    1
+   ],
+   "variants": {
+    "default": [
+     "res://LevelArt/DithArt/Scifi_Objects/images/78_dark_desk_vertical_middle.png"
+    ]
+   },
+   "fps": 6,
+   "run": {
+    "axis": "v",
+    "start": "res://LevelArt/DithArt/Scifi_Objects/images/77_dark_desk_vertical_up.png",
+    "mid": "res://LevelArt/DithArt/Scifi_Objects/images/78_dark_desk_vertical_middle.png",
+    "end": "res://LevelArt/DithArt/Scifi_Objects/images/79_dark_desk_vertical_down.png",
+    "single": "res://LevelArt/DithArt/Scifi_Objects/images/78_dark_desk_vertical_middle.png"
+   },
+   "animated": false
+  },
+  "generator_blue": {
+   "kind": "solid",
+   "size": [
+    2,
+    3
+   ],
+   "footprint": [
+    2,
+    3
+   ],
+   "variants": {
+    "default": [
+     "res://LevelArt/DithArt/Scifi_Objects/images/81_generator_blue_fr01.png",
+     "res://LevelArt/DithArt/Scifi_Objects/images/82_generator_blue_fr02.png",
+     "res://LevelArt/DithArt/Scifi_Objects/images/83_generator_blue_fr03.png",
+     "res://LevelArt/DithArt/Scifi_Objects/images/84_generator_blue_fr04.png",
+     "res://LevelArt/DithArt/Scifi_Objects/images/85_generator_blue_fr05.png"
+    ]
+   },
+   "fps": 8,
+   "animated": true
+  },
+  "generator_orange": {
+   "kind": "solid",
+   "size": [
+    2,
+    3
+   ],
+   "footprint": [
+    2,
+    3
+   ],
+   "variants": {
+    "default": [
+     "res://LevelArt/DithArt/Scifi_Objects/images/86_generator_orange_fr01.png",
+     "res://LevelArt/DithArt/Scifi_Objects/images/87_generator_orange_fr02.png",
+     "res://LevelArt/DithArt/Scifi_Objects/images/88_generator_orange_fr03.png",
+     "res://LevelArt/DithArt/Scifi_Objects/images/89_generator_orange_fr04.png",
+     "res://LevelArt/DithArt/Scifi_Objects/images/90_generator_orange_fr05.png"
+    ]
+   },
+   "fps": 8,
+   "animated": true
+  },
+  "cabinet": {
+   "kind": "solid",
+   "size": [
+    1,
+    1
+   ],
+   "footprint": [
+    1,
+    1
+   ],
+   "variants": {
+    "01": [
+     "res://LevelArt/DithArt/Scifi_Objects/images2/01_cabinet_01.png"
+    ],
+    "02": [
+     "res://LevelArt/DithArt/Scifi_Objects/images2/02_cabinet_02.png"
+    ],
+    "01_open": [
+     "res://LevelArt/DithArt/Scifi_Objects/images2/03_cabinet_01_open.png"
+    ],
+    "02_open": [
+     "res://LevelArt/DithArt/Scifi_Objects/images2/04_cabinet_02_open.png"
+    ],
+    "03": [
+     "res://LevelArt/DithArt/Scifi_Objects/images2/05_cabinet_03.png"
+    ],
+    "04": [
+     "res://LevelArt/DithArt/Scifi_Objects/images2/06_cabinet_04.png"
+    ],
+    "05": [
+     "res://LevelArt/DithArt/Scifi_Objects/images2/07_cabinet_05.png"
+    ],
+    "06": [
+     "res://LevelArt/DithArt/Scifi_Objects/images2/08_cabinet_06.png"
+    ]
+   },
+   "fps": 6,
+   "animated": false
+  },
+  "computer_white": {
+   "kind": "solid",
+   "size": [
+    1,
+    1
+   ],
+   "footprint": [
+    1,
+    1
+   ],
+   "variants": {
+    "01": [
+     "res://LevelArt/DithArt/Scifi_Objects/images2/09_white_computer_01_fr01.png",
+     "res://LevelArt/DithArt/Scifi_Objects/images2/10_white_computer_01_fr02.png",
+     "res://LevelArt/DithArt/Scifi_Objects/images2/11_white_computer_01_fr03.png",
+     "res://LevelArt/DithArt/Scifi_Objects/images2/12_white_computer_01_fr04.png"
+    ],
+    "02": [
+     "res://LevelArt/DithArt/Scifi_Objects/images2/13_white_computer_02_fr01.png",
+     "res://LevelArt/DithArt/Scifi_Objects/images2/14_white_computer_02_fr02.png",
+     "res://LevelArt/DithArt/Scifi_Objects/images2/15_white_computer_02_fr03.png",
+     "res://LevelArt/DithArt/Scifi_Objects/images2/16_white_computer_02_fr04.png"
+    ]
+   },
+   "fps": 4,
+   "animated": true
+  },
+  "computer_dark": {
+   "kind": "solid",
+   "size": [
+    1,
+    1
+   ],
+   "footprint": [
+    1,
+    1
+   ],
+   "variants": {
+    "01": [
+     "res://LevelArt/DithArt/Scifi_Objects/images2/17_dark_computer_01_fr01.png",
+     "res://LevelArt/DithArt/Scifi_Objects/images2/18_dark_computer_01_fr02.png",
+     "res://LevelArt/DithArt/Scifi_Objects/images2/19_dark_computer_01_fr03.png",
+     "res://LevelArt/DithArt/Scifi_Objects/images2/20_dark_computer_01_fr04.png"
+    ],
+    "02": [
+     "res://LevelArt/DithArt/Scifi_Objects/images2/21_dark_computer_02_fr01.png",
+     "res://LevelArt/DithArt/Scifi_Objects/images2/22_dark_computer_02_fr02.png",
+     "res://LevelArt/DithArt/Scifi_Objects/images2/23_dark_computer_02_fr03.png",
+     "res://LevelArt/DithArt/Scifi_Objects/images2/24_dark_computer_02_fr04.png"
+    ]
+   },
+   "fps": 4,
+   "animated": true
+  },
+  "lab_equipment_anim": {
+   "kind": "solid",
+   "size": [
+    1,
+    1
+   ],
+   "footprint": [
+    1,
+    1
+   ],
+   "variants": {
+    "01": [
+     "res://LevelArt/DithArt/Scifi_Objects/images2/25_lab_equipment_01_fr01.png",
+     "res://LevelArt/DithArt/Scifi_Objects/images2/26_lab_equipment_01_fr02.png"
+    ]
+   },
+   "fps": 3,
+   "animated": true
+  },
+  "lab_equipment2": {
+   "kind": "solid",
+   "size": [
+    1,
+    1
+   ],
+   "footprint": [
+    1,
+    1
+   ],
+   "variants": {
+    "02": [
+     "res://LevelArt/DithArt/Scifi_Objects/images2/27_lab_equipment_02.png"
+    ],
+    "03": [
+     "res://LevelArt/DithArt/Scifi_Objects/images2/28_lab_equipment_03.png"
+    ],
+    "04": [
+     "res://LevelArt/DithArt/Scifi_Objects/images2/29_lab_equipment_04.png"
+    ],
+    "05": [
+     "res://LevelArt/DithArt/Scifi_Objects/images2/30_lab_equipment_05.png"
+    ]
+   },
+   "fps": 6,
+   "animated": false
+  },
+  "plant_white_h": {
+   "kind": "solid",
+   "size": [
+    1,
+    1
+   ],
+   "footprint": [
+    1,
+    1
+   ],
+   "variants": {
+    "01": [
+     "res://LevelArt/DithArt/Scifi_Objects/images2/33_plant_in_pot_white_horizontal_01.png"
+    ],
+    "02": [
+     "res://LevelArt/DithArt/Scifi_Objects/images2/34_plant_in_pot_white_horizontal_02.png"
+    ],
+    "03": [
+     "res://LevelArt/DithArt/Scifi_Objects/images2/35_plant_in_pot_white_horizontal_03.png"
+    ],
+    "04": [
+     "res://LevelArt/DithArt/Scifi_Objects/images2/36_plant_in_pot_white_horizontal_04.png"
+    ],
+    "05": [
+     "res://LevelArt/DithArt/Scifi_Objects/images2/37_plant_in_pot_white_horizontal_05.png"
+    ]
+   },
+   "fps": 6,
+   "animated": false
+  },
+  "tray_counter_white": {
+   "kind": "solid",
+   "size": [
+    1,
+    1
+   ],
+   "footprint": [
+    1,
+    1
+   ],
+   "variants": {
+    "default": [
+     "res://LevelArt/DithArt/Scifi_Objects/images2/38_tray_return_counter_white.png"
+    ]
+   },
+   "fps": 6,
+   "animated": false
+  },
+  "plant_dark_h": {
+   "kind": "solid",
+   "size": [
+    1,
+    1
+   ],
+   "footprint": [
+    1,
+    1
+   ],
+   "variants": {
+    "01": [
+     "res://LevelArt/DithArt/Scifi_Objects/images2/41_plant_in_pot_dark_horizontal_01.png"
+    ],
+    "02": [
+     "res://LevelArt/DithArt/Scifi_Objects/images2/42_plant_in_pot_dark_horizontal_02.png"
+    ],
+    "03": [
+     "res://LevelArt/DithArt/Scifi_Objects/images2/43_plant_in_pot_dark_horizontal_03.png"
+    ],
+    "04": [
+     "res://LevelArt/DithArt/Scifi_Objects/images2/44_plant_in_pot_dark_horizontal_04.png"
+    ],
+    "05": [
+     "res://LevelArt/DithArt/Scifi_Objects/images2/45_plant_in_pot_dark_horizontal_05.png"
+    ]
+   },
+   "fps": 6,
+   "animated": false
+  },
+  "tray_counter_dark": {
+   "kind": "solid",
+   "size": [
+    1,
+    1
+   ],
+   "footprint": [
+    1,
+    1
+   ],
+   "variants": {
+    "default": [
+     "res://LevelArt/DithArt/Scifi_Objects/images2/46_tray_return_counter_dark.png"
+    ]
+   },
+   "fps": 6,
+   "animated": false
+  },
+  "item_medbox": {
+   "kind": "decal",
+   "size": [
+    1,
+    1
+   ],
+   "footprint": [
+    1,
+    1
+   ],
+   "variants": {
+    "default": [
+     "res://LevelArt/DithArt/SciFiItems/images/09_medbox.png"
+    ]
+   },
+   "fps": 6,
+   "animated": false,
+   "pickup_like": true
+  },
+  "item_bullets": {
+   "kind": "decal",
+   "size": [
+    1,
+    1
+   ],
+   "footprint": [
+    1,
+    1
+   ],
+   "variants": {
+    "01": [
+     "res://LevelArt/DithArt/SciFiItems/images/105_bullets_01.png"
+    ],
+    "02": [
+     "res://LevelArt/DithArt/SciFiItems/images/106_bullets_02.png"
+    ],
+    "03": [
+     "res://LevelArt/DithArt/SciFiItems/images/107_bullets_03.png"
+    ],
+    "04": [
+     "res://LevelArt/DithArt/SciFiItems/images/108_bullets_04.png"
+    ],
+    "05": [
+     "res://LevelArt/DithArt/SciFiItems/images/109_bullets_05.png"
+    ]
+   },
+   "fps": 6,
+   "animated": false,
+   "pickup_like": true
+  },
+  "item_weaponbox": {
+   "kind": "decal",
+   "size": [
+    1,
+    1
+   ],
+   "footprint": [
+    1,
+    1
+   ],
+   "variants": {
+    "01": [
+     "res://LevelArt/DithArt/SciFiItems/images/10_weaponbox_01.png"
+    ],
+    "02": [
+     "res://LevelArt/DithArt/SciFiItems/images/11_weaponbox_02.png"
+    ],
+    "03": [
+     "res://LevelArt/DithArt/SciFiItems/images/12_weaponbox_03.png"
+    ]
+   },
+   "fps": 6,
+   "animated": false
+  },
+  "item_armor": {
+   "kind": "decal",
+   "size": [
+    1,
+    1
+   ],
+   "footprint": [
+    1,
+    1
+   ],
+   "variants": {
+    "blue": [
+     "res://LevelArt/DithArt/SciFiItems/images/113_armor_blue.png"
+    ],
+    "red": [
+     "res://LevelArt/DithArt/SciFiItems/images/114_armor_red.png"
+    ],
+    "orange": [
+     "res://LevelArt/DithArt/SciFiItems/images/115_armor_orange.png"
+    ]
+   },
+   "fps": 6,
+   "animated": false
+  },
+  "item_helmet": {
+   "kind": "decal",
+   "size": [
+    1,
+    1
+   ],
+   "footprint": [
+    1,
+    1
+   ],
+   "variants": {
+    "blue": [
+     "res://LevelArt/DithArt/SciFiItems/images/121_helmet_blue.png"
+    ],
+    "red": [
+     "res://LevelArt/DithArt/SciFiItems/images/122_helmet_red.png"
+    ],
+    "orange": [
+     "res://LevelArt/DithArt/SciFiItems/images/123_helmet_orange.png"
+    ]
+   },
+   "fps": 6,
+   "animated": false
+  },
+  "item_gloves": {
+   "kind": "decal",
+   "size": [
+    1,
+    1
+   ],
+   "footprint": [
+    1,
+    1
+   ],
+   "variants": {
+    "blue": [
+     "res://LevelArt/DithArt/SciFiItems/images/129_gloves_blue.png"
+    ],
+    "red": [
+     "res://LevelArt/DithArt/SciFiItems/images/130_gloves_red.png"
+    ],
+    "orange": [
+     "res://LevelArt/DithArt/SciFiItems/images/131_gloves_orange.png"
+    ]
+   },
+   "fps": 6,
+   "animated": false
+  },
+  "item_spacesuit": {
+   "kind": "decal",
+   "size": [
+    1,
+    1
+   ],
+   "footprint": [
+    1,
+    1
+   ],
+   "variants": {
+    "blue": [
+     "res://LevelArt/DithArt/SciFiItems/images/137_spacesuit_blue.png"
+    ],
+    "red": [
+     "res://LevelArt/DithArt/SciFiItems/images/138_spacesuit_red.png"
+    ],
+    "orange": [
+     "res://LevelArt/DithArt/SciFiItems/images/139_spacesuit_orange.png"
+    ]
+   },
+   "fps": 6,
+   "animated": false
+  },
+  "item_weaponbox_energy_cells": {
+   "kind": "decal",
+   "size": [
+    1,
+    1
+   ],
+   "footprint": [
+    1,
+    1
+   ],
+   "variants": {
+    "default": [
+     "res://LevelArt/DithArt/SciFiItems/images/13_weaponbox_energy_cells.png"
+    ]
+   },
+   "fps": 6,
+   "animated": false
+  },
+  "item_boots": {
+   "kind": "decal",
+   "size": [
+    1,
+    1
+   ],
+   "footprint": [
+    1,
+    1
+   ],
+   "variants": {
+    "blue": [
+     "res://LevelArt/DithArt/SciFiItems/images/145_boots_blue.png"
+    ],
+    "red": [
+     "res://LevelArt/DithArt/SciFiItems/images/146_boots_red.png"
+    ],
+    "orange": [
+     "res://LevelArt/DithArt/SciFiItems/images/147_boots_orange.png"
+    ]
+   },
+   "fps": 6,
+   "animated": false
+  },
+  "item_first_aid_box": {
+   "kind": "decal",
+   "size": [
+    1,
+    1
+   ],
+   "footprint": [
+    1,
+    1
+   ],
+   "variants": {
+    "01": [
+     "res://LevelArt/DithArt/SciFiItems/images/14_first_aid_box_01.png"
+    ],
+    "02": [
+     "res://LevelArt/DithArt/SciFiItems/images/15_first_aid_box_02.png"
+    ],
+    "default": [
+     "res://LevelArt/DithArt/SciFiItems/images/26_first_aid_box.png"
+    ]
+   },
+   "fps": 6,
+   "animated": false,
+   "pickup_like": true
+  },
+  "item_simple_box": {
+   "kind": "decal",
+   "size": [
+    1,
+    1
+   ],
+   "footprint": [
+    1,
+    1
+   ],
+   "variants": {
+    "default": [
+     "res://LevelArt/DithArt/SciFiItems/images/16_simple_box.png"
+    ]
+   },
+   "fps": 6,
+   "animated": false
+  },
+  "item_pill": {
+   "kind": "decal",
+   "size": [
+    1,
+    1
+   ],
+   "footprint": [
+    1,
+    1
+   ],
+   "variants": {
+    "01": [
+     "res://LevelArt/DithArt/SciFiItems/images/19_pill_01.png"
+    ],
+    "02": [
+     "res://LevelArt/DithArt/SciFiItems/images/20_pill_02.png"
+    ],
+    "01_h": [
+     "res://LevelArt/DithArt/SciFiItems/images/21_pill_01_horizontal.png"
+    ],
+    "02_h": [
+     "res://LevelArt/DithArt/SciFiItems/images/22_pill_02_horizontal.png"
+    ],
+    "03": [
+     "res://LevelArt/DithArt/SciFiItems/images/23_pill_03.png"
+    ],
+    "03_s": [
+     "res://LevelArt/DithArt/SciFiItems/images/24_pill_03_small.png"
+    ]
+   },
+   "fps": 6,
+   "animated": false,
+   "pickup_like": true
+  },
+  "item_blood": {
+   "kind": "decal",
+   "size": [
+    1,
+    1
+   ],
+   "footprint": [
+    1,
+    1
+   ],
+   "variants": {
+    "default": [
+     "res://LevelArt/DithArt/SciFiItems/images/25_blood.png"
+    ]
+   },
+   "fps": 6,
+   "animated": false
+  },
+  "item_medicine": {
+   "kind": "decal",
+   "size": [
+    1,
+    1
+   ],
+   "footprint": [
+    1,
+    1
+   ],
+   "variants": {
+    "default": [
+     "res://LevelArt/DithArt/SciFiItems/images/27_medicine.png"
+    ]
+   },
+   "fps": 6,
+   "animated": false,
+   "pickup_like": true
+  },
+  "item_dna": {
+   "kind": "decal",
+   "size": [
+    1,
+    1
+   ],
+   "footprint": [
+    1,
+    1
+   ],
+   "variants": {
+    "default": [
+     "res://LevelArt/DithArt/SciFiItems/images/28_dna.png"
+    ]
+   },
+   "fps": 6,
+   "animated": false
+  },
+  "item_molecule": {
+   "kind": "decal",
+   "size": [
+    1,
+    1
+   ],
+   "footprint": [
+    1,
+    1
+   ],
+   "variants": {
+    "default": [
+     "res://LevelArt/DithArt/SciFiItems/images/29_molecule.png"
+    ]
+   },
+   "fps": 6,
+   "animated": false
+  },
+  "item_energy_cell": {
+   "kind": "decal",
+   "size": [
+    1,
+    1
+   ],
+   "footprint": [
+    1,
+    1
+   ],
+   "variants": {
+    "01": [
+     "res://LevelArt/DithArt/SciFiItems/images/33_energy_cell_01.png"
+    ],
+    "02": [
+     "res://LevelArt/DithArt/SciFiItems/images/34_energy_cell_02.png"
+    ],
+    "03": [
+     "res://LevelArt/DithArt/SciFiItems/images/35_energy_cell_03.png"
+    ],
+    "04": [
+     "res://LevelArt/DithArt/SciFiItems/images/36_energy_cell_04.png"
+    ],
+    "05": [
+     "res://LevelArt/DithArt/SciFiItems/images/37_energy_cell_05.png"
+    ]
+   },
+   "fps": 6,
+   "animated": false,
+   "pickup_like": true
+  },
+  "item_syringe": {
+   "kind": "decal",
+   "size": [
+    1,
+    1
+   ],
+   "footprint": [
+    1,
+    1
+   ],
+   "variants": {
+    "yellow": [
+     "res://LevelArt/DithArt/SciFiItems/images/41_syringe_yellow.png"
+    ],
+    "pink": [
+     "res://LevelArt/DithArt/SciFiItems/images/42_syringe_pink.png"
+    ],
+    "green": [
+     "res://LevelArt/DithArt/SciFiItems/images/43_syringe_green.png"
+    ],
+    "red": [
+     "res://LevelArt/DithArt/SciFiItems/images/44_syringe_red.png"
+    ],
+    "yellow_H": [
+     "res://LevelArt/DithArt/SciFiItems/images/49_syringe_yellow_H.png"
+    ],
+    "pink_H": [
+     "res://LevelArt/DithArt/SciFiItems/images/50_syringe_pink_H.png"
+    ],
+    "green_H": [
+     "res://LevelArt/DithArt/SciFiItems/images/51_hypodermic_needle_green_H.png"
+    ],
+    "red_H": [
+     "res://LevelArt/DithArt/SciFiItems/images/52_syringe_red_H.png"
+    ]
+   },
+   "fps": 6,
+   "animated": false
+  },
+  "item_circuit_board": {
+   "kind": "decal",
+   "size": [
+    1,
+    1
+   ],
+   "footprint": [
+    1,
+    1
+   ],
+   "variants": {
+    "01": [
+     "res://LevelArt/DithArt/SciFiItems/images/57_circuit-board_01.png"
+    ],
+    "02": [
+     "res://LevelArt/DithArt/SciFiItems/images/58_circuit-board_02.png"
+    ],
+    "03": [
+     "res://LevelArt/DithArt/SciFiItems/images/59_circuit-board_03.png"
+    ]
+   },
+   "fps": 6,
+   "animated": false
+  },
+  "item_gun": {
+   "kind": "decal",
+   "size": [
+    1,
+    1
+   ],
+   "footprint": [
+    1,
+    1
+   ],
+   "variants": {
+    "white_blue_01": [
+     "res://LevelArt/DithArt/SciFiItems/images/65_white_blue_gun_01.png"
+    ],
+    "white_blue_02": [
+     "res://LevelArt/DithArt/SciFiItems/images/66_white_blue_gun_02.png"
+    ],
+    "white_blue_03": [
+     "res://LevelArt/DithArt/SciFiItems/images/67_white_blue_gun_03.png"
+    ],
+    "white_blue_04": [
+     "res://LevelArt/DithArt/SciFiItems/images/68_white_blue_gun_04.png"
+    ],
+    "white_blue_05": [
+     "res://LevelArt/DithArt/SciFiItems/images/69_white_blue_gun_05.png"
+    ],
+    "dark_orange_01": [
+     "res://LevelArt/DithArt/SciFiItems/images/73_dark_orange_gun_01.png"
+    ],
+    "dark_orange_02": [
+     "res://LevelArt/DithArt/SciFiItems/images/74_dark_orange_gun_02.png"
+    ],
+    "dark_orange_03": [
+     "res://LevelArt/DithArt/SciFiItems/images/75_dark_orange_gun_03.png"
+    ],
+    "dark_orange_04": [
+     "res://LevelArt/DithArt/SciFiItems/images/76_dark_orange_gun_04.png"
+    ],
+    "dark_orange_05": [
+     "res://LevelArt/DithArt/SciFiItems/images/77_dark_orange_gun_05.png"
+    ],
+    "red_purple_01": [
+     "res://LevelArt/DithArt/SciFiItems/images/81_red_purple_gun_01.png"
+    ],
+    "red_purple_02": [
+     "res://LevelArt/DithArt/SciFiItems/images/82_red_purple_gun_02.png"
+    ]
+   },
+   "fps": 6,
+   "animated": false
+  },
+  "item_rifle": {
+   "kind": "decal",
+   "size": [
+    1,
+    1
+   ],
+   "footprint": [
+    1,
+    1
+   ],
+   "variants": {
+    "default": [
+     "res://LevelArt/DithArt/SciFiItems/images/83_riffle.png"
+    ]
+   },
+   "fps": 6,
+   "animated": false
+  },
+  "item_chainsaw": {
+   "kind": "decal",
+   "size": [
+    1,
+    1
+   ],
+   "footprint": [
+    1,
+    1
+   ],
+   "variants": {
+    "default": [
+     "res://LevelArt/DithArt/SciFiItems/images/89_chainsaw.png"
+    ]
+   },
+   "fps": 6,
+   "animated": false
+  },
+  "item_mine": {
+   "kind": "decal",
+   "size": [
+    1,
+    1
+   ],
+   "footprint": [
+    1,
+    1
+   ],
+   "variants": {
+    "01": [
+     "res://LevelArt/DithArt/SciFiItems/images/90_mine_01.png"
+    ],
+    "02": [
+     "res://LevelArt/DithArt/SciFiItems/images/91_mine_02.png"
+    ]
+   },
+   "fps": 6,
+   "animated": false,
+   "pickup_like": true
+  }
+ }
+}

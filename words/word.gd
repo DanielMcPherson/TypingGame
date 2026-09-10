@@ -24,7 +24,7 @@ signal destroyed(word: Word, killer: Node)
 @export var knockback_decay := 8.0
 @export var regrow_interval := 0.7
 @export var hurtbox_margin := 6.0
-@export var font_size := 28
+@export var font_size := 32
 @export var color_normal := Color.WHITE
 @export var color_targeted := Color(1.0, 0.1, 0.3)
 
@@ -52,6 +52,15 @@ var claimed_by: Node = null
 
 var _knockback := Vector2.ZERO
 var _touching: Array[Node2D] = []
+## Staged words wait in a room, still, until they come on screen (or the encounter
+## wakes them, or they are hit). They look like any other word: the player never
+## sees a word standing inactive; if it is in view, it is moving.
+var dormant := false
+## Vent words start inside the wall, drawn beneath the wall tiles, and slide out into
+## the room before they become solid and targetable.
+var emerging := false
+var _emerge_target := Vector2.ZERO
+const EMERGE_SPEED := 90.0
 var _dying := false
 var _size := Vector2(32, 32)
 var _height := 32.0
@@ -106,6 +115,16 @@ func setup(word_text: String, move_speed: float) -> void:
 	_height = label.get_minimum_size().y
 	_refit()
 	_set_targeted(false)
+	_spawn_animation()
+
+
+## Scale in from nothing, as in the prototype's Spawn animation (visual only; the
+## collision shape is never scaled).
+func _spawn_animation() -> void:
+	label.pivot_offset = _size * 0.5
+	label.scale = Vector2.ONE * 0.01
+	var t := create_tween()
+	t.tween_property(label, "scale", Vector2.ONE, 0.25).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
 
 
 # --- typing API -------------------------------------------------------------
@@ -119,7 +138,7 @@ func is_claimed() -> bool:
 
 
 func can_be_claimed_by(shooter: Node) -> bool:
-	if _dying or not is_on_screen():
+	if _dying or emerging or not is_on_screen():
 		return false
 	if claimed_by == null or claimed_by == shooter:
 		return true
@@ -150,6 +169,8 @@ func reserve_letter(shooter: Node, bullet: Node) -> void:
 
 
 func apply_hit(bullet: Node) -> void:
+	if dormant:
+		wake()
 	in_flight.erase(bullet)
 	if _dying or display.is_empty():
 		return
@@ -160,7 +181,9 @@ func apply_hit(bullet: Node) -> void:
 	if bullet is Node2D:
 		# Knock back along the bullet's line of travel (its rotation tracks that),
 		# not from its landing point on the front letter, which is left of centre.
-		apply_knockback(Vector2.RIGHT.rotated((bullet as Node2D).rotation))
+		var travel := Vector2.RIGHT.rotated((bullet as Node2D).rotation)
+		apply_knockback(travel)
+		ImpactSmoke.spawn(get_parent(), (bullet as Node2D).global_position + travel * 12.0)
 	letter_removed.emit(self, letter, display)
 	GameState.add_score(GameState.SCORE_LETTER)
 	if display.is_empty():
@@ -225,7 +248,7 @@ func is_on_screen() -> bool:
 	return world.intersects(rect())
 
 
-func die(killer: Node) -> void:
+func die(killer: Node, exploded := false) -> void:
 	if _dying:
 		return
 	_dying = true
@@ -241,9 +264,17 @@ func die(killer: Node) -> void:
 	body_shape_node.set_deferred("disabled", true)
 	hurt_shape_node.set_deferred("disabled", true)
 	hurtbox.set_deferred("monitoring", false)
+	label.pivot_offset = _size * 0.5
 	var tween := create_tween()
-	tween.tween_property(self, "modulate:a", 0.0, 0.3)
-	tween.parallel().tween_property(self, "scale", Vector2(1.3, 1.3), 0.3)
+	if exploded:
+		# Prototype "Explode": the label swells and burns orange, then collapses.
+		tween.tween_property(label, "scale", Vector2(1.5, 1.5), 0.2)
+		tween.parallel().tween_property(label, "modulate", Color(0.79, 0.22, 0.07), 0.2)
+		tween.tween_property(label, "scale", Vector2.ZERO, 0.2)
+		tween.parallel().tween_property(label, "modulate", Color(0.13, 0.22, 0.3, 0.0), 0.2)
+	else:
+		tween.tween_property(self, "modulate:a", 0.0, 0.3)
+		tween.parallel().tween_property(label, "scale", Vector2(1.3, 1.3), 0.3)
 	get_tree().call_group("level_camera", "shake", 0.2, 2.0)
 	die_timer.start(0.4)
 
@@ -260,9 +291,52 @@ func set_mover(new_mover: Node) -> void:
 		add_child(new_mover)
 
 
+func set_dormant(value: bool) -> void:
+	if dormant == value:
+		return
+	dormant = value
+	hurtbox.set_deferred("monitoring", not value)
+
+
+func wake() -> void:
+	set_dormant(false)
+
+
+## Appear from a wall recess at `from` (a vent cell), sliding to `target` on the floor.
+func emerge_from(from: Vector2, target: Vector2) -> void:
+	emerging = true
+	_emerge_target = target
+	global_position = from
+	z_index = -8  # Words layer is z 8: this puts the word under the wall tiles while inside them
+	collision_layer = 0
+	collision_mask = 0
+	hurtbox.set_deferred("monitoring", false)
+	label.scale = Vector2.ONE  # the wall hides it; no scale-in
+
+
+func _finish_emerge() -> void:
+	emerging = false
+	z_index = 8
+	collision_layer = 8
+	collision_mask = 11
+	if not dormant:
+		hurtbox.set_deferred("monitoring", true)
+
+
 func _physics_process(delta: float) -> void:
 	if _dying:
 		return
+	if emerging:
+		global_position = global_position.move_toward(_emerge_target, EMERGE_SPEED * delta)
+		if global_position.distance_to(_emerge_target) < 1.0:
+			_finish_emerge()
+		return
+	if dormant:
+		if is_on_screen():
+			wake()
+		else:
+			velocity = Vector2.ZERO
+			return
 	if claimed_by != null and not is_on_screen():
 		release(ReleaseReason.OFFSCREEN)
 	var desired := Vector2.ZERO
@@ -282,8 +356,10 @@ func _physics_process(delta: float) -> void:
 
 
 func _on_hurtbox_body_entered(body: Node2D) -> void:
-	if body.is_in_group("player") and not _touching.has(body):
+	if (body.is_in_group("player") or body.is_in_group("npc")) and not _touching.has(body):
 		_touching.append(body)
+		if body.is_in_group("npc") and body.has_method("take_damage"):
+			body.take_damage(contact_dps)  # a bite on contact: survivors are frail
 		if explode_timer.is_stopped():
 			explode_timer.start(explode_after)
 
@@ -301,7 +377,7 @@ func _on_explode_timeout() -> void:
 		if is_instance_valid(p) and p.has_method("take_damage"):
 			p.take_damage(explode_damage)
 	ElectricExplosion.spawn(get_parent(), global_position)
-	die(null)
+	die(null, true)
 
 
 func _on_regrow_timeout() -> void:

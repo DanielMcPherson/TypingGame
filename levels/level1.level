@@ -1,0 +1,158 @@
+# Level 1 (Sci-Lab): the player works at the far edge of the station, unaware; the words,
+# loose elsewhere, have just reached this section. The Lab's words come down the corridor from
+# Control (arrival points there, `room=Lab`); every other room already holds its words, staged
+# and dormant (`staged=true`), moving once in view. Wall vents (`v`) in Storage and Cargo pour out
+# more words behind the player for pressure to keep moving and open the airlock. Nothing
+# ever appears in view. Lab -> Control (door-lock console on the bottom wall) -> quiet twisting
+# passage -> Storage (trigger line) with the Supply closet (heart) -> Cargo -> airlock into a
+# hallway that goes on. Rooms are furnished by hand (props/features.json). See GDD 9.2.
+
+[meta]
+name = Level1
+seed = 20260910
+wall_margin = 16
+void_is_solid = true
+camera_zoom = 1.0
+music = 1
+catalog = res://tiles/catalogs/scifi_01.json
+tileset = res://tiles/scifi_01_tileset.tres
+
+[rooms]
+# letter = Name [camera=center|follow|lockv|lockh] [decor=kit] [density=0..1] [palette=dark|white]
+# [sign="AREA 07"] [nofill]: the letter marks the room's two outer wall corners in the map.
+# Name = x y w h [..] for rooms that abut other floor.
+A = Lab sign="AREA 03"
+B = Control
+F = Storage
+I = Supply
+J = Cargo sign="CARGO 13"
+Passage = 26 15 15 16 camera=follow nofill
+
+[grid]
+# . floor   P player  E exit  D door  c computer  h heart  g grenade  t trigger  n victim
+# 1-9 spawn group  H/V/G hazard/vent/grate floor  v vent in a wall (words come out below)  A.. room corners
+# Everything that is not floor is wall; the # outline is only a drawing aid.
+                     B#############################
+                     #............................#
+ A###############    #............................#
+ #..............#    #............................#
+ #..............#    #..................1.........#
+ #..............#    #............................#
+ #..............#    #........1...................#
+ #....P.........######..............2.............#
+ #................................................#
+ #...........................................1....#
+ #................................................#
+ #..............######....2.......................#
+ ###############A    #.........................2..#
+                     #...........c................#
+                     ##############DDD############B
+                                  #...#
+                                  #...#
+                         ##########.1.#
+                         #............#
+                         #............#
+                         #............#
+                         #...##########
+                         #.1.#
+                         #...#############
+                         #...............#
+                         #............1..#
+                         #...............#
+                         #############...#
+                                     #...#
+                                     #...#
+                             F######v#...##########v#######
+                             #......3..............3......#
+                             #............................#
+                   I##########...1............1...........#
+                   #........##............................#
+                   #......1.##........ttt.............1...#
+                   #......................................#
+                   #...h..................................#
+                   #.1............................1.......#
+                   #........##............................#
+                   #########I#.......1....................#
+                             #............1...............#
+                             #............................#
+                             #............................#
+                             #####################...#####F
+                                                 #...#
+                                                 #...#
+                                       J#########v...###########v####
+                                       #.........3..............3...#
+                                       #............................#
+                                       #...........g...........1....#
+                                       #....1.......................#
+                                       #..................2.........##########################
+                                       #............................D...D....................#
+                                       #............................D.E.D....................#
+                                       #............2...............D...D....................#
+                                       #.........................2..##########################
+                                       #........2..................c#
+                                       #............................#
+                                       #.....1................1.....#
+                                       #............................#
+                                       #############################J
+[end]
+
+[entities]
+# AutoName [name=NewName] [key=value ...] sets options on a grid entity;
+# `char Name x y [key=value]` adds one by line (e.g. a spawn on the survivor's cell).
+Doorlock name=Lockdown
+Doorlock2 name=Airlock
+1 LabIn1 26 8 room=Lab
+1 LabIn2 27 10 room=Lab
+2 LabIn3 28 9 room=Lab
+2 LabIn4 26 10 room=Lab
+
+[props]
+# Room: prop x y [w=N|h=N] [var=NN] [name=Node] [flip]  (x,y relative to the room interior)
+# prop x y ...  (absolute cells)      Room: nodecor x y w h  (keep the kit scatter out)
+Lab: tank_row 0 0 w=4
+Lab: workstation_{p} 5 0 w=4
+Lab: bench_{p} 10 0 w=4
+Lab: rack 13 2 h=3
+Lab: generator_blue 0 6
+Control: workstation_{p} 1 0 w=5
+Control: workstation_{p} 8 0 w=5
+Control: workstation_{p} 15 0 w=5
+Control: cabinet_row 23 0 w=4
+Control: lounge_{p} 22 12
+Control: plant_{p}_v 0 12 var=L01
+Control: plant_{p}_v 27 12 var=R01
+Control: desk_v_{p} 27 1 h=3
+Storage: crate_row 1 0 w=5
+Storage: barrels 13 0
+Storage: crate_row 16 0 w=4
+Storage: cabinet_row 23 0 w=4
+Storage: crate_block 0 11
+Storage: crate_block 26 11
+Storage: crate_row 25 4 w=3
+Supply: cabinet_row 0 0 w=3
+Supply: crate_row 5 0 w=3
+Cargo: crate_block 0 0
+Cargo: crate_row 3 0 w=4
+Cargo: barrels 15 0
+Cargo: crate_row 18 0 w=5
+Cargo: crate_block 26 0
+Cargo: crate_block 0 11
+Cargo: crate_row 3 12 w=4
+Cargo: blue_barrels 14 12
+Cargo: crate_row 18 12 w=4
+
+[spawns]
+Lab.1 = fast_short count=2 speed=slow delay=3 trigger=start
+Control.1 = slow_long staged=true trigger=enter
+Control.2 = fast_short staged=true trigger=enter
+Passage.1 = fast_short staged=true trigger=enter
+Storage.1 = fast_short staged=true trigger=Storage.t1
+Supply.1 = fast_short staged=true trigger=enter
+Cargo.1 = grunt staged=true trigger=enter
+Cargo.2 = grunt staged=true speed=medium trigger=hit(Cargo.1)
+
+[streams]
+Lab.2 = fast_short every=8 max=2 total=4 speed=slow
+Storage.3 = fast_short every=8 max=2 total=4
+Cargo.3 = fast_short every=5 max=3 speed=medium
+

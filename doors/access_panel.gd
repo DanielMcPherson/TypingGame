@@ -43,6 +43,8 @@ var _pulse_tween: Tween
 @onready var console: Sprite2D = $Console
 @onready var screen_code: Label = $Screen/ScreenCode
 @onready var screen_input: Label = $Screen/ScreenInput
+var _cursor_on := true
+var _blink := 0.0
 @onready var ui: Node2D = $UI
 @onready var prompt: Label = $UI/Prompt
 @onready var input_label: Label = $UI/Input
@@ -140,16 +142,51 @@ func _wrong() -> void:
 ## The readout sits in front of the linked door, as in the prototype: out of the
 ## fight and visually tied to what the code opens. Falls back to below the console.
 func _readout_position() -> Vector2:
-	if _door is Node2D:
-		return (_door as Node2D).global_position + Vector2(0, 96)
-	return global_position + Vector2(0, 112)
+	if not (_door is Node2D):
+		return global_position + Vector2(0, 112)
+	# In front of the door on the side facing the console (a horizontal door offsets
+	# vertically, a vertical one horizontally), and never over the console itself.
+	var d: Vector2 = (_door as Node2D).global_position
+	var to_panel := global_position - d
+	var horizontal: bool = _door.get("orientation") == 0 if _door.get("orientation") != null else absf(to_panel.y) >= absf(to_panel.x)
+	var frame: NinePatchRect = ui.get_node("NinePatchRect")
+	var half_h := (frame.offset_bottom - frame.offset_top) * 0.5
+	var half_w := (frame.offset_right - frame.offset_left) * 0.5
+	var pos := d
+	if horizontal:
+		pos.y += signf(to_panel.y if to_panel.y != 0 else 1.0) * (half_h + 56.0)
+	else:
+		pos.x += signf(to_panel.x if to_panel.x != 0 else 1.0) * (half_w + 120.0)
+	# Keep the console (and the player at it) visible: move past it if the frame would cover it.
+	var frame_rect := Rect2(pos - Vector2(half_w, half_h), Vector2(half_w, half_h) * 2.0).grow(40.0)
+	if frame_rect.has_point(global_position):
+		if horizontal:
+			pos.y = global_position.y + signf(to_panel.y if to_panel.y != 0 else 1.0) * (half_h + 96.0)
+		else:
+			pos.x = global_position.x + signf(to_panel.x if to_panel.x != 0 else 1.0) * (half_w + 96.0)
+	return pos
 
 
 func _refresh() -> void:
-	input_label.text = typed
+	# Terminal look: monospace font, blinking underscore cursor while accepting
+	# (a space when off, so the centred text never shifts).
+	var cursor := ""
+	if accepting and not opened:
+		cursor = "_" if _cursor_on else " "
+	input_label.text = typed + cursor
 	screen_input.text = "OPEN" if opened else typed
 	var reveal := accepting or opened or show_code_before_use
 	screen_code.text = code if reveal else "-".repeat(code.length())
+
+
+func _process(delta: float) -> void:
+	if not accepting or opened:
+		return
+	_blink += delta
+	if _blink >= 0.45:
+		_blink = 0.0
+		_cursor_on = not _cursor_on
+		_refresh()
 
 
 func _start_pulse() -> void:

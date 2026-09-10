@@ -15,24 +15,36 @@ wall_margin = 16
 void_is_solid = true
 camera_zoom = 1.0
 start_health = 75.0
+music = 1
 catalog = res://tiles/catalogs/scifi_01.json
 tileset = res://tiles/scifi_01_tileset.tres
 
 [rooms]
-# letter = Name [camera=center|follow|lockv|lockh] [nofill]: the letter marks the room's
-# two outer wall corners in the map. Name = x y w h [..] for rooms that abut other floor.
+# letter = Name [camera=center|follow|lockv|lockh] [decor=kit] [density=0..1] [palette=dark|white]
+# [sign="AREA 07"] [nofill]: the letter marks the room's two outer wall corners in the map.
+# Name = x y w h [..] for rooms that abut other floor.
 A = Room4
 B = Room3
 C = Room2
 I = Room1
-Hallway = 30 34 30 3 camera=lockv
+Hallway = 30 44 30 3 camera=lockv
 
 [grid]
-# . floor   P player  E exit  D door  c computer  h heart  g grenade  t trigger
+# . floor   P player  E exit  D door  c computer  h heart  g grenade  t trigger  n victim
 # 1-9 spawn group  H/V/G hazard/vent/grate floor  A.. room corners
 # Everything that is not floor is wall; the # outline is only a drawing aid.
 
+
                                                                           #####
+                                                                          #...#
+                                                                          #...#
+                                                                          #...#
+                                                                          #...#
+                                                                          #...#
+                                                                          #...#
+                                                                          #...#
+                                                                          #...#
+                                                                          #...#
                                                                           #...#
                                                                           #DDD#
                                                                           #...#
@@ -101,17 +113,17 @@ Hallway = 30 34 30 3 camera=lockv
 
 [prompts]
 # name = "text" show=<trigger> [hide=<trigger>] [at=x,y] [arrow=x,y[,up|down|left|right]]
-shoot = "Type to Shoot" show=start hide=cleared(Room1.1) at=15,62
-move = "Arrow Keys or Shift-WASD to Move" show=cleared(Room1.1) hide=Room2.t1 at=15,58 arrow=15,51,up
-shoot2 = "Type to Shoot" show=Room2.t1 hide=hit(Room2.1) at=15,30
-clear = "ESC to Clear Target" show=hit(Room2.1) hide=cleared(Room2.2) at=15,30
-go = "" show=cleared(Room2.2) hide=Hallway.t1 arrow=30,35,right
-heart = "Increase Health" show=Hallway.t1 hide=pickup(Hallway_Heart1) at=56,37 arrow=56,35,up
-grenade = "Pick up grenade" show=enter(Room3) hide=pickup(Room3_Grenade1) at=73,37 arrow=73,35,up
-use = "Press Enter to use grenade" show=pickup(Room3_Grenade1) hide=cleared(Room3.1) at=73,39
-door = "Access Computer to Open Airlock" show=Room4.t1 hide=panel(Doorlock) at=75,12 arrow=72,8,up
-code = "Type Security Code to Open Airlock" show=panel(Doorlock) hide=opened(Doorlock) at=75,12
-exit = "Go Through the Airlock" show=opened(Doorlock) at=76,11 arrow=76,7,up
+shoot = "Type to Shoot" show=start hide=cleared(Room1.1) at=15,72
+move = "Arrow Keys or Shift-WASD to Move" show=cleared(Room1.1) hide=Room2.t1 at=15,68 arrow=15,61,up
+shoot2 = "Type to Shoot" show=Room2.t1 hide=hit(Room2.1) at=15,40
+clear = "ESC to Clear Target" show=hit(Room2.1) hide=cleared(Room2.2) at=15,40
+go = "" show=cleared(Room2.2) hide=Hallway.t1 arrow=30,45,right
+heart = "Increase Health" show=Hallway.t1 hide=pickup(Hallway_Heart1) at=56,47 arrow=56,45,up
+grenade = "Pick up grenade" show=enter(Room3) hide=pickup(Room3_Grenade1) at=73,47 arrow=73,45,up
+use = "Press Enter to use grenade" show=pickup(Room3_Grenade1) hide=cleared(Room3.1) at=73,49
+door = "Access Computer to Open Airlock" show=Room4.t1 hide=panel(Doorlock) at=75,22 arrow=72,18,up
+code = "Type Security Code to Open Airlock" show=panel(Doorlock) hide=opened(Doorlock) at=75,22
+exit = "Go Through the Airlock" show=opened(Doorlock) at=76,21 arrow=76,17,up
 
 [spawns]
 Room1.1 = grunt length=medium speed=slow trigger=start

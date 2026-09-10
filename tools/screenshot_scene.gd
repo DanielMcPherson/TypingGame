@@ -131,7 +131,7 @@ func _process(_delta: float) -> bool:
 		w.global_position = player.global_position + Vector2(24, 0)
 		w.setup("touch", 0.0)
 		w.mover = null
-	if not _type.is_empty() and _count == _frames - 12 and player:
+	if not _type.is_empty() and _count == _frames - 6 and player:
 		var letters := _type
 		if letters == "auto":  # first letter of the nearest word
 			var best: Node2D = null

@@ -8,6 +8,8 @@ const DIRS := [
 	Vector2i(-1, 1), Vector2i(0, 1), Vector2i(1, 1),
 ]
 const DIR_NAMES := ["NW", "N", "NE", "W", "E", "SW", "S", "SE"]
+## Wall vent tile per tileset: the four-dot hatch, a face-strip tile (wall cell directly above floor).
+const VENT_TILES := {"scifi_01": Vector2i(1, 10)}
 
 var floor_tiles := {}    # Vector2i -> atlas Vector2i
 var wall_tiles := {}     # Vector2i -> atlas Vector2i
@@ -56,6 +58,10 @@ func run(level, walls: Dictionary, catalog, debug: bool) -> void:
 				canonical_used[key] = {"count": 0, "example": cell, "used": res.key}
 			canonical_used[key].count += 1
 		counts[res.match] += 1
+	var vent_tile: Vector2i = VENT_TILES.get(String(level.meta.catalog).get_file().get_basename(), Vector2i(-1, -1))
+	for cell in level.vents:
+		if vent_tile.x >= 0 and walls.has(cell):
+			wall_tiles[cell] = vent_tile
 	for cell in level.floor_cells:
 		var group: String = level.floor_group(cell)
 		var entries: Array = catalog.floors.get(group, [])

@@ -4,7 +4,7 @@ extends Node
 ## each Room node's metadata ("spawns", "streams"; see tools/README.md).
 ##
 ## Events are strings: "start", "enter:Room2", "exit:Room2", "trigger:Room2.t1",
-## "hit:Room2.1", "cleared:Room2.1", "pickup:Grenade1", "panel:Doorlock".
+## "hit:Room2.1", "cleared:Room2.1", "pickup:Grenade1", "panel:Doorlock", "died:Victim1".
 ## Other systems raise events with
 ##   get_tree().call_group("encounter_director", "fire_event", "pickup:Grenade1")
 
@@ -44,7 +44,16 @@ func _ready() -> void:
 			for area in triggers.get_children():
 				if area is Area2D:
 					area.body_entered.connect(_on_trigger_body.bind(room.name, area.name))
+	call_deferred("_spawn_staged")
 	call_deferred("fire_event", "start")
+
+
+## Staged rules put their words in the room at level start, dormant; the rule's
+## event wakes them instead of spawning. The player finds words already there.
+func _spawn_staged() -> void:
+	for rule in rules:
+		if rule.staged:
+			_spawn_rule(rule, true)
 
 
 func fire_event(event: String) -> void:
@@ -57,7 +66,12 @@ func fire_event(event: String) -> void:
 			rule.fired = true
 			# Events often arrive from Area2D signals during the physics flush, when
 			# bodies cannot be added; always spawn on the next idle frame.
-			if rule.delay > 0.0:
+			if rule.staged:
+				if rule.delay > 0.0:
+					get_tree().create_timer(rule.delay).timeout.connect(_wake_rule.bind(rule))
+				else:
+					_wake_rule.call_deferred(rule)
+			elif rule.delay > 0.0:
 				get_tree().create_timer(rule.delay).timeout.connect(_spawn_rule.bind(rule))
 			else:
 				_spawn_rule.call_deferred(rule)
@@ -84,7 +98,10 @@ func _process(delta: float) -> void:
 		if usable.is_empty():
 			continue
 		var m: Marker2D = usable[randi() % usable.size()]
-		_spawn_one(st.key, m.global_position, st.spec, {})
+		var extra := {}
+		if m.has_meta("emerge_from"):
+			extra["emerge_from"] = m.get_meta("emerge_from")
+		_spawn_one(st.key, m.global_position, st.spec, extra)
 
 
 # --- internals ----------------------------------------------------------------
@@ -97,6 +114,8 @@ func _make_rule(room: Node, raw: Dictionary) -> Dictionary:
 		"key": "%s.%d" % [room.name, int(raw.get("group", 1))],
 		"spec": spec, "event": event_for(str(raw.get("trigger", "enter")), room.name),
 		"delay": str(options.get("delay", "0")).to_float(),
+		"staged": str(options.get("staged", "false")).to_lower() in ["true", "1", "yes"],
+		"words": [],
 		"count": int(str(options.get("count", "0"))),
 		"word": str(options.get("word", "")),
 		"fired": false,
@@ -144,7 +163,7 @@ static func event_for(trigger: String, room_name: String) -> String:
 		return "start"
 	if t == "enter" or t == "exit":
 		return "%s:%s" % [t, room_name]
-	var m := RegEx.create_from_string("^(hit|cleared|pickup|panel|opened|enter|exit)\\((.+)\\)$").search(t)
+	var m := RegEx.create_from_string("^(hit|cleared|pickup|panel|opened|enter|exit|died)\\((.+)\\)$").search(t)
 	if m:
 		return "%s:%s" % [m.get_string(1), m.get_string(2).strip_edges()]
 	if t.contains(".t"):
@@ -158,7 +177,14 @@ func _on_trigger_body(body: Node2D, room_name: String, area_name: String) -> voi
 		fire_event("trigger:%s.%s" % [room_name, area_name])
 
 
-func _spawn_rule(rule: Dictionary) -> void:
+func _wake_rule(rule: Dictionary) -> void:
+	for w in rule.words:
+		if is_instance_valid(w) and w.has_method("wake"):
+			w.wake()
+	rule.words = []
+
+
+func _spawn_rule(rule: Dictionary, dormant := false) -> void:
 	if _spawner == null:
 		push_error("EncounterDirector: no WordSpawner in the level")
 		return
@@ -176,15 +202,24 @@ func _spawn_rule(rule: Dictionary) -> void:
 	var words := []
 	for m in markers:
 		var extra := {"route": route}
+		if m.has_meta("emerge_from"):
+			extra["emerge_from"] = m.get_meta("emerge_from")
 		if not rule.word.is_empty():
 			extra["word"] = rule.word
-		words.append(_spawn_one(rule.key, m.global_position, rule.spec, extra))
+		var w := _spawn_one(rule.key, m.global_position, rule.spec, extra)
+		if dormant and w.has_method("set_dormant"):
+			w.set_dormant(true)
+		words.append(w)
+	if dormant:
+		rule.words = words
 	group_spawned.emit(rule.key, words)
 
 
 func _spawn_one(key: String, pos: Vector2, spec: Dictionary, extra: Dictionary) -> Node:
 	extra["group"] = key
 	var w: Node = _spawner.spawn_typed(pos, spec, extra)
+	if extra.has("emerge_from") and w.has_method("emerge_from"):
+		w.emerge_from(extra.emerge_from, pos)
 	if not alive.has(key):
 		alive[key] = []
 	alive[key].append(w)

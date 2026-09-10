@@ -1,0 +1,19 @@
+{
+ "_doc": "Compound props: coherent arrangements placed as one thing (`Lab: bench_{p} 5 0 w=4`). axis h runs right, v runs down; w (or h for vertical) is the run length. Forms: run = one run prop (desks) with optional start/end pieces; run_pool = one prop per cell picked from the pool (variants cycle); stack = per column, props at increasing dy; fixed = explicit pieces [id, variant, dx, dy]. surface = decals laid on run cells every `surface_every` cells (keyboards, trays).",
+ "features": {
+  "bench_{p}": {"axis": "h", "min_w": 3, "run": "desk_{p}", "surface": ["keyboard_{p}", "item_syringe", "tray", "item_circuit_board", "item_dna"], "surface_every": 1},
+  "workstation_{p}": {"axis": "h", "min_w": 3, "start": ["deskmonitor_{p}", "left01"], "run": "desk_{p}", "end": ["deskmonitor_{p}", "right01"], "surface": ["keyboard_{p}"], "surface_every": 2},
+  "desk_v_{p}": {"axis": "v", "min_w": 2, "run": "desk_{p}_v"},
+  "tank_row": {"axis": "h", "min_w": 2, "run_pool": ["tankbase_{p}"]},
+  "vat_row": {"axis": "h", "min_w": 2, "run_pool": ["tank"]},
+  "rack": {"axis": "v", "min_w": 2, "run_pool": ["lab_equipment_vertical"]},
+  "lab_units": {"axis": "h", "min_w": 2, "run_pool": ["lab_equipment", "lab_equipment2"]},
+  "lounge_{p}": {"axis": "h", "fixed": [["sofa_{p}", "L_01", 0, 0], ["lobby_table_{p}", "default", 1, 0], ["sofa_{p}", "R_01", 2, 0]]},
+  "crate_row": {"axis": "h", "min_w": 2, "run_pool": ["simple_box", "simple_box", "weaponbox"]},
+  "crate_block": {"axis": "h", "fixed": [["simple_box", "", 0, 0], ["simple_box", "", 1, 0], ["weaponbox", "01", 0, 1], ["simple_box", "", 1, 1]]},
+  "cabinet_row": {"axis": "h", "min_w": 2, "run_pool": ["cabinet"]},
+  "barrels": {"axis": "h", "fixed": [["red_barrel_pair", "", 0, 0], ["blue_barrel_pair", "", 1, 0]]},
+  "blue_barrels": {"axis": "h", "fixed": [["blue_barrel_pair", "", 0, 0], ["blue_barrel", "", 1, 0]]},
+  "planter_{p}": {"axis": "h", "min_w": 2, "run_pool": ["plant_{p}_h"]}
+ }
+}

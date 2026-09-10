@@ -8,18 +8,19 @@
 [ext_resource type="Texture2D" path="res://assets/ui/barHorizontal_red_mid.png" id="5_bar"]
 [ext_resource type="FontFile" path="res://assets/fonts/commodore_rounded.ttf" id="6_c64"]
 [ext_resource type="FontFile" path="res://assets/fonts/kenney_future.ttf" id="7_future"]
+[ext_resource type="FontFile" path="res://assets/fonts/share_tech_mono.ttf" id="9_mono"]
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_cell"]
 size = Vector2(56, 56)
 
 [sub_resource type="LabelSettings" id="LabelSettings_code"]
-font = ExtResource("6_c64")
-font_size = 22
+font = ExtResource("9_mono")
+font_size = 32
 font_color = Color(0.384314, 0, 0.0392157, 1)
 
 [sub_resource type="LabelSettings" id="LabelSettings_input"]
-font = ExtResource("6_c64")
-font_size = 22
+font = ExtResource("9_mono")
+font_size = 32
 font_color = Color(0, 0, 0, 1)
 
 [sub_resource type="LabelSettings" id="LabelSettings_screen"]

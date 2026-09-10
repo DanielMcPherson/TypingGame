@@ -18,6 +18,9 @@ const BLAST_SCENE := preload("res://weapons/grenade_blast.gd")
 @onready var misfire_sfx: AudioStreamPlayer = $MisfireSfx
 @onready var hurt_sfx: AudioStreamPlayer = $HurtSfx
 @onready var electricity: Node = get_node_or_null("Electricity")
+@onready var muzzle_flash: Sprite2D = $Muzzle/Flash
+
+var _flash_timer: SceneTreeTimer
 
 var _grenade_ready := true
 var _hurt_cooldown := 0.0
@@ -145,6 +148,10 @@ func _nearest_target() -> Node2D:
 
 func _on_fired(_word: Node, _letter: String, _bullet: Node) -> void:
 	shoot_sfx.play()
+	muzzle_flash.visible = true
+	muzzle_flash.rotation = PI / 2.0 + randf_range(-0.15, 0.15)
+	_flash_timer = get_tree().create_timer(0.12)
+	_flash_timer.timeout.connect(func(): muzzle_flash.visible = false)
 
 
 func _on_misfired(_letter: String) -> void:

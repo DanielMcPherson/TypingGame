@@ -27,7 +27,7 @@ $G --path . --script res://tools/screenshot_scene.gd -- res://levels/tutorial.ts
 
 ```
 [meta]      name, seed, wall_margin (16), void_is_solid (true), camera_zoom, start_health (100),
-            catalog, tileset
+            music (track index, default 1), catalog, tileset
 [rooms]     A = Name [camera=center|follow|lockv|lockh] [zoom=1.5] [nofill]
             The letter A sits at the room's two opposite OUTER wall corners in the map
             and brackets the interior. Use `Name = x y w h [..]` instead for a room that
@@ -46,7 +46,10 @@ $G --path . --script res://tools/screenshot_scene.gd -- res://levels/tutorial.ts
 [prompts]   name = "text" show=<trigger> [hide=<trigger>] [arrow=x,y]
 [spawns]    Room.N = type [key=value ...] trigger=<when>
 [streams]   Room.N = type [every=s] [max=n] [total=n] [speed=mixed]
+[props]     Room: prop x y [w=N|h=N] [var=NN] [name=Node] [flip]   |  prop x y ...  |  Room: nodecor x y w h
 ```
+Room lines also take `decor=<kit> [density=0..1] [palette=dark|white] [sign="AREA 07"]`
+(see Decoration below). `[meta]` may set `alarm = true` and `alarm_off = panel:Name`.
 
 ### Sketching a level
 
@@ -142,6 +145,16 @@ lost, Accuracy, Words Typed, Letters Typed; Try Again / Next Level / Quit).
 shows the same screen as GAME OVER. `ui/MainMenu.tscn` is the project's main
 scene. `screenshot_scene.gd --airlock` captures the exit sequence.
 
+Effects and music ported from the prototype: word spawn scale-in and explode
+animation (`words/word.gd`), impact smoke with the hit sound at every bullet
+landing and wall hit (`fx/impact_smoke.gd`), muzzle flash on the player,
+`autoload/music.gd` with the prototype tracks (temporary; levels pick one with
+`music = N`, menus play 0). Words use Chakra Petch SemiBold (Google Fonts,
+OFL; `assets/fonts/chakra_petch_*.ttf`), a legible angular sci-fi face; the
+Medium weight is included for UI use. Russo One (`assets/fonts/russo_one.ttf`,
+OFL) is reserved for the mini boss words when they are implemented. The door-lock
+readout uses Share Tech Mono (terminal look, blinking cursor), not the word font.
+
 `tools/test_encounters.gd` walks the tutorial's triggers and the range's guards
 and stream headlessly. After adding a script with `class_name`, run
 `$G --headless --path . --import` once so `--script` tools see the new class.
@@ -235,3 +248,69 @@ decodes the Godot 3 TileMaps, flood-fills the playable floor from the player,
 and emits a draft with rooms, spawn markers, pickups and prompt comments. It is
 a draft: expect to fill wall pockets, widen 1-cell corridors and add hallway
 rooms by hand (see the header of `levels/tutorial.level` for what was changed).
+
+
+## Decoration (features, props, signs)
+
+Rooms are furnished from data, never by placing sprites in the editor, and never
+with random single objects: every obstacle is an intentional arrangement.
+
+- **Catalog**: `python3 tools/py/mine_props.py [--sheet out.png]` scans the DithArt
+  object and item packs into `props/catalogs/scifi_props.json` (never hand-edit;
+  fix the rules and rerun). Each prop id has a kind (`solid` blocks movement on the
+  World layer, `decal` is drawn on the floor, `wall` on a wall cell), size, variants
+  (each a list of animation frames), `run` pieces for desks, and `pickup_like` for
+  art that reads as a health or ammo pickup (kits never use those). Palette
+  placeholders: `desk_{p}` becomes `desk_dark` or `desk_white` from `palette=`.
+- **Features** (`props/features.json`): coherent arrangements placed as one thing:
+  `bench_{p}` (desk run with equipment on it), `workstation_{p}` (monitors at both
+  ends, keyboard), `tank_row` (animated specimen vats), `rack`, `lab_units`,
+  `lounge_{p}` (sofa, table, sofa), `crate_row`, `crate_block`, `cabinet_row`,
+  `barrels`, `planter_{p}`, `desk_v_{p}`. A feature is placed whole or not at all.
+- **Hand placement** (`[props]`): `Lab: workstation_{p} 5 0 w=4` (room-relative
+  cells; `w`/`h` is the run length), or a single prop `Control: plant_{p}_v 0 12
+  var=L01`. This is how finished levels are furnished: a few lines per room that
+  say what the room is.
+- **Kits** (`props/kits.json`, `decor=lab|control|storage|wreck`): drafts only.
+  They lay features along the walls with two-cell gaps and single props in
+  corners, seeded per room and cell so editing one room never reshuffles another.
+  Floor and wall damage decals exist only in the `wreck` kit for later, damaged
+  levels; early levels stay clean. Kits never place anything on or next to entity
+  cells, within two cells of a door, or beside a doorway; the build fails if props
+  would cut off any entity. `nodecor x y w h` keeps a kit out of a rectangle.
+- **Signs**: `sign="AREA 03"` puts the tileset's letter and digit tiles on the floor
+  against the top or bottom wall wherever furniture leaves room (a `Signs`
+  TileMapLayer). Words available in the SciFi set: AREA, CARGO, DECK.
+- **Scene**: `Props/{Decals z2, WallDecals z2, Solids z7, Surface z7}`; solids are
+  `StaticBody2D` on layer 1. `build_level.gd --debug` lists props per room;
+  `verify_scene.gd` checks bodies and that no marker, pickup, panel or the player
+  sits inside furniture; `render_preview.py` draws props from the `Props` node's
+  `preview` metadata.
+
+## Level pieces (available; not used in Level 1)
+
+- **Survivor** (`n`, `npcs/Victim.tscn`): a wounded NPC on the floor; words bite it
+  on contact and it dies after a short struggle, firing `died:<Name>` (usable as a
+  trigger). Put a spawn on its cell with an `[entities]` line (`1 OnVictim 39 33`).
+  Held back until a real NPC exists (user decision 2026-09-10).
+- **Alarm** (`alarm = true`, `fx/alarm.gd`): red pulse plus a looping siren
+  (`assets/sfx/alarm.wav`, synthesized), stopped by `alarm_off` (default the first
+  console used). Not used in Level 1: an unexplained alarm at the start confused
+  more than it set the scene.
+- **Staged words** (`staged=true` on a spawn line): the words are put in the room at
+  level start and stand still until they come on screen, when they start moving
+  (the rule's trigger or a hit can wake them earlier, while still out of view).
+  They look like any other word: the player never sees a word standing inactive.
+  `delay=s` postpones a spawn or wake.
+- **Vents** (`v` on the wall cell directly above a floor cell, i.e. in the face strip):
+  that cell is drawn with the hatch tile as part of the wall's edge, and a spawn
+  marker on the floor cell below it makes words slide out of the hatch. Used with a stream (`Cargo.3 = fast_short every=5
+  max=3`) to keep pressure on the player from behind.
+- **Arrival points**: a spawn marker may belong to a room it is not inside:
+  `1 LabIn1 26 8 room=Lab` in `[entities]`. Level 1's Lab uses this so its words
+  come down the corridor from Control, off screen; the other rooms use staged words. Grid entities are addressed by their automatic names
+  (`Doorlock`, `Doorlock2`, `Heart1`, `Spawn7`); `name=` renames them. (Door-lock
+  consoles carry no story text: messages from elsewhere on the station will be a
+  separate mechanism.)
+- `tools/test_level1.gd` walks the whole level headlessly (arrivals off screen and
+  from ahead, console, storage trigger, supply heart, stream, airlock).

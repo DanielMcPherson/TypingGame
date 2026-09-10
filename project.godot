@@ -21,6 +21,7 @@ EditorFocusFix="*uid://cia172dbxxpk8"
 GameState="*res://autoload/game_state.gd"
 Sfx="*res://autoload/sfx.gd"
 GameFlow="*res://autoload/game_flow.gd"
+Music="*res://autoload/music.gd"
 
 [display]
 

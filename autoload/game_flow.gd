@@ -9,6 +9,7 @@ const MAIN_MENU := "res://ui/MainMenu.tscn"
 const RESULTS := "res://ui/LevelComplete.tscn"
 const LEVELS: Array[String] = [
 	"res://levels/tutorial.tscn",
+	"res://levels/level1.tscn",
 ]
 
 var current_level := 0
@@ -26,6 +27,14 @@ func start_level(index: int) -> void:
 	current_level = clampi(index, 0, LEVELS.size() - 1)
 	_ending = false
 	_go(LEVELS[current_level])
+
+
+## A level scene reports itself when it starts, so restart/next work even when the
+## scene was run directly rather than through start_level.
+func note_level(path: String) -> void:
+	var i := LEVELS.find(path)
+	if i >= 0:
+		current_level = i
 
 
 func restart_level() -> void:

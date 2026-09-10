@@ -12,6 +12,9 @@ const WallDerive := preload("res://tools/lib/wall_derive.gd")
 const Catalog := preload("res://tools/lib/tile_catalog.gd")
 const Classify := preload("res://tools/lib/classify.gd")
 const SceneEmit := preload("res://tools/lib/scene_emit.gd")
+const PropCatalog := preload("res://tools/lib/prop_catalog.gd")
+const Decorate := preload("res://tools/lib/decorate.gd")
+const PropEmit := preload("res://tools/lib/prop_emit.gd")
 
 
 func _initialize() -> void:
@@ -53,22 +56,49 @@ func _run() -> int:
 	var classified := Classify.new()
 	classified.run(level, walls, catalog, debug)
 
+	# Decoration: hand-placed [props] plus per-room decor kits.
+	var prop_catalog := PropCatalog.new()
+	var decorate := Decorate.new()
+	var have_props := prop_catalog.load_json(level.meta.props_catalog)
+	if not have_props:
+		for e in prop_catalog.errors:
+			print("warning: %s" % e)
+	else:
+		decorate.load_kits(level.meta.kits)
+		decorate.load_features(level.meta.features)
+		decorate.run(level, walls, prop_catalog)
+		for w in decorate.warnings:
+			print("warning: %s" % w)
+		if not decorate.errors.is_empty():
+			for e in decorate.errors:
+				push_error("decor: %s" % e)
+			return 1
+
 	var emit := SceneEmit.new()
 	var root := emit.build(level, walls, classified, catalog, tileset, level_path)
 	for w in emit.warnings:
 		print("warning: %s" % w)
+	var prop_emit := PropEmit.new()
+	if have_props:
+		prop_emit.emit(root, decorate.placements, prop_catalog, level.seed_value())
+		prop_emit.emit_signs(root, decorate.signs, tileset)
+		SceneEmit._own(root, root)
+		for w in prop_emit.warnings:
+			print("warning: %s" % w)
 	var err := emit.save(root, out_path)
 	if err != OK:
 		root.free()
 		return 1
 	if debug:
 		_print_encounters(root, level)
+		_print_props(root)
 	root.free()
 
-	print("%s: %d floor, %d wall cells (exact %d, canonical %d, rule %d, fallback %d), %d rooms, %d entities -> %s" % [
+	print("%s: %d floor, %d wall cells (exact %d, canonical %d, rule %d, fallback %d), %d rooms, %d entities, %d props (%d solid, %d decal, %d wall, %d surface) -> %s" % [
 		level.meta.name, level.floor_cells.size(), walls.size(), classified.counts.exact,
 		classified.counts.canonical, classified.counts.rule, classified.counts.fallback,
-		level.rooms.size(), level.entities.size(), out_path])
+		level.rooms.size(), level.entities.size(), decorate.placements.size(), prop_emit.counts.solid,
+		prop_emit.counts.decal, prop_emit.counts.wall, prop_emit.counts.surface, out_path])
 	if debug:
 		print(classified.ascii_report(level, walls, bounds))
 		print(classified.unmatched_report())
@@ -107,3 +137,20 @@ func _print_encounters(root: Node, level) -> void:
 			print("  airlock %s: near %s, far %s" % [d.name, d.get("near_door_path"), d.get("far_door_path")])
 	for pnl in root.get_node("Panels").get_children():
 		print("  panel %s -> %s" % [pnl.name, pnl.get("door_path")])
+
+
+## Props per room and group, so kit output can be checked by eye.
+func _print_props(root: Node) -> void:
+	var props := root.get_node_or_null("Props")
+	if props == null:
+		return
+	print("props:")
+	for group in props.get_children():
+		var by_room := {}
+		for p in group.get_children():
+			var room := String(p.name).get_slice("_", 0) if String(p.name).contains("_") else "-"
+			if not by_room.has(room):
+				by_room[room] = PackedStringArray()
+			by_room[room].append("%s@%s" % [p.get_meta("prop", "?"), p.get_meta("cell", "?")])
+		for room in by_room:
+			print("  %-10s %-10s %s" % [group.name, room, " ".join(by_room[room])])

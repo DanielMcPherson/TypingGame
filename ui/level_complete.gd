@@ -9,6 +9,7 @@ extends CanvasLayer
 
 
 func _ready() -> void:
+	Music.play(0)
 	var failed: bool = GameFlow.last_outcome == "failed"
 	title.text = "GAME OVER" if failed else "LEVEL COMPLETE"
 	var accuracy := 100

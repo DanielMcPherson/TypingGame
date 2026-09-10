@@ -71,6 +71,9 @@ Story is communicated through:
     panel screens)
 -   **Word enemy group phrases** in later levels that spell meaningful
     messages
+-   **Open (2026-09-10):** how messages from other parts of the station reach
+    the player (not via door-lock consoles; a separate terminal or comms
+    device). Their sole purpose is to make the plot understood.
 
 ### Ending
 
@@ -164,6 +167,12 @@ ESC deselects everything, cancels bullets, and starts the same regrow.
     -   Default (likely white)
     -   Targeted (likely red)
 
+**Decided (2026-09):** Legibility comes first; "guess the word" is never part
+of the challenge. Words use Chakra Petch SemiBold with a dark outline: an
+angular military sci-fi face that stays clearly readable (the prototype's
+horror-leaning fonts were collected for an earlier theme and are not used). Words scale in when they spawn; a word that
+blows itself up swells orange and collapses (both from the prototype).
+
 ------------------------------------------------------------------------
 
 ## 4.4 Access Panels
@@ -241,6 +250,10 @@ Basic enemy. Destroyed when fully typed.
 
 Destroyed when fully typed.
 
+**Decided (2026-09):** mini boss words use the Russo One font (Google Fonts,
+OFL, `assets/fonts/russo_one.ttf`), a heavy blocky face that reads as a brute
+next to the standard Chakra Petch words.
+
 ------------------------------------------------------------------------
 
 ## 5.5 Shooter Word
@@ -289,6 +302,11 @@ NPC's word, the NPC's bullets abort and it retargets; the player continues
 from the displayed text. (Replaces "first bullet wins".)
 
 NPC continues fighting during panel use.
+
+**Decided (2026-09-10):** Before the companion exists, levels may contain
+*survivors*: wounded NPCs on the floor that words bite and kill after a short
+struggle (`n` in a level file). They establish that other people are on the
+station and that the words kill; the first is in Level 1.
 
 ------------------------------------------------------------------------
 
@@ -385,7 +403,9 @@ Game includes: - Tutorial - 10 levels - Credits scene
 
 ## 9.1 Tutorial
 
-Introduces mechanics sequentially. Cannot be failed.
+Introduces mechanics sequentially. Hard to fail, by design of its encounters,
+but it can be failed like any level (decided 2026-09; it does not need to be
+unlosable). Complete in the Godot 4 build as of 2026-09-09.
 
 **Decided (2026-09):** Tutorial prompts are level data: each prompt has text,
 a show event and a hide event drawn from the encounter events, and an optional
@@ -434,7 +454,73 @@ trigger marker, first hit on another group, a group cleared, a pickup, a
 panel). Streams spawn continuously while the player is in a room, with a cap
 and a total, which is how gauntlet hallways are written. See `tools/README.md`.
 
-**Open:** - Individual level designs - NPC rescue timing - Difficulty
+**Decided (2026-09-10):** Rooms are decorated from data: decor kits per room
+(lab, quarters, cargo, corridor, wreck) scatter DithArt props deterministically
+along walls and corners, hand-placed props carry story beats, and floor signs
+("AREA 03") name rooms as the artist's examples do. Furniture blocks movement
+and bullets like walls. See tools/README.md "Decoration".
+
+**Decided (2026-09-09):** Word movement (5.1 flow field and obstacle
+avoidance) is deferred until a level with real obstacles exists to test it
+against; the tutorial's open rooms cannot exercise it.
+
+### Level 1 (concept 2026-09-09; built 2026-09-10 as `levels/level1.level`)
+
+The concept matters more than the prototype's exact shape: the outbreak catches
+the player at work, and the level establishes the station as a real place. Built
+as: **Lab** (14x9, "AREA 03": a row of specimen vats, the player's workstation, a
+bench of equipment, a rack, a generator) -> **Control** (a row of workstations,
+lockers, a lounge corner; the lockdown console shows the first message from Ops
+and its code opens the door in the bottom wall) -> a quiet twisting **Passage**
+-> **Storage** (crate rows and barrels along the walls, blocks in the far
+corners; the fight starts at a trigger line a few cells in, not at the doorway)
+with a **Supply** closet off it (heart, lockers) -> **Cargo** ("CARGO 13",
+stacked freight, timed stream, grenade) -> airlock, and the hallway beyond it continues out of sight into the next
+area (both here and in the tutorial: the player steps into a new part of the
+station, not a closet). All short, easy words.
+
+**Decided (2026-09-10):** the player has been working at the far edge of the
+station, unaware; the words are only now reaching this section. So in Level 1
+no word ever appears in view and none ever comes from where the player has
+already been: the Lab's words come down the corridor from Control (off screen), and every
+other room already holds its words, *staged*: present but motionless until they
+come on screen, at which point they are simply moving. The player never sees a
+word standing inactive ("I walked into a room; there are words here coming
+towards me"). No invented dead-end corridors;
+every space must have a reason to exist. The exception to "never from
+behind" is deliberate pressure: wall vents in Storage and Cargo keep pouring
+out short words so the player keeps moving and has a reason to open the
+airlock rather than stand around. A few short words also wait in the twisting
+passage. Nothing spawns in response to typing at a console. The door-lock
+console sits on the near side of its door so it can be reached before the
+room is cleared. Door-lock consoles sit on walls beside their
+door and carry no story text; messages from elsewhere on the station will be a
+separate mechanism (open).
+
+**Decided (2026-09-10, after review):** early levels are clean and orderly: no
+blood, damage or debris, no alarm, no dying survivor. Save destruction for later
+levels where the infestation has spread. Decoration is a few intentional
+features per room (a bench full of equipment, a lounge set, a crate row), never
+random single objects in the way of movement or shooting, and never art that
+reads as a pickup (medical boxes, ammo). The tutorial stays undecorated.
+
+### Long Hallway level (concept, 2026-09-09)
+
+The stress level, far more adrenaline than any typing game before it. An
+opening hallway leads to a cache of grenades and plenty of autofire ammo,
+where words spawn and attack from both sides at once; the hallway is narrow
+so they cannot be dodged, and the player may need the new upgrades just to
+escape while wanting to save them. Then a tight twisting passage with no
+enemies builds tension. Then the long hallway itself: impossible to type
+every word, so the player picks a path, typing and dodging, with heart and
+weapon stashes along the way. The level turns a corner and the player fights
+up a hallway to the airlock. A few mini boss words guard the console; the
+player cannot clear them before typing the code (a longer password, not a
+simple word) and must accept being hit while typing, then fight to the open
+exit. Getting through without grenades and autofire should be near
+impossible. Its music is more stressful (placeholder until new music).
+
+**Open:** - Individual level designs beyond the two above - NPC rescue timing - Difficulty
 scaling model - What fills large expanses of wall mass on screen (hallways
 and room approaches show mostly blank grey; decoration, denser layouts, or
 something else, decided after more levels exist). Camera zoom per room exists
@@ -518,6 +604,9 @@ generate matching art.
 
 Music via Ovani Sound Godot plugin.
 
+**Decided (2026-09):** The prototype's four tracks are in place for now and will
+be replaced. Each level picks a track; menus and results use track 0.
+
 Sound effects include: - Misfire - Word completion - Bullet impact -
 Word death - Player damage
 
@@ -543,6 +632,10 @@ Self-destruct timer (Level 10)
 -   Self-destruct timer
 -   Dynamic music
 -   Time freeze powerup
+-   Pause menu and quit-to-menu from a level (needed; design open: ESC is
+    taken by clear target, so pause needs its own key or a two-step ESC)
+-   Window mode: fullscreen default, toggle, and remembered setting
+-   Options: music and effects volume
 
 ## Stretch Goals
 

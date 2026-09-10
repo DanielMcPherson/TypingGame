@@ -1,11 +1,15 @@
-[gd_scene load_steps=5 format=3]
+[gd_scene load_steps=6 format=3]
 
 [ext_resource type="Script" path="res://words/word.gd" id="1"]
+[ext_resource type="FontFile" path="res://assets/fonts/chakra_petch_semibold.ttf" id="4_font"]
 [ext_resource type="Script" path="res://words/movers/chase_mover.gd" id="2"]
 [ext_resource type="Script" path="res://fx/electricity.gd" id="3_elec"]
 
 [sub_resource type="LabelSettings" id="LabelSettings_word"]
-font_size = 28
+font = ExtResource("4_font")
+font_size = 32
+outline_size = 4
+outline_color = Color(0, 0, 0, 0.85)
 
 [node name="Word" type="CharacterBody2D" groups=["words"]]
 collision_layer = 8
@@ -27,7 +31,7 @@ vertical_alignment = 1
 
 [node name="Hurtbox" type="Area2D" parent="."]
 collision_layer = 0
-collision_mask = 2
+collision_mask = 6
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="Hurtbox"]
 
