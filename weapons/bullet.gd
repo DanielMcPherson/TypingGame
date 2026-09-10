@@ -49,7 +49,7 @@ func _physics_process(delta: float) -> void:
 		target.release(Word.ReleaseReason.LOST)
 		queue_free()
 		return
-	var aim: Vector2 = target.hit_point()
+	var aim: Vector2 = target.aim_point(global_position)
 	var to := aim - global_position
 	var step := speed * delta
 	var prev := global_position

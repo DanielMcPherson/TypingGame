@@ -20,7 +20,7 @@ func desired_velocity(word: CharacterBody2D, _delta: float) -> Vector2:
 		if word.get("was_hit") or player.global_position.distance_to(word.global_position) < aggro_distance:
 			_chasing = true
 	if _chasing and player:
-		return (player.global_position - word.global_position).normalized() * word.get("speed")
+		return FlowField.steer(word, word.global_position, player.global_position, word.body_width()) * word.get("speed")
 	if _target == Vector2.INF or word.global_position.distance_to(_target) < 8.0:
 		var rng := RandomNumberGenerator.new()
 		rng.randomize()

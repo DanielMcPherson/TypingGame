@@ -24,6 +24,8 @@ signal destroyed(word: Word, killer: Node)
 @export var knockback_decay := 8.0
 @export var regrow_interval := 0.7
 @export var hurtbox_margin := 6.0
+var _stuck_time := 0.0
+var _nudge_left := 0.0
 @export var font_size := 32
 @export var color_normal := Color.WHITE
 @export var color_targeted := Color(1.0, 0.1, 0.3)
@@ -229,6 +231,31 @@ func apply_knockback(dir: Vector2) -> void:
 
 
 ## Global centre of the front displayed letter (where the next bullet lands).
+## Where a bullet fired from `from` should fly: the centre of the frontmost displayed
+## letter that has a clear line from the shooter, so a word half hidden behind a wall
+## can still be hit on its visible part. The front letter is still the one removed.
+## Falls back to hit_point() when nothing is visible (the bullet then hits the wall).
+func aim_point(from: Vector2) -> Vector2:
+	if display.is_empty():
+		return global_position
+	var letter_w := _size.x / display.length()
+	var space := get_world_2d().direct_space_state
+	for i in display.length():
+		var p := global_position + Vector2(-_size.x * 0.5 + letter_w * (i + 0.5), 0.0)
+		# The same wall geometry the bullet's own raycast sees, with a little
+		# thickness so a grazing corner does not count as clear.
+		var side := (p - from).orthogonal().normalized() * 6.0
+		var clear := true
+		for offset in [Vector2.ZERO, side, -side]:
+			var query := PhysicsRayQueryParameters2D.create(from + offset, p + offset, 1)
+			if not space.intersect_ray(query).is_empty():
+				clear = false
+				break
+		if clear:
+			return p
+	return hit_point()
+
+
 func hit_point() -> Vector2:
 	if display.is_empty():
 		return global_position
@@ -342,9 +369,23 @@ func _physics_process(delta: float) -> void:
 	var desired := Vector2.ZERO
 	if mover and mover.has_method("desired_velocity"):
 		desired = mover.desired_velocity(self, delta)
+	# Wedged on a corner: head for the centre of the nearest cell wide enough for this body.
+	if _nudge_left > 0.0:
+		_nudge_left -= delta
+		var field := FlowField.find(self)
+		var centre := field.nearest_passable_centre(global_position, body_width()) if field else (Vector2(FlowField.cell_of(global_position)) + Vector2.ONE * 0.5) * FlowField.CELL
+		if global_position.distance_to(centre) > 4.0:
+			desired = (centre - global_position).normalized() * speed
 	velocity = desired + _knockback
 	_knockback = _knockback.lerp(Vector2.ZERO, 1.0 - exp(-knockback_decay * delta))
 	move_and_slide()
+	if desired.length() > 1.0 and get_real_velocity().length() < desired.length() * 0.2:
+		_stuck_time += delta
+		if _stuck_time > 0.35 and _nudge_left <= 0.0:
+			_nudge_left = 0.3
+			_stuck_time = 0.0
+	else:
+		_stuck_time = 0.0
 	for p in _touching:
 		if is_instance_valid(p) and p.has_method("take_damage"):
 			p.take_damage(contact_dps * delta)
@@ -392,6 +433,10 @@ func _on_regrow_timeout() -> void:
 
 
 # --- presentation -----------------------------------------------------------
+
+func body_width() -> float:
+	return _body_shape.size.x if _body_shape else 64.0
+
 
 func _refit() -> void:
 	label.text = display

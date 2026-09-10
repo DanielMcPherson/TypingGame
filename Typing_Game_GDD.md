@@ -158,6 +158,13 @@ ESC deselects everything, cancels bullets, and starts the same regrow.
 
 ------------------------------------------------------------------------
 
+**Decided (2026-09-10):** a bullet flies to the nearest *visible* point of its
+word: the frontmost displayed letter with a clear line from the shooter. The
+front letter is still the one removed, and a word with no visible part is
+handled as before (the bullet hits the wall, the target is released). This
+keeps a word that is half hidden behind a wall shootable without changing any
+other rule.
+
 ## 4.3 Word Visual State
 
 -   Text label centered at position.
@@ -233,6 +240,13 @@ De-aggro types:
 -   Width proportional to text length
 -   Height fixed
 -   Shrinks as letters removed
+
+**Decided (2026-09-10):** words are physical objects: the collision body is
+exactly the visible text, never smaller. Words never overlap walls or pass
+through closed doors. Navigation respects this: the flow field has one
+distance field per width class (one, three or five cells), so a word only
+routes through openings it fits, centred, and a word too wide for a corridor
+does not enter it. Blocking is acceptable; spilling over walls is not.
 
 ------------------------------------------------------------------------
 
@@ -460,9 +474,11 @@ along walls and corners, hand-placed props carry story beats, and floor signs
 ("AREA 03") name rooms as the artist's examples do. Furniture blocks movement
 and bullets like walls. See tools/README.md "Decoration".
 
-**Decided (2026-09-09):** Word movement (5.1 flow field and obstacle
-avoidance) is deferred until a level with real obstacles exists to test it
-against; the tutorial's open rooms cannot exercise it.
+**Decided (2026-09-10):** Word movement uses a grid flow field toward the
+player (breadth-first over floor cells minus closed doors and furniture,
+smoothed per cell), with a straight chase whenever the line to the player is
+clear. Chosen over Navigation2D and raycast steering, which the 2024
+prototype found too heavy for dozens of words; this scales to hundreds.
 
 ### Level 1 (concept 2026-09-09; built 2026-09-10 as `levels/level1.level`)
 

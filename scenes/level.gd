@@ -6,6 +6,9 @@ extends Node2D
 func _ready() -> void:
 	GameFlow.note_level(scene_file_path)  # so Try Again restarts this level, however it was launched
 	GameState.reset_level_stats()
+	var field := FlowField.new()
+	field.name = "FlowField"
+	add_child(field)
 	Music.play(int(get_meta("music", 1)))
 	# A level may start the player below full health (the tutorial, so its heart matters).
 	var start_health := float(get_meta("start_health", GameState.max_health))

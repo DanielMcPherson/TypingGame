@@ -1,0 +1,248 @@
+class_name FlowField
+extends Node
+## Grid flow field toward the player for word navigation. Cheap enough for
+## hundreds of words: one breadth-first search over the level's floor cells
+## whenever the player changes cell (or every `refresh_interval`), then each word
+## samples a smoothed direction at its position. Words with a clear straight line
+## to the player ignore the field and chase directly, so open rooms feel as before.
+##
+## Walkable = floor cells minus closed doors minus solid props. Words are as wide as
+## their text, so each cell also has a *clearance* (free cells to the nearest wall)
+## and there is one distance field per width class: a word only routes through cells
+## it fits in, centred, and never cuts a corner. Words too wide for an opening do
+## not use it. Created by the level script at runtime; movers find it through the
+## "flow_field" group.
+
+const CELL := 64.0
+const DIRS4 := [Vector2i.LEFT, Vector2i.RIGHT, Vector2i.UP, Vector2i.DOWN]
+const DIRS8 := [Vector2i(-1, -1), Vector2i(0, -1), Vector2i(1, -1), Vector2i(-1, 0), Vector2i(1, 0), Vector2i(-1, 1), Vector2i(0, 1), Vector2i(1, 1)]
+
+@export var refresh_interval := 0.2
+
+const MAX_CLASS := 2   # width classes 0..2: bodies up to 1, 3 and 5 cells wide
+
+var walkable := {}     # Vector2i -> true
+var clearance := {}    # Vector2i -> int: free cells between this cell and the nearest blocked cell
+var dist_by_class: Array[Dictionary] = [{}, {}, {}]  # per class: Vector2i -> BFS steps from the player
+var _player_cell := Vector2i(1 << 30, 1 << 30)
+var _clock := 0.0
+var _doors: Array[Node] = []
+
+
+static func find(from: Node) -> FlowField:
+	return from.get_tree().get_first_node_in_group("flow_field") as FlowField
+
+
+## Unit direction a chaser at `from` should take toward `to`: straight when the
+## line is clear, along the field otherwise. Falls back to straight with no field.
+static func steer(from_node: Node, from: Vector2, to: Vector2, width := 64.0) -> Vector2:
+	var field := find(from_node)
+	var straight := (to - from).normalized()
+	if field == null or field.has_line_of_sight(from, to, width):
+		return straight
+	var d := field.direction_at(from, width)
+	return d if d != Vector2.ZERO else straight
+
+
+## Width class for a body: 0 fits one cell, 1 needs three (a corridor), 2 needs five.
+static func class_for(width: float) -> int:
+	return clampi(ceili((width - CELL) / (2.0 * CELL)), 0, MAX_CLASS)
+
+
+func _ready() -> void:
+	add_to_group("flow_field")
+	call_deferred("rebuild_walkable")
+
+
+static func cell_of(pos: Vector2) -> Vector2i:
+	return Vector2i(floori(pos.x / CELL), floori(pos.y / CELL))
+
+
+## Floor cells minus closed doors and solid props. Called once the level is built
+## and again whenever a door opens or closes.
+func rebuild_walkable() -> void:
+	walkable.clear()
+	var level := get_parent()
+	var floors := level.get_node_or_null("Floors") as TileMapLayer
+	if floors == null:
+		return
+	for c in floors.get_used_cells():
+		walkable[c] = true
+	var solids := level.get_node_or_null("Props/Solids")
+	if solids:
+		for body in solids.get_children():
+			var cs := body.get_node_or_null("CollisionShape2D") as CollisionShape2D
+			if cs == null or not (cs.shape is RectangleShape2D):
+				continue
+			var half: Vector2 = (cs.shape as RectangleShape2D).size * 0.5
+			var pos: Vector2 = (body as Node2D).global_position
+			var lo := cell_of(pos - half + Vector2.ONE * 4.0)
+			var hi := cell_of(pos + half - Vector2.ONE * 4.0)
+			for y in range(lo.y, hi.y + 1):
+				for x in range(lo.x, hi.x + 1):
+					walkable.erase(Vector2i(x, y))
+	var doors := level.get_node_or_null("Doors")
+	if doors:
+		for d in doors.get_children():
+			if d.get("width_tiles") == null:
+				continue
+			if not _doors.has(d):
+				_doors.append(d)
+				if d.has_signal("opened"):
+					d.opened.connect(rebuild_walkable)
+				if d.has_signal("closed"):
+					d.closed.connect(rebuild_walkable)
+			if d.get("is_open"):
+				continue
+			for c in _door_cells(d):
+				walkable.erase(c)
+	_compute_clearance()
+	_player_cell = Vector2i(1 << 30, 1 << 30)  # force a recompute
+
+
+## Chebyshev distance to the nearest non-walkable cell, minus one (0 = touching a wall).
+func _compute_clearance() -> void:
+	clearance.clear()
+	for c in walkable:
+		var k := 0
+		while k < MAX_CLASS:
+			var r := k + 1
+			var open := true
+			for dy in range(-r, r + 1):
+				for dx in range(-r, r + 1):
+					if absi(dx) == r or absi(dy) == r:
+						if not walkable.has(c + Vector2i(dx, dy)):
+							open = false
+							break
+				if not open:
+					break
+			if not open:
+				break
+			k += 1
+		clearance[c] = k
+
+
+func _door_cells(door: Node2D) -> Array[Vector2i]:
+	var n: int = door.get("width_tiles")
+	var horizontal: bool = door.get("orientation") == 0
+	var along := Vector2(CELL, 0) if horizontal else Vector2(0, CELL)
+	var start: Vector2 = door.global_position - along * (n - 1) * 0.5
+	var out: Array[Vector2i] = []
+	for i in n:
+		out.append(cell_of(start + along * i))
+	return out
+
+
+func _physics_process(delta: float) -> void:
+	_clock -= delta
+	var player := get_tree().get_first_node_in_group("player") as Node2D
+	if player == null or walkable.is_empty():
+		return
+	var pc := cell_of(player.global_position)
+	if pc != _player_cell or _clock <= 0.0:
+		_player_cell = pc
+		_clock = refresh_interval
+		_compute(pc)
+
+
+## Breadth-first distances from the player's cell, one field per width class:
+## class k only expands through cells with clearance >= k (the start is exempt, so
+## words come as close as they fit).
+func _compute(start: Vector2i) -> void:
+	if not walkable.has(start):
+		for d in DIRS8:
+			if walkable.has(start + d):
+				start = start + d
+				break
+		if not walkable.has(start):
+			return
+	for k in range(MAX_CLASS + 1):
+		var dist := {}
+		dist[start] = 0
+		var queue: Array[Vector2i] = [start]
+		var head := 0
+		while head < queue.size():
+			var c: Vector2i = queue[head]
+			head += 1
+			var dc: int = dist[c]
+			for d in DIRS4:
+				var n: Vector2i = c + d
+				if walkable.has(n) and not dist.has(n) and int(clearance.get(n, 0)) >= k:
+					dist[n] = dc + 1
+					queue.append(n)
+		dist_by_class[k] = dist
+
+
+## Direction a word of `width` at `pos` should move: toward the centre of the best
+## downhill neighbour of its cell in its width class. Class 0 may move diagonally
+## (never cutting a corner); wider bodies move orthogonally, centre to centre, so
+## they stay clear of walls. A word standing where it does not fit heads for the
+## nearest cell it does.
+func direction_at(pos: Vector2, width := 64.0) -> Vector2:
+	var k := class_for(width)
+	var dist: Dictionary = dist_by_class[k]
+	if dist.is_empty():
+		return Vector2.ZERO
+	var c := cell_of(pos)
+	if not dist.has(c):
+		var target := nearest_passable_centre(pos, width)
+		return (target - pos).normalized() if target != pos else Vector2.ZERO
+	var dc: int = dist[c]
+	if dc == 0:
+		return Vector2.ZERO
+	var best := c
+	var best_d := dc
+	for d in (DIRS8 if k == 0 else DIRS4):
+		var n: Vector2i = c + d
+		if not dist.has(n) or dist[n] >= best_d:
+			continue
+		if d.x != 0 and d.y != 0 and not (walkable.has(c + Vector2i(d.x, 0)) and walkable.has(c + Vector2i(0, d.y))):
+			continue
+		best = n
+		best_d = dist[n]
+	if best == c:
+		return Vector2.ZERO
+	return (_centre(best) - pos).normalized()
+
+
+## Centre of the nearest cell (within two cells) that a body of `width` fits in and
+## that is on its distance field; `pos` itself when there is none.
+func nearest_passable_centre(pos: Vector2, width := 64.0) -> Vector2:
+	var k := class_for(width)
+	var dist: Dictionary = dist_by_class[k]
+	var c := cell_of(pos)
+	var best := Vector2.INF
+	var best_d := INF
+	for dy in range(-2, 3):
+		for dx in range(-2, 3):
+			var n := c + Vector2i(dx, dy)
+			if dist.has(n):
+				var dd := pos.distance_to(_centre(n))
+				if dd < best_d:
+					best_d = dd
+					best = _centre(n)
+	return best if best != Vector2.INF else pos
+
+
+static func _centre(c: Vector2i) -> Vector2:
+	return (Vector2(c) + Vector2.ONE * 0.5) * CELL
+
+
+## True when a body of `width` can slide straight from `from` to `to`: the centre
+## line and both edges (offset half the width to either side) cross only walkable
+## cells, sampled every quarter cell.
+func has_line_of_sight(from: Vector2, to: Vector2, width := 0.0) -> bool:
+	if walkable.is_empty():
+		return true
+	var length := from.distance_to(to)
+	var steps := maxi(int(length / (CELL * 0.25)), 1)
+	var side := Vector2.ZERO
+	if width > 0.0 and length > 0.0:
+		side = (to - from).orthogonal().normalized() * (width * 0.5 - 2.0)
+	for i in range(steps + 1):
+		var p := from.lerp(to, float(i) / steps)
+		if not walkable.has(cell_of(p)):
+			return false
+		if side != Vector2.ZERO and (not walkable.has(cell_of(p + side)) or not walkable.has(cell_of(p - side))):
+			return false
+	return true

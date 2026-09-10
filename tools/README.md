@@ -314,3 +314,25 @@ with random single objects: every obstacle is an intentional arrangement.
   separate mechanism.)
 - `tools/test_level1.gd` walks the whole level headlessly (arrivals off screen and
   from ahead, console, storage trigger, supply heart, stream, airlock).
+
+## Word navigation
+
+`navigation/flow_field.gd` (added to every level by `scenes/level.gd`) runs a
+breadth-first search from the player's cell over the floor cells, minus closed
+doors and solid props, whenever the player changes cell. Words head for the centre of the best
+downhill neighbour of their cell, never cutting a corner, so paths run cell centre
+to cell centre and bodies clear convex corners; a word wedged for a third of a
+second nudges back to its cell centre. Bodies are the full text size (words are
+physical objects), so each cell has a clearance value and there is one distance
+field per width class: class 0 (up to one cell wide) may move diagonally, wider
+words move orthogonally centre to centre through cells with enough clearance, and a
+word too wide for an opening never routes through it. `ChaseMover` and a chasing `GuardMover` go straight at the
+player when the line between them crosses only walkable cells and follow the field
+otherwise, so open rooms play as before and words find their way through doors and
+around furniture. Cost: one BFS (about 1,500 cells in Level 1) per player cell
+change, and a short cell walk per word per frame; no physics raycasts.
+
+Bullets aim at the frontmost displayed letter that has a clear line from the
+shooter (`Word.aim_point`: three physics rays, centre and 6 px to either side, so a
+grazing corner does not count as clear), so a word half hidden behind a wall is hit
+on its visible part; the front letter is still the one removed.

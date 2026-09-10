@@ -21,6 +21,8 @@ var _events: Array[String] = []
 var _count_before := 0
 var _awake_before := 0
 var _saw_emerging := false
+var _nav_word: Node2D
+var _aim_len := 0
 
 
 func _initialize() -> void:
@@ -269,3 +271,78 @@ func _build_steps() -> void:
 	_step("outcome", Callable(), func():
 		_expect(root.get_node("GameFlow").last_outcome == "complete", "level marked complete")
 		return true)
+
+	_step("navigation: a word in Storage's corner reaches the player up the corridor", func():
+			for w in _words():
+				w.queue_free()
+			_move_player(_cell(39, 28))
+			var spawner = _scene.get_node("WordSpawner")
+			_nav_word = spawner.spawn_at(_cell(32, 32), 1, 160.0)
+			_nav_word.set_meta("test", true),
+		func():
+			if not is_instance_valid(_nav_word):
+				return false
+			var field = _scene.get_node("FlowField")
+			if _frames == 1:
+				_expect(field.walkable.size() > 1000, "flow field knows the floor (%d cells)" % field.walkable.size())
+				_expect(not field.walkable.has(Vector2i(31, 31)), "solid props are not walkable")
+				_expect(not field.has_line_of_sight(_nav_word.global_position, _player.global_position, _nav_word.body_width()), "no straight line from the corner to the corridor")
+			return _nav_word.global_position.y < _cell(0, 30).y, 900)
+
+	_step("navigation: a three-cell-wide word takes the corridor centred, body intact", func():
+			_nav_word.queue_free()
+			_move_player(_cell(39, 28))
+			var spawner = _scene.get_node("WordSpawner")
+			_nav_word = spawner.spawn_at(_cell(55, 41), 1, 160.0)
+			_nav_word.setup("particular", 160.0)
+			var w: float = _nav_word.body_width()
+			_expect(is_equal_approx(w, _nav_word._hurt_shape.size.x - 12.0), "body is the full text width (%.0f px)" % w)
+			_expect(w > 64.0 and w <= 192.0, "'particular' is a three-cell word (%.0f px)" % w),
+		func():
+			if not is_instance_valid(_nav_word):
+				return false
+			if _nav_word.global_position.y < _cell(0, 29).y:
+				_expect(absf(_nav_word.global_position.x - _cell(39, 0).x) < 8.0, "in the corridor the word is centred (x=%.0f)" % _nav_word.global_position.x)
+			return _nav_word.global_position.y < _cell(0, 30).y, 1200)
+
+	_step("navigation: a word too wide for the corridor does not enter it", func():
+			_nav_word.queue_free()
+			var spawner = _scene.get_node("WordSpawner")
+			_nav_word = spawner.spawn_at(_cell(39, 33), 1, 160.0)
+			_nav_word.setup("characteristically", 160.0)
+			_expect(_nav_word.body_width() > 192.0, "'characteristically' is wider than three cells (%.0f px)" % _nav_word.body_width()),
+		func():
+			if _frames < 240:
+				return false
+			_expect(_nav_word.global_position.y > _cell(0, 31).y - 40.0, "too-wide word stayed in the room (y=%.0f)" % _nav_word.global_position.y)
+			return true, 250)
+
+	_step("aim: a word half hidden behind the corridor wall is hit on its visible part", func():
+			_nav_word.queue_free()
+			_move_player(_cell(39, 27))
+			var spawner = _scene.get_node("WordSpawner")
+			_nav_word = spawner.spawn_at(Vector2(2480.0, _cell(0, 31).y), 1, 0.0)
+			_nav_word.setup("nanotechnology", 0.0)
+			_nav_word.mover = null
+			var muzzle: Vector2 = _player.get_node("Muzzle").global_position
+			var aim: Vector2 = _nav_word.aim_point(muzzle)
+			_expect(aim.distance_to(_nav_word.hit_point()) > 20.0, "aim moved off the hidden first letter")
+			_expect(aim.x > _cell(38, 0).x - 32.0 and aim.x < _cell(40, 0).x + 32.0, "aim lies within the corridor mouth (x=%.0f)" % aim.x)
+			_aim_len = _nav_word.display.length()
+			_expect(_player.get_node("Muzzle/Shooter").type_letter("n"), "player fires at the hidden word"),
+		func():
+			if not is_instance_valid(_nav_word):
+				return false
+			if _frames > 5:
+				_expect(_nav_word.claimed_by != null or _nav_word.display.length() < _aim_len, "target not released by a wall hit")
+			return _nav_word.display.length() < _aim_len, 90)
+
+	_step("navigation: through a doorway into the Supply closet", func():
+			_nav_word.queue_free()
+			_move_player(_cell(23, 36))
+			var spawner = _scene.get_node("WordSpawner")
+			_nav_word = spawner.spawn_at(_cell(44, 40), 1, 160.0),
+		func():
+			if not is_instance_valid(_nav_word):
+				return false
+			return _nav_word.global_position.distance_to(_player.global_position) < CELL * 1.5, 900)
