@@ -8,10 +8,12 @@ extends Node
 ## to the player ignore the field and chase directly, so open rooms feel as before.
 ##
 ## Walkable = floor cells minus closed doors minus solid props. Words are as wide as
-## their text, so each cell also has a *clearance* (free cells to the nearest wall)
-## and there is one distance field per width class: a word only routes through cells
-## it fits in, centred, and never cuts a corner. Words too wide for an opening do
-## not use it. Created by the level script at runtime; movers find it through the
+## their text but less than a cell tall, so each cell has a *horizontal clearance*
+## (free cells to the nearest wall on its left and right) and there is one distance
+## field per width class: a word only routes through cells it fits in, centred, and
+## never cuts a corner. Words too wide for an opening do not use it. The field's goal
+## is every cell from which the body would touch the player, so a wide word can still
+## reach a player standing against a wall. Created by the level script at runtime; movers find it through the
 ## "flow_field" group.
 
 const CELL := 64.0
@@ -20,11 +22,11 @@ const DIRS8 := [Vector2i(-1, -1), Vector2i(0, -1), Vector2i(1, -1), Vector2i(-1,
 
 @export var refresh_interval := 0.2
 
-const MAX_CLASS := 2   # width classes 0..2: bodies up to 1, 3 and 5 cells wide
+const MAX_CLASS := 3   # width classes 0..3: bodies up to 1, 3, 5 and 7 cells wide
 
 var walkable := {}     # Vector2i -> true
-var clearance := {}    # Vector2i -> int: free cells between this cell and the nearest blocked cell
-var dist_by_class: Array[Dictionary] = [{}, {}, {}]  # per class: Vector2i -> BFS steps to the nearest player/crewmate (for words)
+var clearance := {}    # Vector2i -> int: free cells on each side of this cell before the nearest blocked cell
+var dist_by_class: Array[Dictionary] = [{}, {}, {}, {}]  # per class: Vector2i -> BFS steps to the nearest player/crewmate (for words)
 var player_dist: Dictionary = {}                     # Vector2i -> BFS steps to the player only (for crewmates following)
 var _attractors: Array[Vector2i] = []   # cells of the player and living NPCs the field flows toward
 var _clock := 0.0
@@ -97,7 +99,7 @@ static func prey(from_node: Node) -> Array[Node2D]:
 	return out
 
 
-## Width class for a body: 0 fits one cell, 1 needs three (a corridor), 2 needs five.
+## Width class for a body: 0 fits one cell, 1 needs three (a corridor), 2 five, 3 seven.
 static func class_for(width: float) -> int:
 	return clampi(ceili((width - CELL) / (2.0 * CELL)), 0, MAX_CLASS)
 
@@ -153,24 +155,14 @@ func rebuild_walkable() -> void:
 	_attractors = []  # force a recompute
 
 
-## Chebyshev distance to the nearest non-walkable cell, minus one (0 = touching a wall).
+## Free cells to the left and to the right of a cell (the smaller of the two), capped
+## at MAX_CLASS. A body of class k centred on a cell needs clearance >= k there; its
+## height is under a cell, so nothing above or below matters.
 func _compute_clearance() -> void:
 	clearance.clear()
 	for c in walkable:
 		var k := 0
-		while k < MAX_CLASS:
-			var r := k + 1
-			var open := true
-			for dy in range(-r, r + 1):
-				for dx in range(-r, r + 1):
-					if absi(dx) == r or absi(dy) == r:
-						if not walkable.has(c + Vector2i(dx, dy)):
-							open = false
-							break
-				if not open:
-					break
-			if not open:
-				break
+		while k < MAX_CLASS and walkable.has(c + Vector2i(k + 1, 0)) and walkable.has(c - Vector2i(k + 1, 0)):
 			k += 1
 		clearance[c] = k
 
@@ -207,9 +199,11 @@ func _physics_process(delta: float) -> void:
 
 
 ## Breadth-first distances from every attractor cell (player and crewmates) at once,
-## one field per width class: class k only expands through cells with clearance >= k
-## (the starts are exempt, so words come as close as they fit). A word following the
-## field therefore reaches whoever is nearest by path.
+## one field per width class: class k only expands through cells with clearance >= k.
+## Every cell from which a body of that class touches the attractor (within k cells
+## sideways and one row) is a goal, so words come as close as they fit even when the
+## attractor stands against a wall. A word following the field therefore reaches
+## whoever is nearest by path.
 func _compute(starts: Array[Vector2i]) -> void:
 	for k in range(MAX_CLASS + 1):
 		dist_by_class[k] = _bfs(starts, k)
@@ -227,6 +221,12 @@ func _bfs(starts: Array[Vector2i], k: int) -> Dictionary:
 					break
 		if walkable.has(s) and not seeds.has(s):
 			seeds.append(s)
+		# Cells from which a body of class k overlaps the start cell.
+		for dy in range(-1, 2):
+			for dx in range(-k, k + 1):
+				var g := s + Vector2i(dx, dy)
+				if walkable.has(g) and int(clearance.get(g, 0)) >= k and not seeds.has(g):
+					seeds.append(g)
 	var dist := {}
 	var queue: Array[Vector2i] = []
 	for s in seeds:

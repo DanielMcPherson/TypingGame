@@ -10,6 +10,7 @@ const RESULTS := "res://ui/LevelComplete.tscn"
 const LEVELS: Array[String] = [
 	"res://levels/tutorial.tscn",
 	"res://levels/level1.tscn",
+	"res://levels/level2.tscn",
 ]
 
 var current_level := 0

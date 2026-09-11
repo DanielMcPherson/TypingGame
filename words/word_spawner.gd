@@ -24,7 +24,7 @@ func _ready() -> void:
 func spawn_typed(global_pos: Vector2, spec: Dictionary, extra: Dictionary = {}) -> Word:
 	var text := str(extra.get("word", spec.get("word", "")))
 	if text.is_empty():
-		text = WordList.pick(WordTypes.bucket(spec), "".join(recent_starts), rng)
+		text = WordList.pick(WordTypes.bucket(spec), "".join(recent_starts), rng, _alive_texts())
 	recent_starts.append(text[0])
 	while recent_starts.size() > RECENT:
 		recent_starts.pop_front()
@@ -41,6 +41,15 @@ func spawn_typed(global_pos: Vector2, spec: Dictionary, extra: Dictionary = {}) 
 	w.group = str(extra.get("group", ""))
 	_apply_behaviour(w, spec, extra)
 	return w
+
+
+## Texts of every word alive in the level, so the same word is never spawned twice at once.
+func _alive_texts() -> Array:
+	var out := []
+	for w in get_tree().get_nodes_in_group("words"):
+		if is_instance_valid(w) and not w.is_queued_for_deletion():
+			out.append(w.get("original"))
+	return out
 
 
 ## Convenience for tests and simple levels.

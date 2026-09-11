@@ -520,7 +520,11 @@ player cannot tag a word next to the crewmate and leave it to attack him.
 **Decided (2026-09-10):** Word movement uses a grid flow field toward the
 player (breadth-first over floor cells minus closed doors and furniture,
 smoothed per cell), with a straight chase whenever the line to the player is
-clear. Chosen over Navigation2D and raycast steering, which the 2024
+clear. Words are horizontal text, so a word's
+clearance is measured sideways only (free cells left and right), and the
+field's goal is every cell from which the body touches the player, so long
+words route around furniture and reach a player standing against a wall
+(fixed 2026-09-11 after long words stuck on Galley tables). Chosen over Navigation2D and raycast steering, which the 2024
 prototype found too heavy for dozens of words; this scales to hundreds.
 
 ### Level 1 (concept 2026-09-09; built 2026-09-10 as `levels/level1.level`)
@@ -562,6 +566,39 @@ levels where the infestation has spread. Decoration is a few intentional
 features per room (a bench full of equipment, a lounge set, a crate row), never
 random single objects in the way of movement or shooting, and never art that
 reads as a pickup (medical boxes, ammo). The tutorial stays undecorated.
+
+### Level 2 (Crew Deck; built 2026-09-11 as `levels/level2.level`, revised after review)
+
+Opens on the end of Level 1: the Cargo room and its airlock exactly as the player
+left them, the far door shut behind, and a hallway leading on. The words got here
+first and left damage behind, kept deliberate and readable rather than chaotic: a
+blood trail from the airlock through the Galley to its exit, cracked floor plates,
+a burst plate in Hydroponics, and in Power one generator blown apart (scorched
+floor and wall, scattered metal, dead electronics). Rooms still read as places.
+
+**Decided (2026-09-11, after review):** the level reads as "there are already a lot
+of words in this space", never as words spawning around the player. Every word is
+staged (present from level start, motionless until it comes on screen), nothing
+streams, no wave is triggered by hits or clears, and words wait ahead of the
+player, never behind. All full words are slow; the diet is long words with a few
+medium ones, so the player types the whole way without the level being hard
+(the prototype's Level 2 is the difficulty reference). Single-letter words are
+not mixed with full words: they get their own small final room. The spawner
+never spawns a text that is already alive in the level.
+
+**Arrival** hallway (two long words waiting ahead) -> **Galley** ("DECK 02": tray
+counter, lounge sets, tables against the walls, lockers; four long and two medium
+words) -> down to **Hydroponics** (green planters, vats, a rack; four long and two
+medium, heart in the corner) -> **Junction** hallway (two long words waiting) with
+a side branch up to the **Armory** (weapon crates, lockers; a grenade in the middle,
+and taking it springs four short medium-speed words from the corners, the
+prototype's bonus room) -> down into **Power** ("AREA 04": generators, one blown;
+four long and three medium) -> the small **Airlock Bay** (14x9: a swarm of nine
+single letters, medium speed, between the player and the door-lock console; they
+do not keep coming) -> airlock and the hallway beyond.
+
+Until the later levels exist this level is also the sandbox for weapon upgrades,
+mini bosses and new enemy types. `tools/test_level2.gd` walks it headlessly.
 
 ### Long Hallway level (concept, 2026-09-09)
 

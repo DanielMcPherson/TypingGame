@@ -31,19 +31,29 @@ static func _load() -> void:
 			_buckets[Bucket.LONG].append(s)
 
 
-## Pick a word, preferring one whose first letter is not in `avoid_starts`.
-static func pick(bucket: Bucket, avoid_starts: String, rng: RandomNumberGenerator) -> String:
+## Pick a word that is not in `avoid_words` (texts already alive in the level),
+## preferring one whose first letter is not in `avoid_starts`.
+static func pick(bucket: Bucket, avoid_starts: String, rng: RandomNumberGenerator, avoid_words: Array = []) -> String:
 	if bucket == Bucket.SINGLE:
+		for _attempt in 40:
+			var c := char(rng.randi_range(97, 122))
+			if not avoid_words.has(c):
+				return c
 		return char(rng.randi_range(97, 122))
 	_load()
 	var pool: Array = _buckets.get(bucket, _buckets[Bucket.ANY])
 	if pool.is_empty():
 		pool = _buckets[Bucket.ANY]
-	for _attempt in 40:
+	var fallback := ""
+	for _attempt in 60:
 		var w: String = pool[rng.randi() % pool.size()]
+		if avoid_words.has(w):
+			continue
 		if not avoid_starts.contains(w[0]):
 			return w
-	return pool[rng.randi() % pool.size()]
+		if fallback.is_empty():
+			fallback = w
+	return fallback if not fallback.is_empty() else pool[rng.randi() % pool.size()]
 
 
 static func count(bucket: Bucket) -> int:

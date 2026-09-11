@@ -69,6 +69,8 @@ func _run() -> int:
 		decorate.run(level, walls, prop_catalog)
 		for w in decorate.warnings:
 			print("warning: %s" % w)
+		for w in _marker_clearance_warnings(level, decorate.solid_cells()):
+			print("warning: %s" % w)
 		if not decorate.errors.is_empty():
 			for e in decorate.errors:
 				push_error("decor: %s" % e)
@@ -105,6 +107,22 @@ func _run() -> int:
 	elif not classified.unmatched.is_empty():
 		print(classified.unmatched_report())
 	return 0
+
+
+## Words are as wide as their text: a spawn marker with fewer than two free cells on
+## either side spawns long words inside the wall or the furniture next to it.
+func _marker_clearance_warnings(level, solids: Dictionary) -> PackedStringArray:
+	var out := PackedStringArray()
+	for e in level.entities:
+		if e.type != "spawn":
+			continue
+		var free := 0
+		while free < 2 and level.is_floor(e.cell + Vector2i(free + 1, 0)) and not solids.has(e.cell + Vector2i(free + 1, 0)) \
+				and level.is_floor(e.cell - Vector2i(free + 1, 0)) and not solids.has(e.cell - Vector2i(free + 1, 0)):
+			free += 1
+		if free < 2:
+			out.append("spawn marker %s at %s has only %d free cell(s) to each side; long words will not fit there" % [e.name, str(e.cell), free])
+	return out
 
 
 ## Per-room markers, triggers and rules, so spawn lines can be checked by eye.

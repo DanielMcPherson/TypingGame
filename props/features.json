@@ -14,6 +14,9 @@
   "cabinet_row": {"axis": "h", "min_w": 2, "run_pool": ["cabinet"]},
   "barrels": {"axis": "h", "fixed": [["red_barrel_pair", "", 0, 0], ["blue_barrel_pair", "", 1, 0]]},
   "blue_barrels": {"axis": "h", "fixed": [["blue_barrel_pair", "", 0, 0], ["blue_barrel", "", 1, 0]]},
-  "planter_{p}": {"axis": "h", "min_w": 2, "run_pool": ["plant_{p}_h"]}
+  "planter_{p}": {"axis": "h", "min_w": 2, "run_pool": ["plant_{p}_h"]},
+  "counter_{p}": {"axis": "h", "min_w": 2, "run_pool": ["tray_counter_{p}"]},
+  "table_{p}": {"axis": "h", "fixed": [["lobby_chair_{p}", "E", 0, 0], ["lobby_table_{p}", "default", 1, 0], ["lobby_chair_{p}", "W", 2, 0]]},
+  "arms_row": {"axis": "h", "min_w": 2, "run_pool": ["weaponbox", "weaponbox_with_gun", "weaponbox"]}
  }
 }

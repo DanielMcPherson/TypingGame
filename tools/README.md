@@ -266,7 +266,9 @@ with random single objects: every obstacle is an intentional arrangement.
   `bench_{p}` (desk run with equipment on it), `workstation_{p}` (monitors at both
   ends, keyboard), `tank_row` (animated specimen vats), `rack`, `lab_units`,
   `lounge_{p}` (sofa, table, sofa), `crate_row`, `crate_block`, `cabinet_row`,
-  `barrels`, `planter_{p}`, `desk_v_{p}`. A feature is placed whole or not at all.
+  `barrels`, `planter_{p}`, `desk_v_{p}`, `counter_{p}` (tray counter), `table_{p}`
+  (chair, table, chair), `arms_row` (weapon crates). A feature is placed whole or not at
+  all. Palette note: the dark plants are red, the white ones green (`palette=white`).
 - **Hand placement** (`[props]`): `Lab: workstation_{p} 5 0 w=4` (room-relative
   cells; `w`/`h` is the run length), or a single prop `Control: plant_{p}_v 0 12
   var=L01`. This is how finished levels are furnished: a few lines per room that
@@ -318,6 +320,22 @@ with random single objects: every obstacle is an intentional arrangement.
   separate mechanism.)
 - `tools/test_level1.gd` walks the whole level headlessly (arrivals off screen and
   from ahead, console, storage trigger, supply heart, stream, airlock).
+- **Damage decals by hand**: `Power: explosionstain_on_floor_big 6 3`,
+  `Galley: blood_on_wall 15 -1` (wall decals go on the wall row, y = -1). Level 2
+  (`levels/level2.level`) uses them for a blood trail, cracked plates and a blown
+  generator. A door run with no panel is simply a shut door: Level 2 opens on a copy
+  of Level 1's Cargo room and airlock, both doors shut, and the player just outside.
+- **Single-letter words**: a level-local type `single = kind=standard length=single
+  speed=medium` in `[types]`; Level 2's Airlock Bay holds a staged swarm of them.
+- **Marker clearance**: the build warns when a spawn marker has fewer than two free
+  cells to either side (walls or furniture); a long word spawned there sits inside
+  the furniture and cannot move. Words are as wide as their text (a ten-letter word
+  is over four cells), so keep long-word markers in the open.
+- `tools/test_level2.gd` walks Level 2 headlessly (Cargo and airlock behind the
+  start, all words staged and slow, no streams, no duplicate texts, grenade ambush,
+  single-letter bay, airlock, wide-word navigation). `tools/nav_probe.gd` drops one
+  word at a cell and reports whether it reaches the player:
+  `$G --headless --path . --script res://tools/nav_probe.gd -- res://levels/level2.tscn 70,15 73,16 10 600`.
 
 ## Word navigation
 
@@ -327,10 +345,14 @@ doors and solid props, whenever the player changes cell. Words head for the cent
 downhill neighbour of their cell, never cutting a corner, so paths run cell centre
 to cell centre and bodies clear convex corners; a word wedged for a third of a
 second nudges back to its cell centre. Bodies are the full text size (words are
-physical objects), so each cell has a clearance value and there is one distance
-field per width class: class 0 (up to one cell wide) may move diagonally, wider
+physical objects) but under a cell tall, so each cell has a *horizontal* clearance
+(free cells to its left and right) and there is one distance field per width class
+(0..3: bodies up to 1, 3, 5 and 7 cells wide): class 0 may move diagonally, wider
 words move orthogonally centre to centre through cells with enough clearance, and a
-word too wide for an opening never routes through it. `ChaseMover` and a chasing `GuardMover` go straight at the nearest
+word too wide for an opening never routes through it. The goal cells of a field are
+every cell from which a body of that class touches the player, so a wide word still
+reaches a player standing against a wall or beside furniture. The spawner never
+picks a text that is already alive in the level. `ChaseMover` and a chasing `GuardMover` go straight at the nearest
 player or crewmate when the line between them crosses only walkable cells and follow
 the field (which leads to whoever is nearest by path) otherwise, so open rooms play as before and words find their way through doors and
 around furniture. Cost: one BFS (about 1,500 cells in Level 1) per player cell
