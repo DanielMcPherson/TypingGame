@@ -13,9 +13,8 @@ signal completed
 @export var far_door_path: NodePath
 ## How far past the near door the player must be before it seals (px).
 @export var seal_depth := 80.0
-## Wait this long after the player is deep enough for a companion to follow.
-## Wait this long for a companion to follow (only when a companion is in the level).
-@export var companion_grace := 0.3
+## Longest wait for a rescued companion to reach the chamber before sealing anyway.
+@export var companion_grace := 3.0
 @export var beat_after_seal := 0.2
 ## Complete anyway this long after the far door opens.
 @export var walkout_timeout := 4.0
@@ -33,7 +32,7 @@ var _span := 0.0
 func _ready() -> void:
 	add_to_group("airlocks")
 	collision_layer = 0
-	collision_mask = 2
+	collision_mask = 6  # player and NPC bodies
 	_near = get_node_or_null(near_door_path)
 	_far = get_node_or_null(far_door_path)
 	if _near and _far:
@@ -62,9 +61,21 @@ func _physics_process(_delta: float) -> void:
 		_complete()
 
 
+## Rescued, living companions that are not yet inside the chamber.
+func _companions_outside() -> Array:
+	var inside := get_overlapping_bodies()
+	return get_tree().get_nodes_in_group("npc").filter(func(n):
+		return is_instance_valid(n) and n.get("alive") and n.get("rescued") and not inside.has(n))
+
+
 func _seal_and_open() -> void:
-	if get_tree().get_first_node_in_group("companion") != null:
-		await get_tree().create_timer(companion_grace).timeout
+	# Call the companion in and hold the near door until it is inside (or the grace runs out).
+	for n in get_tree().get_nodes_in_group("npc"):
+		n.set("close_follow", true)
+	var waited := 0.0
+	while waited < companion_grace and not _companions_outside().is_empty():
+		await get_tree().create_timer(0.1).timeout
+		waited += 0.1
 	for body in get_overlapping_bodies():
 		if body.is_in_group("words") and body.has_method("die"):
 			body.die(null)

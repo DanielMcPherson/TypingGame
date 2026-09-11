@@ -13,7 +13,7 @@ const WALL_GLYPHS := "#+-|"
 const ROOM_LETTERS := "ABCFIJKLMNOQRSTUWXYZ"
 const ENTITY_CHARS := {
 	"P": "player", "E": "exit", "D": "door", "c": "doorlock",
-	"h": "heart", "g": "grenade", "t": "trigger", "n": "victim",
+	"h": "heart", "g": "grenade", "t": "trigger", "n": "npc",
 }
 const ROOM_TOKENS := ["camera", "zoom", "decor", "density", "palette", "sign"]
 

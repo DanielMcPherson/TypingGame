@@ -4,7 +4,7 @@ extends Node
 ## each Room node's metadata ("spawns", "streams"; see tools/README.md).
 ##
 ## Events are strings: "start", "enter:Room2", "exit:Room2", "trigger:Room2.t1",
-## "hit:Room2.1", "cleared:Room2.1", "pickup:Grenade1", "panel:Doorlock", "died:Victim1".
+## "hit:Room2.1", "cleared:Room2.1", "pickup:Grenade1", "panel:Doorlock", "rescued:Npc1", "died:Npc1".
 ## Other systems raise events with
 ##   get_tree().call_group("encounter_director", "fire_event", "pickup:Grenade1")
 
@@ -163,7 +163,7 @@ static func event_for(trigger: String, room_name: String) -> String:
 		return "start"
 	if t == "enter" or t == "exit":
 		return "%s:%s" % [t, room_name]
-	var m := RegEx.create_from_string("^(hit|cleared|pickup|panel|opened|enter|exit|died)\\((.+)\\)$").search(t)
+	var m := RegEx.create_from_string("^(hit|cleared|pickup|panel|opened|enter|exit|died|rescued)\\((.+)\\)$").search(t)
 	if m:
 		return "%s:%s" % [m.get_string(1), m.get_string(2).strip_edges()]
 	if t.contains(".t"):

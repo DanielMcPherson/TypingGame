@@ -10,6 +10,10 @@ signal targets_changed(targets: Array[Node])
 @export var bullet_scene: PackedScene = preload("res://weapons/Bullet.tscn")
 ## Whether this shooter may take a word already claimed by another shooter.
 @export var can_steal := false
+## Whether shots count toward the player's letters and mistakes (false for the NPC).
+@export var counts_for_stats := true
+## Colour a word takes while this shooter is typing at it (the player: red).
+@export var target_color := Color(1.0, 0.1, 0.3)
 ## Speed multiplier applied to claimed words on a misfire.
 @export var mistake_speedup := 1.1
 
@@ -62,7 +66,8 @@ func type_letter(letter: String) -> bool:
 				singles.append(w)
 		takers = singles
 	if takers.is_empty():
-		GameState.record_mistake()
+		if counts_for_stats:
+			GameState.record_mistake()
 		for w in targets:
 			if is_instance_valid(w):
 				w.penalize_mistake(mistake_speedup)
@@ -87,7 +92,8 @@ func type_letter(letter: String) -> bool:
 	for w in cands:
 		if not takers.has(w) and targets.has(w) and not w.remaining().is_empty():
 			w.restore_instantly()
-	GameState.record_letter()
+	if counts_for_stats:
+		GameState.record_letter()
 	targets_changed.emit(targets)
 	return true
 

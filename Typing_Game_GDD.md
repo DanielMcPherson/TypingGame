@@ -173,6 +173,8 @@ other rule.
 -   Two visual states:
     -   Default (likely white)
     -   Targeted (likely red)
+-   Targeted by the companion: the companion's colour, a warm tan
+    (decided 2026-09-11), so it is always clear whose word is whose
 
 **Decided (2026-09):** Legibility comes first; "guess the word" is never part
 of the challenge. Words use Chakra Petch SemiBold with a dark outline: an
@@ -317,10 +319,22 @@ from the displayed text. (Replaces "first bullet wins".)
 
 NPC continues fighting during panel use.
 
-**Decided (2026-09-10):** Before the companion exists, levels may contain
-*survivors*: wounded NPCs on the floor that words bite and kill after a short
-struggle (`n` in a level file). They establish that other people are on the
-station and that the words kill; the first is in Level 1.
+**Decided (2026-09-11):** The NPC is a crewmate like the player (white
+astronaut, pale blue tint; gun and typing poses). Built as `npcs/Npc.tscn`:
+- Types at the nearest word within 720 px that it may claim; the Shooter
+  cannot steal, so it never touches the player's word, and the player typing
+  into its word takes it over (bullets abort, prefix kept). No mistakes; pace
+  0.22-0.45 s per letter, 0.7-1.6 s pause after a word, an occasional
+  hesitation. Its letters do not count in the player's statistics.
+- Waits where it is found and fights in place until the player is in sight
+  within 760 px and no word is within 160 px of it (`rescued:<Name>`): clearing
+  the words around it is the rescue. Then follows at 200 px, backs off inside
+  110 px, hurries when left more than 640 px behind, and steps away from
+  words that come within 110 px. Speed 250 vs the player's 300.
+- Health 60, hurt flash and a small bar over its head when hurt; at zero it
+  collapses and `died:<Name>` fires. Words hurt it exactly as they hurt the
+  player (continuous contact damage; no special bite).
+- Level 1's surrounded, low-health crewmate is tuned from this base later.
 
 ------------------------------------------------------------------------
 
@@ -474,6 +488,10 @@ along walls and corners, hand-placed props carry story beats, and floor signs
 ("AREA 03") name rooms as the artist's examples do. Furniture blocks movement
 and bullets like walls. See tools/README.md "Decoration".
 
+**Decided (2026-09-11):** words chase whoever is nearest, the player or a living
+crewmate: the flow field is seeded from all of them, and the straight chase
+picks the closest in view.
+
 **Decided (2026-09-10):** Word movement uses a grid flow field toward the
 player (breadth-first over floor cells minus closed doors and furniture,
 smoothed per cell), with a straight chase whenever the line to the player is
@@ -544,8 +562,8 @@ but enlarging enemy text is disliked.
 
 **Decided (2026-09):** Every level exit is an airlock: a short chamber with a
 door at each end. The code opens the near door; once the player is inside it
-seals behind them (nothing else gets through, a companion follows within a short
-grace period), the far door opens onto the way ahead, and the level completes.
+seals behind them (nothing else gets through; a rescued companion is called in
+and the near door waits up to 3 s for it to reach the chamber), the far door opens onto the way ahead, and the level completes.
 This explains why the way back is closed, gives level completion a physical
 moment, and lets a level optionally start inside the far side of the previous
 airlock. Interior coded doors simply open and stay open. The results screen

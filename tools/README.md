@@ -287,12 +287,16 @@ with random single objects: every obstacle is an intentional arrangement.
   sits inside furniture; `render_preview.py` draws props from the `Props` node's
   `preview` metadata.
 
-## Level pieces (available; not used in Level 1)
+## Level pieces (available; Level 1 does not use them yet)
 
-- **Survivor** (`n`, `npcs/Victim.tscn`): a wounded NPC on the floor; words bite it
-  on contact and it dies after a short struggle, firing `died:<Name>` (usable as a
-  trigger). Put a spawn on its cell with an `[entities]` line (`1 OnVictim 39 33`).
-  Held back until a real NPC exists (user decision 2026-09-10).
+- **NPC crewmate** (`n`, `npcs/Npc.tscn`, `npcs/npc.gd`): a companion that types at
+  the nearest word it can claim (never the player's, never a mistake, human cadence
+  with pauses), waits and fights in place until the player is in sight within
+  `rescue_range` and no word is within `besieged_radius` of it, then follows at `follow_distance` without crowding closer than
+  `min_distance`, steps away from nearby words, has health (bar over its head when
+  hurt) and dies. Options on the entity line: `health=`, `speed=`, `follow_distance=`,
+  `rescue_range=`, `engage_range=`, `rescued=true` (starts following). Events:
+  `rescued:<Name>`, `died:<Name>`. `tools/test_npc.gd` covers it.
 - **Alarm** (`alarm = true`, `fx/alarm.gd`): red pulse plus a looping siren
   (`assets/sfx/alarm.wav`, synthesized), stopped by `alarm_off` (default the first
   console used). Not used in Level 1: an unexplained alarm at the start confused
@@ -318,7 +322,7 @@ with random single objects: every obstacle is an intentional arrangement.
 ## Word navigation
 
 `navigation/flow_field.gd` (added to every level by `scenes/level.gd`) runs a
-breadth-first search from the player's cell over the floor cells, minus closed
+breadth-first search from the player's cell and every living crewmate's cell over the floor cells, minus closed
 doors and solid props, whenever the player changes cell. Words head for the centre of the best
 downhill neighbour of their cell, never cutting a corner, so paths run cell centre
 to cell centre and bodies clear convex corners; a word wedged for a third of a
@@ -326,9 +330,9 @@ second nudges back to its cell centre. Bodies are the full text size (words are
 physical objects), so each cell has a clearance value and there is one distance
 field per width class: class 0 (up to one cell wide) may move diagonally, wider
 words move orthogonally centre to centre through cells with enough clearance, and a
-word too wide for an opening never routes through it. `ChaseMover` and a chasing `GuardMover` go straight at the
-player when the line between them crosses only walkable cells and follow the field
-otherwise, so open rooms play as before and words find their way through doors and
+word too wide for an opening never routes through it. `ChaseMover` and a chasing `GuardMover` go straight at the nearest
+player or crewmate when the line between them crosses only walkable cells and follow
+the field (which leads to whoever is nearest by path) otherwise, so open rooms play as before and words find their way through doors and
 around furniture. Cost: one BFS (about 1,500 cells in Level 1) per player cell
 change, and a short cell walk per word per frame; no physics raycasts.
 

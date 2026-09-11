@@ -1,6 +1,7 @@
 class_name FlowField
 extends Node
-## Grid flow field toward the player for word navigation. Cheap enough for
+## Grid flow field toward the player and every living crewmate (words chase whoever
+## is nearest by path) for word navigation. Cheap enough for
 ## hundreds of words: one breadth-first search over the level's floor cells
 ## whenever the player changes cell (or every `refresh_interval`), then each word
 ## samples a smoothed direction at its position. Words with a clear straight line
@@ -24,7 +25,7 @@ const MAX_CLASS := 2   # width classes 0..2: bodies up to 1, 3 and 5 cells wide
 var walkable := {}     # Vector2i -> true
 var clearance := {}    # Vector2i -> int: free cells between this cell and the nearest blocked cell
 var dist_by_class: Array[Dictionary] = [{}, {}, {}]  # per class: Vector2i -> BFS steps from the player
-var _player_cell := Vector2i(1 << 30, 1 << 30)
+var _attractors: Array[Vector2i] = []   # cells of the player and living NPCs the field flows toward
 var _clock := 0.0
 var _doors: Array[Node] = []
 
@@ -42,6 +43,32 @@ static func steer(from_node: Node, from: Vector2, to: Vector2, width := 64.0) ->
 		return straight
 	var d := field.direction_at(from, width)
 	return d if d != Vector2.ZERO else straight
+
+
+## The player or living crewmate nearest to `pos`: what a chasing word goes for.
+static func nearest_prey(from_node: Node, pos: Vector2) -> Node2D:
+	var best: Node2D = null
+	var best_d := INF
+	for n in prey(from_node):
+		var d := pos.distance_to(n.global_position)
+		if d < best_d:
+			best_d = d
+			best = n
+	return best
+
+
+static func prey(from_node: Node) -> Array[Node2D]:
+	var out: Array[Node2D] = []
+	var tree := from_node.get_tree()
+	if tree == null:
+		return out
+	for p in tree.get_nodes_in_group("player"):
+		if p is Node2D:
+			out.append(p)
+	for n in tree.get_nodes_in_group("npc"):
+		if n is Node2D and n.get("alive") != false:
+			out.append(n)
+	return out
 
 
 ## Width class for a body: 0 fits one cell, 1 needs three (a corridor), 2 needs five.
@@ -97,7 +124,7 @@ func rebuild_walkable() -> void:
 			for c in _door_cells(d):
 				walkable.erase(c)
 	_compute_clearance()
-	_player_cell = Vector2i(1 << 30, 1 << 30)  # force a recompute
+	_attractors = []  # force a recompute
 
 
 ## Chebyshev distance to the nearest non-walkable cell, minus one (0 = touching a wall).
@@ -135,31 +162,42 @@ func _door_cells(door: Node2D) -> Array[Vector2i]:
 
 func _physics_process(delta: float) -> void:
 	_clock -= delta
-	var player := get_tree().get_first_node_in_group("player") as Node2D
-	if player == null or walkable.is_empty():
+	if walkable.is_empty():
 		return
-	var pc := cell_of(player.global_position)
-	if pc != _player_cell or _clock <= 0.0:
-		_player_cell = pc
+	var cells: Array[Vector2i] = []
+	for n in prey(self):
+		var c := cell_of(n.global_position)
+		if not cells.has(c):
+			cells.append(c)
+	if cells.is_empty():
+		return
+	if cells != _attractors or _clock <= 0.0:
+		_attractors = cells
 		_clock = refresh_interval
-		_compute(pc)
+		_compute(cells)
 
 
-## Breadth-first distances from the player's cell, one field per width class:
-## class k only expands through cells with clearance >= k (the start is exempt, so
-## words come as close as they fit).
-func _compute(start: Vector2i) -> void:
-	if not walkable.has(start):
-		for d in DIRS8:
-			if walkable.has(start + d):
-				start = start + d
-				break
-		if not walkable.has(start):
-			return
+## Breadth-first distances from every attractor cell (player and crewmates) at once,
+## one field per width class: class k only expands through cells with clearance >= k
+## (the starts are exempt, so words come as close as they fit). A word following the
+## field therefore reaches whoever is nearest by path.
+func _compute(starts: Array[Vector2i]) -> void:
+	var seeds: Array[Vector2i] = []
+	for start in starts:
+		var s := start
+		if not walkable.has(s):
+			for d in DIRS8:
+				if walkable.has(s + d):
+					s = s + d
+					break
+		if walkable.has(s) and not seeds.has(s):
+			seeds.append(s)
 	for k in range(MAX_CLASS + 1):
 		var dist := {}
-		dist[start] = 0
-		var queue: Array[Vector2i] = [start]
+		var queue: Array[Vector2i] = []
+		for s in seeds:
+			dist[s] = 0
+			queue.append(s)
 		var head := 0
 		while head < queue.size():
 			var c: Vector2i = queue[head]

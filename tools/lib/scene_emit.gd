@@ -15,7 +15,7 @@ const PICKUP_SCENE := "res://pickups/Pickup.tscn"
 const DOOR_SCENE := "res://doors/Door.tscn"
 const PANEL_SCENE := "res://doors/AccessPanel.tscn"
 const AIRLOCK_SCRIPT := "res://doors/airlock.gd"
-const VICTIM_SCENE := "res://npcs/Victim.tscn"
+const NPC_SCENE := "res://npcs/Npc.tscn"
 const TRIGGER_SIZE := 96.0
 
 var warnings: PackedStringArray = []
@@ -267,7 +267,7 @@ func build(level, walls: Dictionary, classified, catalog, tileset: TileSet, leve
 	var pickup_counts := {}
 	var pickup_scene: PackedScene = load(PICKUP_SCENE)
 	for e in level.entities:
-		if e.type in ["player", "spawn", "trigger", "door", "doorlock", "victim"]:
+		if e.type in ["player", "spawn", "trigger", "door", "doorlock", "npc"]:
 			continue
 		if e.type == "exit" and airlocked_exits.has(e.cell):
 			continue
@@ -286,20 +286,27 @@ func build(level, walls: Dictionary, classified, catalog, tileset: TileSet, leve
 		if e.type == "exit" and level.extras.has("exit_width"):
 			m.set_meta("width", int(level.extras.exit_width[-1]))
 
-	# Survivors (n): NPCs that words can kill.
-	var victims: Array[Dictionary] = level.entities_of("victim")
-	if not victims.is_empty():
+	# Crewmates (n): NPC companions, options health= speed= rescued=true.
+	var crew: Array[Dictionary] = level.entities_of("npc")
+	if not crew.is_empty():
 		var npcs := Node2D.new()
 		npcs.name = "NPCs"
-		npcs.z_index = 5
+		npcs.z_index = 10
 		root.add_child(npcs)
-		var victim_scene: PackedScene = load(VICTIM_SCENE)
-		for e in victims:
-			var v: Node2D = victim_scene.instantiate()
+		var npc_scene: PackedScene = load(NPC_SCENE)
+		for e in crew:
+			var v: Node2D = npc_scene.instantiate()
 			v.name = String(e.name).validate_node_name()
 			v.position = _center(e.cell)
 			for k in e.props:
-				v.set(k, float(e.props[k]) if k == "health" else e.props[k])
+				match k:
+					"health":
+						v.set("health", float(e.props[k]))
+						v.set("max_health", float(e.props[k]))
+					"speed", "follow_distance", "rescue_range", "engage_range":
+						v.set(k, float(e.props[k]))
+					"rescued":
+						v.set("rescued", str(e.props[k]).to_lower() in ["true", "1", "yes"])
 			npcs.add_child(v)
 
 	_own(root, root)

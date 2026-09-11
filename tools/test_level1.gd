@@ -33,6 +33,12 @@ func _initialize() -> void:
 	_player = _scene.get_node("Player")
 	_director = _scene.get_node("EncounterDirector")
 	_director.event_fired.connect(func(e): _events.append(e))
+	# The crewmate in Control would change word counts mid-test; park it (tools/test_npc.gd covers it).
+	var npcs := _scene.get_node_or_null("NPCs")
+	if npcs:
+		for n in npcs.get_children():
+			n.set("engage_range", 0.0)
+			n.set("speed", 0.0)
 	for r in _scene.get_node("Rooms").get_children():
 		_rooms[r.name] = r
 	_build_steps()
@@ -110,7 +116,7 @@ func _build_steps() -> void:
 			return false
 		_expect(_words_in("Lab.1").is_empty(), "no Lab words in the first second")
 		var staged := _words().filter(func(w): return w.dormant)
-		_expect(staged.size() == 25, "25 staged words waiting (got %d)" % staged.size())
+		_expect(staged.size() == 29, "29 staged words waiting (got %d)" % staged.size())
 		for w in staged:
 			_expect(w.global_position.x > 21 * CELL or w.global_position.y > 30 * CELL, "staged word %s is outside the Lab" % w.original)
 			_expect(w.velocity == Vector2.ZERO, "dormant word %s does not move" % w.original)
@@ -245,7 +251,13 @@ func _build_steps() -> void:
 			for w in _words():
 				w.mover = null
 			var panel = _scene.get_node("Panels/Airlock")
-			_move_player(panel.global_position),
+			_move_player(panel.global_position)
+			# Bring the parked crewmate along so the airlock has a companion to wait for.
+			var n = _scene.get_node_or_null("NPCs/Npc1")
+			if n:
+				n.speed = 250.0
+				n.rescued = true
+				n.global_position = panel.global_position + Vector2(-120, 0),
 		func():
 			var panel = _scene.get_node("Panels/Airlock")
 			if not panel.accepting:
@@ -270,6 +282,10 @@ func _build_steps() -> void:
 
 	_step("outcome", Callable(), func():
 		_expect(root.get_node("GameFlow").last_outcome == "complete", "level marked complete")
+		var n = _scene.get_node_or_null("NPCs/Npc1")
+		var airlock = _scene.get_node("Doors/Airlock")
+		if n:
+			_expect(airlock.get_overlapping_bodies().has(n) or n.global_position.distance_to(airlock.global_position) < 160.0, "crewmate made it into the airlock (%.0f px from its centre)" % n.global_position.distance_to(airlock.global_position))
 		return true)
 
 	_step("navigation: a word in Storage's corner reaches the player up the corridor", func():

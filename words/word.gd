@@ -236,6 +236,13 @@ func apply_knockback(dir: Vector2) -> void:
 ## can still be hit on its visible part. The front letter is still the one removed.
 ## Falls back to hit_point() when nothing is visible (the bullet then hits the wall).
 func aim_point(from: Vector2) -> Vector2:
+	var p := visible_aim_point(from)
+	return p if p != Vector2.INF else hit_point()
+
+
+## The frontmost displayed letter with a clear line from `from`, or Vector2.INF when
+## no part of the word can be hit from there (behind a wall or a closed door).
+func visible_aim_point(from: Vector2) -> Vector2:
 	if display.is_empty():
 		return global_position
 	var letter_w := _size.x / display.length()
@@ -253,7 +260,7 @@ func aim_point(from: Vector2) -> Vector2:
 				break
 		if clear:
 			return p
-	return hit_point()
+	return Vector2.INF
 
 
 func hit_point() -> Vector2:
@@ -399,8 +406,6 @@ func _physics_process(delta: float) -> void:
 func _on_hurtbox_body_entered(body: Node2D) -> void:
 	if (body.is_in_group("player") or body.is_in_group("npc")) and not _touching.has(body):
 		_touching.append(body)
-		if body.is_in_group("npc") and body.has_method("take_damage"):
-			body.take_damage(contact_dps)  # a bite on contact: survivors are frail
 		if explode_timer.is_stopped():
 			explode_timer.start(explode_after)
 
@@ -449,4 +454,9 @@ func _refit() -> void:
 
 
 func _set_targeted(on: bool) -> void:
-	label.label_settings.font_color = color_targeted if on else color_normal
+	# The claimant's colour: red for the player, the companion's own colour for the NPC,
+	# so it is always clear which word is whose.
+	var c := color_targeted
+	if on and claimed_by != null and claimed_by.get("target_color") != null:
+		c = claimed_by.target_color
+	label.label_settings.font_color = c if on else color_normal

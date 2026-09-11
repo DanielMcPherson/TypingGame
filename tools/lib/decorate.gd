@@ -101,7 +101,7 @@ func solid_cells() -> Dictionary:
 
 func _build_blocked(level) -> void:
 	for e in level.entities:
-		var radius_x := 2 if e.type in ["spawn", "player", "victim"] else 1
+		var radius_x := 2 if e.type in ["spawn", "player", "npc"] else 1
 		for dy in range(-1, 2):
 			for dx in range(-radius_x, radius_x + 1):
 				_blocked[e.cell + Vector2i(dx, dy)] = true

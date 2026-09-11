@@ -38,6 +38,10 @@ var _player: Node2D
 var _first_input_sent := false
 var _door: Node
 var _pulse_tween: Tween
+var _glow: Sprite2D
+var _idle_tween: Tween
+## Idle glow colour: amber, so the console reads apart from the grey and cyan monitors.
+const GLOW_COLOR := Color(1.0, 0.72, 0.25)
 
 @onready var area: Area2D = $Area2D
 @onready var console: Sprite2D = $Console
@@ -62,7 +66,54 @@ func _ready() -> void:
 	area.body_entered.connect(_on_body_entered)
 	area.body_exited.connect(_on_body_exited)
 	prompt.text = code
+	_build_glow()
 	deactivate()
+
+
+## A soft amber halo behind the console and a slow breathing pulse on the screen
+## and the halo, so the console stands out among the room's other equipment.
+func _build_glow() -> void:
+	var grad := Gradient.new()
+	grad.set_color(0, Color(GLOW_COLOR, 0.9))
+	grad.set_color(1, Color(GLOW_COLOR, 0.0))
+	var tex := GradientTexture2D.new()
+	tex.gradient = grad
+	tex.fill = GradientTexture2D.FILL_RADIAL
+	tex.fill_from = Vector2(0.5, 0.5)
+	tex.fill_to = Vector2(0.5, 1.0)
+	tex.width = 128
+	tex.height = 128
+	_glow = Sprite2D.new()
+	_glow.name = "Glow"
+	_glow.texture = tex
+	_glow.position = console.position + Vector2(0, 8)
+	_glow.scale = Vector2(2.2, 1.6)
+	var mat := CanvasItemMaterial.new()
+	mat.blend_mode = CanvasItemMaterial.BLEND_MODE_ADD
+	_glow.material = mat
+	_glow.modulate = Color(1, 1, 1, 0.35)
+	add_child(_glow)
+	move_child(_glow, 0)  # behind the console sprite
+	_start_idle()
+
+
+func _start_idle() -> void:
+	if _idle_tween:
+		_idle_tween.kill()
+	_idle_tween = create_tween().set_loops()
+	_idle_tween.tween_property(_glow, "modulate:a", 0.6, 0.9).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
+	_idle_tween.parallel().tween_property(screen_code, "modulate", Color(1.4, 1.2, 1.0), 0.9)
+	_idle_tween.tween_property(_glow, "modulate:a", 0.28, 0.9).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
+	_idle_tween.parallel().tween_property(screen_code, "modulate", Color.WHITE, 0.9)
+
+
+func _stop_idle() -> void:
+	if _idle_tween:
+		_idle_tween.kill()
+		_idle_tween = null
+	if _glow:
+		_glow.modulate.a = 0.5
+	screen_code.modulate = Color.WHITE
 
 
 func activate() -> void:
@@ -75,6 +126,7 @@ func activate() -> void:
 	right_answer.visible = false
 	wrong_answer.visible = false
 	_refresh()
+	_stop_idle()
 	_start_pulse()
 	if _player and _player.has_method("enter_panel"):
 		_player.enter_panel(self)
@@ -86,6 +138,10 @@ func deactivate() -> void:
 	typed = ""
 	ui.visible = false
 	_stop_pulse()
+	if _glow and not opened:
+		_start_idle()
+	elif _glow and opened:
+		_glow.modulate.a = 0.15  # used up: the console goes quiet
 	if _player and _player.has_method("leave_panel"):
 		_player.leave_panel(self)
 	_refresh()

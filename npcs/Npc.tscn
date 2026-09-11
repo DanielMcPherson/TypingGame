@@ -1,0 +1,92 @@
+[gd_scene load_steps=12 format=3]
+
+[ext_resource type="Script" path="res://npcs/npc.gd" id="1_script"]
+[ext_resource type="Texture2D" path="res://Player/spaceAstronauts_003.png" id="2_gun"]
+[ext_resource type="Texture2D" path="res://Player/spaceAstronauts_002.png" id="3_typing"]
+[ext_resource type="Script" path="res://weapons/shooter.gd" id="4_shooter"]
+[ext_resource type="AudioStream" path="res://assets/sfx/shoot.wav" id="5_shoot"]
+[ext_resource type="AudioStream" path="res://assets/sfx/zap.wav" id="6_zap"]
+[ext_resource type="Texture2D" path="res://assets/fx/muzzle_flash.png" id="7_flash"]
+[ext_resource type="Texture2D" path="res://assets/ui/lifebar_bg_25.png" id="8_barbg"]
+[ext_resource type="Texture2D" path="res://assets/ui/lifebar_fill_25.png" id="9_barfill"]
+
+[sub_resource type="SpriteFrames" id="SpriteFrames_npc"]
+animations = [{
+"frames": [{
+"duration": 1.0,
+"texture": ExtResource("2_gun")
+}],
+"loop": true,
+"name": &"default",
+"speed": 10.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": ExtResource("3_typing")
+}],
+"loop": true,
+"name": &"typing",
+"speed": 5.0
+}]
+
+[sub_resource type="CapsuleShape2D" id="CapsuleShape2D_npc"]
+radius = 13.0
+height = 44.0
+
+[sub_resource type="CircleShape2D" id="CircleShape2D_danger"]
+radius = 110.0
+
+[node name="Npc" type="CharacterBody2D" groups=["npc"]]
+collision_layer = 4
+collision_mask = 9
+script = ExtResource("1_script")
+
+[node name="AnimatedSprite2D" type="AnimatedSprite2D" parent="."]
+sprite_frames = SubResource("SpriteFrames_npc")
+autoplay = "default"
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="."]
+position = Vector2(-8, 0)
+shape = SubResource("CapsuleShape2D_npc")
+
+[node name="Muzzle" type="Marker2D" parent="."]
+position = Vector2(24, 0)
+
+[node name="Flash" type="Sprite2D" parent="Muzzle"]
+visible = false
+position = Vector2(10, 0)
+rotation = 1.5708
+scale = Vector2(1.4, 1.4)
+texture = ExtResource("7_flash")
+
+[node name="Shooter" type="Node2D" parent="Muzzle"]
+script = ExtResource("4_shooter")
+can_steal = false
+counts_for_stats = false
+target_color = Color(0.87, 0.62, 0.33, 1)
+
+[node name="DangerSense" type="Area2D" parent="."]
+collision_layer = 0
+collision_mask = 8
+monitorable = false
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="DangerSense"]
+shape = SubResource("CircleShape2D_danger")
+
+[node name="HealthBar" type="TextureProgressBar" parent="."]
+top_level = true
+offset_right = 48.0
+offset_bottom = 6.0
+scale = Vector2(1, 1)
+nine_patch_stretch = true
+texture_under = ExtResource("8_barbg")
+texture_progress = ExtResource("9_barfill")
+tint_progress = Color(0.55, 0.9, 0.55, 1)
+
+[node name="ShootSfx" type="AudioStreamPlayer" parent="."]
+stream = ExtResource("5_shoot")
+volume_db = -9.0
+
+[node name="HurtSfx" type="AudioStreamPlayer" parent="."]
+stream = ExtResource("6_zap")
+volume_db = -8.0
