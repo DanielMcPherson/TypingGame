@@ -24,7 +24,8 @@ const MAX_CLASS := 2   # width classes 0..2: bodies up to 1, 3 and 5 cells wide
 
 var walkable := {}     # Vector2i -> true
 var clearance := {}    # Vector2i -> int: free cells between this cell and the nearest blocked cell
-var dist_by_class: Array[Dictionary] = [{}, {}, {}]  # per class: Vector2i -> BFS steps from the player
+var dist_by_class: Array[Dictionary] = [{}, {}, {}]  # per class: Vector2i -> BFS steps to the nearest player/crewmate (for words)
+var player_dist: Dictionary = {}                     # Vector2i -> BFS steps to the player only (for crewmates following)
 var _attractors: Array[Vector2i] = []   # cells of the player and living NPCs the field flows toward
 var _clock := 0.0
 var _doors: Array[Node] = []
@@ -43,6 +44,31 @@ static func steer(from_node: Node, from: Vector2, to: Vector2, width := 64.0) ->
 		return straight
 	var d := field.direction_at(from, width)
 	return d if d != Vector2.ZERO else straight
+
+
+## Unit direction for a crewmate at `from` following the player at `to`: straight when
+## its body has a clear line, else along the player-only field (the shared prey field
+## would put the crewmate itself at distance zero and give it nothing to follow).
+static func steer_to_player(from_node: Node, from: Vector2, to: Vector2, width := 40.0) -> Vector2:
+	var field := find(from_node)
+	var straight := (to - from).normalized()
+	if field == null or field.has_line_of_sight(from, to, width):
+		return straight
+	var d := field.direction_in(field.player_dist, from, true)
+	return d if d != Vector2.ZERO else straight
+
+
+## Who a word chases: whoever is shooting it (the body owning the shooter that has
+## claimed it), else the nearest player or living crewmate.
+static func prey_for(word: Node) -> Node2D:
+	var shooter: Node = word.get("claimed_by")
+	if shooter != null and is_instance_valid(shooter):
+		var n: Node = shooter
+		while n != null:
+			if n is Node2D and (n.is_in_group("player") or (n.is_in_group("npc") and n.get("alive") != false)):
+				return n
+			n = n.get_parent()
+	return nearest_prey(word, word.global_position)
 
 
 ## The player or living crewmate nearest to `pos`: what a chasing word goes for.
@@ -175,6 +201,9 @@ func _physics_process(delta: float) -> void:
 		_attractors = cells
 		_clock = refresh_interval
 		_compute(cells)
+		var player := get_tree().get_first_node_in_group("player") as Node2D
+		if player:
+			player_dist = _bfs([cell_of(player.global_position)], 0)
 
 
 ## Breadth-first distances from every attractor cell (player and crewmates) at once,
@@ -182,6 +211,12 @@ func _physics_process(delta: float) -> void:
 ## (the starts are exempt, so words come as close as they fit). A word following the
 ## field therefore reaches whoever is nearest by path.
 func _compute(starts: Array[Vector2i]) -> void:
+	for k in range(MAX_CLASS + 1):
+		dist_by_class[k] = _bfs(starts, k)
+
+
+## BFS steps from the given start cells over walkable cells with clearance >= k.
+func _bfs(starts: Array[Vector2i], k: int) -> Dictionary:
 	var seeds: Array[Vector2i] = []
 	for start in starts:
 		var s := start
@@ -192,23 +227,22 @@ func _compute(starts: Array[Vector2i]) -> void:
 					break
 		if walkable.has(s) and not seeds.has(s):
 			seeds.append(s)
-	for k in range(MAX_CLASS + 1):
-		var dist := {}
-		var queue: Array[Vector2i] = []
-		for s in seeds:
-			dist[s] = 0
-			queue.append(s)
-		var head := 0
-		while head < queue.size():
-			var c: Vector2i = queue[head]
-			head += 1
-			var dc: int = dist[c]
-			for d in DIRS4:
-				var n: Vector2i = c + d
-				if walkable.has(n) and not dist.has(n) and int(clearance.get(n, 0)) >= k:
-					dist[n] = dc + 1
-					queue.append(n)
-		dist_by_class[k] = dist
+	var dist := {}
+	var queue: Array[Vector2i] = []
+	for s in seeds:
+		dist[s] = 0
+		queue.append(s)
+	var head := 0
+	while head < queue.size():
+		var c: Vector2i = queue[head]
+		head += 1
+		var dc: int = dist[c]
+		for d in DIRS4:
+			var n: Vector2i = c + d
+			if walkable.has(n) and not dist.has(n) and int(clearance.get(n, 0)) >= k:
+				dist[n] = dc + 1
+				queue.append(n)
+	return dist
 
 
 ## Direction a word of `width` at `pos` should move: toward the centre of the best
@@ -218,26 +252,44 @@ func _compute(starts: Array[Vector2i]) -> void:
 ## nearest cell it does.
 func direction_at(pos: Vector2, width := 64.0) -> Vector2:
 	var k := class_for(width)
-	var dist: Dictionary = dist_by_class[k]
+	var d := direction_in(dist_by_class[k], pos, k == 0)
+	if d == Vector2.ZERO and not dist_by_class[k].has(cell_of(pos)):
+		var target := nearest_passable_centre(pos, width)
+		return (target - pos).normalized() if target != pos else Vector2.ZERO
+	return d
+
+
+## Downhill direction in a distance field: toward the centre of the best lower
+## neighbour of the cell at `pos` (diagonals only when allowed and not cutting a corner).
+func direction_in(dist: Dictionary, pos: Vector2, diagonals: bool) -> Vector2:
 	if dist.is_empty():
 		return Vector2.ZERO
 	var c := cell_of(pos)
 	if not dist.has(c):
-		var target := nearest_passable_centre(pos, width)
-		return (target - pos).normalized() if target != pos else Vector2.ZERO
+		# Off the field: head for the nearest cell on it.
+		var best_n := c
+		var best_d := INF
+		for d in DIRS8:
+			var n: Vector2i = c + d
+			if dist.has(n):
+				var dd := pos.distance_to(_centre(n))
+				if dd < best_d:
+					best_d = dd
+					best_n = n
+		return (_centre(best_n) - pos).normalized() if best_n != c else Vector2.ZERO
 	var dc: int = dist[c]
 	if dc == 0:
 		return Vector2.ZERO
 	var best := c
-	var best_d := dc
-	for d in (DIRS8 if k == 0 else DIRS4):
+	var best_dist := dc
+	for d in (DIRS8 if diagonals else DIRS4):
 		var n: Vector2i = c + d
-		if not dist.has(n) or dist[n] >= best_d:
+		if not dist.has(n) or dist[n] >= best_dist:
 			continue
 		if d.x != 0 and d.y != 0 and not (walkable.has(c + Vector2i(d.x, 0)) and walkable.has(c + Vector2i(0, d.y))):
 			continue
 		best = n
-		best_d = dist[n]
+		best_dist = dist[n]
 	if best == c:
 		return Vector2.ZERO
 	return (_centre(best) - pos).normalized()

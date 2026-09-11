@@ -14,6 +14,12 @@ const SCORE_WORD := 10
 var score := 0
 var max_health := 100.0
 var health := 100.0
+## The crewmate travelling with the player between levels: {} when none, else
+## {"health": float, "max_health": float}. Set when a level completes with a living
+## rescued companion; a companion that dies is simply gone.
+var companion: Dictionary = {}
+## Companion state when the current level started, restored by Try Again.
+var companion_at_level_start: Dictionary = {}
 var letters := 0
 var words := 0
 var keys := 0

@@ -1,6 +1,7 @@
 class_name ChaseMover
 extends Node
-## Movement component: head for the nearest player or crewmate at the word's speed.
+## Movement component: head for whoever is shooting this word, else the nearest
+## player or crewmate, at the word's speed.
 ## Straight when the way is clear; along the level's flow field (FlowField), which
 ## flows to whoever is nearest by path, around walls and props.
 
@@ -9,7 +10,7 @@ extends Node
 
 
 func desired_velocity(word: CharacterBody2D, _delta: float) -> Vector2:
-	var player := FlowField.nearest_prey(word, word.global_position)
+	var player := FlowField.prey_for(word)
 	if player == null:
 		return Vector2.ZERO
 	var to := player.global_position - word.global_position

@@ -298,11 +298,14 @@ func build(level, walls: Dictionary, classified, catalog, tileset: TileSet, leve
 			var v: Node2D = npc_scene.instantiate()
 			v.name = String(e.name).validate_node_name()
 			v.position = _center(e.cell)
+			if e.props.has("max_health"):
+				v.set("max_health", float(e.props.max_health))
 			for k in e.props:
 				match k:
 					"health":
 						v.set("health", float(e.props[k]))
-						v.set("max_health", float(e.props[k]))
+						if not e.props.has("max_health"):
+							v.set("max_health", float(e.props[k]))
 					"speed", "follow_distance", "rescue_range", "engage_range":
 						v.set(k, float(e.props[k]))
 					"rescued":

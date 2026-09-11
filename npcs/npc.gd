@@ -43,6 +43,7 @@ const RESCUE_SFX := preload("res://assets/sfx/powerup.wav")
 
 var alive := true
 var target: Node = null
+var _following_now := false  # hysteresis: keep walking until well inside follow_distance
 ## Set by an airlock: come right up to the player so the doors can seal behind both.
 var close_follow := false
 var _type_clock := 0.0
@@ -70,7 +71,7 @@ func _ready() -> void:
 	health_bar.top_level = true
 	health_bar.max_value = max_health
 	health_bar.value = health
-	health_bar.visible = false
+	health_bar.visible = health < max_health  # a wounded crewmate shows it from the start
 	_type_clock = _rng.randf_range(word_pause_min, word_pause_max)
 
 
@@ -97,7 +98,11 @@ func _physics_process(delta: float) -> void:
 		if rescued:
 			var stop := 48.0 if close_follow else follow_distance
 			if d > stop:
-				var dir := FlowField.steer(self, global_position, player.global_position, body_width())
+				_following_now = true
+			elif d < stop - 40.0:
+				_following_now = false
+			if _following_now:
+				var dir := FlowField.steer_to_player(self, global_position, player.global_position, body_width())
 				move = dir * speed * (catch_up_factor if d > catch_up_distance else 1.0)
 			elif d < min_distance and d > 0.5 and not close_follow:
 				move = -to.normalized() * speed * 0.5
@@ -213,6 +218,15 @@ func take_damage(amount: float) -> void:
 	sprite.modulate = HURT
 	if health <= 0.0:
 		die()
+
+
+## Hearts the player picks up heal a following crewmate by the same amount.
+func heal(amount: float) -> void:
+	if not alive:
+		return
+	health = minf(health + amount, max_health)
+	health_bar.value = health
+	health_bar.visible = health < max_health
 
 
 func die() -> void:

@@ -1,7 +1,8 @@
 class_name Pickup
 extends Area2D
-## A collectable on the floor. Applies its effect to the player on contact,
-## raises the encounter event "pickup:<node name>", and disappears.
+## A collectable on the floor. Applies its effect to the player on contact (a heart
+## heals every crewmate travelling with the player by the same amount), raises the
+## encounter event "pickup:<node name>", and disappears.
 
 enum Kind { HEART, GRENADE }
 
@@ -37,6 +38,9 @@ func _on_body_entered(body: Node2D) -> void:
 	match kind:
 		Kind.HEART:
 			GameState.heal(amount)
+			for n in get_tree().get_nodes_in_group("npc"):
+				if n.get("alive") and n.get("rescued") and n.has_method("heal"):
+					n.heal(amount)
 			Sfx.play(HEART_SFX)
 		Kind.GRENADE:
 			GameState.add_grenades(int(amount))

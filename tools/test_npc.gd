@@ -221,6 +221,24 @@ func _build_steps() -> void:
 			_move_player(_npc.global_position + Vector2(20, 0)),
 		func(): return _npc.global_position.distance_to(_player.global_position) >= _npc.min_distance - 6.0, 240)
 
+	_step("a heart the player takes heals the following crewmate too", func():
+			_npc.health = 20.0
+			_npc.health_bar.value = 20.0
+			_npc.health_bar.visible = true
+			_gs.health = 50.0
+			var pk: Node2D = (load("res://pickups/Pickup.tscn") as PackedScene).instantiate()
+			pk.kind = 0
+			pk.amount = 25.0
+			pk.position = _player.global_position + Vector2(300, 0)
+			_scene.add_child(pk)
+			_move_player(pk.position),
+		func():
+			if _frames < 5:
+				return false
+			_expect(is_equal_approx(_npc.health, 45.0), "crewmate healed by the heart (%.0f)" % _npc.health)
+			_expect(_gs.health > 50.0, "player healed too (%.0f)" % _gs.health)
+			return true, 30)
+
 	_step("words chase the nearer of player and crewmate", func():
 			for w in _words():
 				w.queue_free()
@@ -237,6 +255,26 @@ func _build_steps() -> void:
 				return false
 			var w = ws[0]
 			_expect(w.global_position.distance_to(_npc.global_position) < 190.0, "the word moved toward the crewmate, not the far player (%.0f px from it)" % w.global_position.distance_to(_npc.global_position))
+			w.queue_free()
+			return true, 30)
+
+	_step("a word turns on whoever is shooting it", func():
+			for w in _words():
+				w.queue_free()
+			_move_player(_npc.global_position + Vector2(700, 0))
+			var w = _spawn("bite", _npc.global_position + Vector2(200, 0))
+			w.setup("bite", 120.0),
+		func():
+			var ws := _words()
+			if ws.is_empty():
+				return false
+			var w = ws[0]
+			if _frames == 2:
+				_expect(_player.get_node("Muzzle/Shooter").type_letter("b"), "player shoots the word near the crewmate")
+			if _frames < 25:
+				return false
+			var to_player: float = w.global_position.distance_to(_player.global_position)
+			_expect(to_player < 500.0 - 20.0, "the shot word heads for the player, not the crewmate (%.0f px from the player)" % to_player)
 			w.queue_free()
 			return true, 30)
 

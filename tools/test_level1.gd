@@ -286,7 +286,24 @@ func _build_steps() -> void:
 		var airlock = _scene.get_node("Doors/Airlock")
 		if n:
 			_expect(airlock.get_overlapping_bodies().has(n) or n.global_position.distance_to(airlock.global_position) < 160.0, "crewmate made it into the airlock (%.0f px from its centre)" % n.global_position.distance_to(airlock.global_position))
+			_expect(not _gs.companion.is_empty() and is_equal_approx(float(_gs.companion.get("max_health", 0)), 150.0), "companion carried over with its health (%s)" % str(_gs.companion))
 		return true)
+
+	_step("the companion arrives with the player in the next level", func():
+			root.remove_child(_scene)
+			_scene.free()
+			_scene = (load("res://levels/level1.tscn") as PackedScene).instantiate()
+			root.add_child(_scene)
+			_player = _scene.get_node("Player"),
+		func():
+			var c = _scene.get_node_or_null("NPCs/Companion")
+			if c == null:
+				return false
+			_expect(c.rescued, "arrives already following")
+			_expect(is_equal_approx(float(c.max_health), 150.0), "keeps its maximum health (%.0f)" % c.max_health)
+			_expect(c.global_position.distance_to(_player.global_position) < 200.0, "starts beside the player")
+			_expect(_scene.get_node_or_null("NPCs/Npc1") != null, "the level's own cornered crewmate is still there too")
+			return true, 30)
 
 	_step("navigation: a word in Storage's corner reaches the player up the corridor", func():
 			for w in _words():
@@ -306,7 +323,8 @@ func _build_steps() -> void:
 			return _nav_word.global_position.y < _cell(0, 30).y, 900)
 
 	_step("navigation: a three-cell-wide word takes the corridor centred, body intact", func():
-			_nav_word.queue_free()
+			if is_instance_valid(_nav_word):
+				_nav_word.queue_free()
 			_move_player(_cell(39, 28))
 			var spawner = _scene.get_node("WordSpawner")
 			_nav_word = spawner.spawn_at(_cell(55, 41), 1, 160.0)
@@ -322,7 +340,8 @@ func _build_steps() -> void:
 			return _nav_word.global_position.y < _cell(0, 30).y, 1200)
 
 	_step("navigation: a word too wide for the corridor does not enter it", func():
-			_nav_word.queue_free()
+			if is_instance_valid(_nav_word):
+				_nav_word.queue_free()
 			var spawner = _scene.get_node("WordSpawner")
 			_nav_word = spawner.spawn_at(_cell(39, 33), 1, 160.0)
 			_nav_word.setup("characteristically", 160.0)
@@ -333,8 +352,32 @@ func _build_steps() -> void:
 			_expect(_nav_word.global_position.y > _cell(0, 31).y - 40.0, "too-wide word stayed in the room (y=%.0f)" % _nav_word.global_position.y)
 			return true, 250)
 
+	_step("crewmate navigation: from Storage's corner it comes up the corridor to the player", func():
+			if is_instance_valid(_nav_word):
+				_nav_word.queue_free()
+			var n = _scene.get_node("NPCs/Npc1")
+			n.speed = 250.0
+			n.rescued = true
+			n.engage_range = 0.0
+			n.global_position = _cell(32, 32)
+			_move_player(_cell(39, 27)),
+		func():
+			var n = _scene.get_node("NPCs/Npc1")
+			return n.global_position.distance_to(_player.global_position) <= n.follow_distance + 6.0, 900)
+
+	_step("crewmate navigation: it settles without flicker", Callable(),
+		func():
+			var n = _scene.get_node("NPCs/Npc1")
+			if _frames < 60:
+				return false
+			_expect(n.velocity.length() < 1.0, "standing still at follow distance (speed %.0f)" % n.velocity.length())
+			n.speed = 0.0
+			n.global_position = _cell(6, 7)  # park it far away: words chase the nearest of player and crewmate
+			return true, 70)
+
 	_step("aim: a word half hidden behind the corridor wall is hit on its visible part", func():
-			_nav_word.queue_free()
+			if is_instance_valid(_nav_word):
+				_nav_word.queue_free()
 			_move_player(_cell(39, 27))
 			var spawner = _scene.get_node("WordSpawner")
 			_nav_word = spawner.spawn_at(Vector2(2480.0, _cell(0, 31).y), 1, 0.0)
@@ -354,7 +397,8 @@ func _build_steps() -> void:
 			return _nav_word.display.length() < _aim_len, 90)
 
 	_step("navigation: through a doorway into the Supply closet", func():
-			_nav_word.queue_free()
+			if is_instance_valid(_nav_word):
+				_nav_word.queue_free()
 			_move_player(_cell(23, 36))
 			var spawner = _scene.get_node("WordSpawner")
 			_nav_word = spawner.spawn_at(_cell(44, 40), 1, 160.0),

@@ -294,7 +294,7 @@ with random single objects: every obstacle is an intentional arrangement.
   with pauses), waits and fights in place until the player is in sight within
   `rescue_range` and no word is within `besieged_radius` of it, then follows at `follow_distance` without crowding closer than
   `min_distance`, steps away from nearby words, has health (bar over its head when
-  hurt) and dies. Options on the entity line: `health=`, `speed=`, `follow_distance=`,
+  hurt; hearts the player picks up heal it too) and dies. Options on the entity line: `health=`, `max_health=` (defaults to health), `speed=`, `follow_distance=`,
   `rescue_range=`, `engage_range=`, `rescued=true` (starts following). Events:
   `rescued:<Name>`, `died:<Name>`. `tools/test_npc.gd` covers it.
 - **Alarm** (`alarm = true`, `fx/alarm.gd`): red pulse plus a looping siren

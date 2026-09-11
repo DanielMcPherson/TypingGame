@@ -14,7 +14,7 @@ var _chasing := false
 
 
 func desired_velocity(word: CharacterBody2D, _delta: float) -> Vector2:
-	var player := FlowField.nearest_prey(word, word.global_position)
+	var player := FlowField.prey_for(word)
 	var home: Vector2 = word.get("home")
 	if not _chasing and player:
 		if word.get("was_hit") or player.global_position.distance_to(word.global_position) < aggro_distance:

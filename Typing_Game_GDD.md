@@ -332,9 +332,26 @@ astronaut, pale blue tint; gun and typing poses). Built as `npcs/Npc.tscn`:
   110 px, hurries when left more than 640 px behind, and steps away from
   words that come within 110 px. Speed 250 vs the player's 300.
 - Health 60, hurt flash and a small bar over its head when hurt; at zero it
-  collapses and `died:<Name>` fires. Words hurt it exactly as they hurt the
+  collapses and `died:<Name>` fires. Healed by the hearts the player picks up,
+  by the same amount as the player (7.5). Words hurt it exactly as they hurt the
   player (continuous contact damage; no special bite).
 - Level 1's surrounded, low-health crewmate is tuned from this base later.
+
+**Decided (2026-09-11):** a rescued companion follows from level to level
+until it is killed. It arrives beside the player at the start of the next
+level with the health it had, hearts keep healing it, and Try Again restores
+it to how it was when the level began. The results screen says nothing about
+it; keeping it alive to the end is its own achievement.
+
+**Open (2026-09-11):** How many crewmates exist in the game (a small named
+cast is the current leaning); whether their placements are fixed per level
+(leaning yes: the rescue setup is part of each level's design); whether more
+than one can follow at once (mechanically unlimited today; leaning one at a
+time, with a later crewmate on offer only if the earlier one died). Also to
+watch in play:
+whether the companion walks into words instead of around them when following
+the player out of a room; a local avoidance layer on top of the flow field is
+the fix if so.
 
 ------------------------------------------------------------------------
 
@@ -372,6 +389,13 @@ Auto-return to Standard when ammo depleted.
 ## 7.5 Health Pickup
 
 Restores health.
+
+**Decided (2026-09-11):** one health pickup, and it heals everyone travelling
+together: the player and every living, rescued crewmate gain the same amount.
+No companion-only medkits and no regeneration for either: anything that heals
+one and not the other cannot be justified in the world and needs explaining.
+Accepted side effect: a full-health player may grab a heart to heal the
+crewmate rather than save it for later.
 
 ## 7.6 Shield Pickup
 
@@ -488,9 +512,10 @@ along walls and corners, hand-placed props carry story beats, and floor signs
 ("AREA 03") name rooms as the artist's examples do. Furniture blocks movement
 and bullets like walls. See tools/README.md "Decoration".
 
-**Decided (2026-09-11):** words chase whoever is nearest, the player or a living
-crewmate: the flow field is seeded from all of them, and the straight chase
-picks the closest in view.
+**Decided (2026-09-11):** an unclaimed word chases whoever is nearest, the
+player or a living crewmate (the flow field is seeded from all of them). A word
+that is being shot turns on its shooter and stays on them while claimed, so the
+player cannot tag a word next to the crewmate and leave it to attack him.
 
 **Decided (2026-09-10):** Word movement uses a grid flow field toward the
 player (breadth-first over floor cells minus closed doors and furniture,

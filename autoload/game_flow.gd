@@ -38,6 +38,7 @@ func note_level(path: String) -> void:
 
 
 func restart_level() -> void:
+	GameState.companion = GameState.companion_at_level_start.duplicate()
 	start_level(current_level)
 
 
@@ -52,6 +53,8 @@ func next_level() -> void:
 
 func main_menu() -> void:
 	_ending = false
+	GameState.companion = {}
+	GameState.companion_at_level_start = {}
 	_go(MAIN_MENU)
 
 
@@ -61,8 +64,17 @@ func level_complete() -> void:
 		return
 	_ending = true
 	last_outcome = "complete"
+	GameState.companion = _living_companion()
 	level_completed.emit()
 	_go(RESULTS)
+
+
+## The rescued crewmate that made it through this level, to carry into the next.
+func _living_companion() -> Dictionary:
+	for n in get_tree().get_nodes_in_group("npc"):
+		if is_instance_valid(n) and n.get("alive") and n.get("rescued"):
+			return {"health": float(n.get("health")), "max_health": float(n.get("max_health"))}
+	return {}
 
 
 func _on_player_died() -> void:
