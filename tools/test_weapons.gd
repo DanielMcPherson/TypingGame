@@ -245,6 +245,70 @@ func _build_steps() -> void:
 			_expect(int(_gs.ammo[_gs.Weapon.FLAMETHROWER]) == 49, "no fuel spent")
 			return true, 180)
 
+	_step("rifle pickup: 20 bursts, rifle selected", func():
+			_shooter.release_all(0)
+			for w in _words():
+				w.queue_free()
+			var pk = (load("res://pickups/Pickup.tscn") as PackedScene).instantiate()
+			pk.kind = 4
+			pk.amount = 20.0
+			_scene.add_child(pk)
+			pk.global_position = _player.global_position,
+		func():
+			if _gs.weapon != _gs.Weapon.RIFLE:
+				return false
+			_expect(int(_gs.ammo[_gs.Weapon.RIFLE]) == 20, "20 bursts (got %d)" % int(_gs.ammo[_gs.Weapon.RIFLE]))
+			return true, 30)
+
+	_step("rifle: one key fires six separate red bullets at the nearest word only", func():
+			var spec = load("res://words/word_types.gd").resolve("grunt", {"speed": "0"})
+			_spawner.spawn_typed(Vector2(800, 540), spec, {"word": "administration"})
+			_spawner.spawn_typed(Vector2(1400, 540), spec, {"word": "apple"})  # also starts with 'a', farther
+			_fired.clear()
+			_gs.mistakes = 0,
+		func():
+			if _frames == 2:
+				_key(KEY_A)
+			if _frames < 3:
+				return false
+			var adm = _words().filter(func(w): return w.original == "administration")[0]
+			var apple = _words().filter(func(w): return w.original == "apple")[0]
+			_expect(adm.in_flight.size() == 6, "six bullets reserved on administration (got %d)" % adm.in_flight.size())
+			_expect(apple.in_flight.is_empty() and apple.claimed_by == null, "apple, farther away, is untouched")
+			var delays: Array = adm.in_flight.map(func(b): return b.start_delay)
+			_expect(delays == [0.0, 0.06, 0.12, 0.18, 0.24, 0.3], "bullets leave one after another (%s)" % str(delays))
+			for b in adm.in_flight:
+				_expect(String(b.get_node("Sprite2D").texture.resource_path).contains("laser_red"), "rifle bullets are the red laser")
+			_expect(_fired.size() == 1, "one shot sound per burst (%d)" % _fired.size())
+			_expect(adm.remaining() == "stration", "the next valid letter is the seventh ('%s' left)" % adm.remaining())
+			_expect(int(_gs.ammo[_gs.Weapon.RIFLE]) == 19, "one burst spent (%d left)" % int(_gs.ammo[_gs.Weapon.RIFLE]))
+			return true, 10)
+
+	_step("rifle: reflex-typing a letter the burst covers is swallowed; a wrong letter misfires", Callable(),
+		func():
+			if _frames == 1:
+				_key(KEY_D)  # second letter, already in flight
+				_expect(_gs.mistakes == 0, "reflex 'd' is not a mistake")
+				_expect(int(_gs.ammo[_gs.Weapon.RIFLE]) == 19, "and costs nothing")
+				_key(KEY_Q)
+				_expect(_gs.mistakes == 1, "'q' is a misfire")
+			return _frames >= 2, 10)
+
+	_step("rifle: the seventh letter fires the next burst; two more finish the word", Callable(),
+		func():
+			var adm := _words().filter(func(w): return w.original == "administration")
+			if _frames == 40:
+				_key(KEY_S)
+				_expect(int(_gs.ammo[_gs.Weapon.RIFLE]) == 18, "second burst spent (%d)" % int(_gs.ammo[_gs.Weapon.RIFLE]))
+			if _frames == 80 and not adm.is_empty():
+				_expect(adm[0].remaining() == "on", "two letters left ('%s')" % adm[0].remaining())
+				_key(KEY_O)
+				_expect(int(_gs.ammo[_gs.Weapon.RIFLE]) == 17, "third burst spent on two letters (%d)" % int(_gs.ammo[_gs.Weapon.RIFLE]))
+			if _frames < 90 or not adm.is_empty():
+				return false
+			_expect(_words().any(func(w): return w.original == "apple"), "apple still stands")
+			return true, 200)
+
 	_step("the crewmate's shooter never auto-aims and never spends ammo", func():
 			_spawner.spawn_typed(Vector2(800, 300), load("res://words/word_types.gd").resolve("grunt", {"speed": "0"}), {"word": "kelp"}),
 		func():

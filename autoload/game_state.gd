@@ -32,9 +32,9 @@ var grenades := 0
 ## Weapons (GDD 7): the standard gun has unlimited ammo; the others are unlocked by
 ## ammo pickups and carry their ammo across levels, as in the prototype. Auto-aim is
 ## the prototype's AutoAim: any key fires the correct next letter, one shot per key.
-enum Weapon { STANDARD, AUTO_AIM, FLAMETHROWER }
+enum Weapon { STANDARD, AUTO_AIM, FLAMETHROWER, RIFLE }
 var weapon: int = Weapon.STANDARD
-var ammo := {Weapon.AUTO_AIM: 0, Weapon.FLAMETHROWER: 0}
+var ammo := {Weapon.AUTO_AIM: 0, Weapon.FLAMETHROWER: 0, Weapon.RIFLE: 0}
 ## Set once a second weapon has ever been picked up; the HUD shows the weapon panel from then on.
 var weapons_seen := false
 ## Health lost during the level ("Damage" on the results screen).

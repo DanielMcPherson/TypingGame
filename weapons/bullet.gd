@@ -13,6 +13,9 @@ const WALL_MASK := 1
 @export var max_lifetime := 3.0
 ## Fireball (flamethrower): the word it completes explodes, taking its neighbours with it.
 @export var explode := false
+## Seconds to wait at the muzzle before flying: the bullets of a rifle burst are launched
+## together with rising delays so they leave, and land, one after another in order.
+@export var start_delay := 0.0
 
 var target: Node = null
 var shooter: Node = null
@@ -20,6 +23,7 @@ var letter := ""
 
 var _done := false
 var _age := 0.0
+var _delay_left := 0.0
 
 
 func launch(from: Vector2, p_target: Node, p_shooter: Node, p_letter: String) -> void:
@@ -27,6 +31,8 @@ func launch(from: Vector2, p_target: Node, p_shooter: Node, p_letter: String) ->
 	target = p_target
 	shooter = p_shooter
 	letter = p_letter
+	_delay_left = start_delay
+	visible = _delay_left <= 0.0
 	if target is Node2D:
 		rotation = ((target as Node2D).global_position - from).angle()
 
@@ -45,6 +51,11 @@ func _physics_process(delta: float) -> void:
 	if not is_instance_valid(target) or target.is_queued_for_deletion():
 		abort()
 		return
+	if _delay_left > 0.0:
+		_delay_left -= delta
+		if _delay_left > 0.0:
+			return
+		visible = true
 	_age += delta
 	if _age > max_lifetime:
 		_done = true

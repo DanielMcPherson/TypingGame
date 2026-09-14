@@ -21,7 +21,18 @@ const RELOAD_SFX := {
 	GameState.Weapon.STANDARD: preload("res://assets/sfx/weapon_reload_01.wav"),
 	GameState.Weapon.AUTO_AIM: preload("res://assets/sfx/weapon_reload_06.wav"),
 	GameState.Weapon.FLAMETHROWER: preload("res://assets/sfx/weapon_reload_09.wav"),
+	GameState.Weapon.RIFLE: preload("res://assets/sfx/weapon_reload_03.wav"),
 }
+## Prototype heavy blaster boom clips, one per rifle burst (the retro laser clips read as
+## a pew, not a rifle report).
+const RIFLE_SFX := [
+	preload("res://assets/sfx/rifle_boom_01.wav"), preload("res://assets/sfx/rifle_boom_02.wav"),
+	preload("res://assets/sfx/rifle_boom_03.wav"), preload("res://assets/sfx/rifle_boom_04.wav"),
+	preload("res://assets/sfx/rifle_boom_05.wav"), preload("res://assets/sfx/rifle_boom_06.wav"),
+	preload("res://assets/sfx/rifle_boom_07.wav"), preload("res://assets/sfx/rifle_boom_08.wav"),
+]
+## Laser sight length when there is no target to point at.
+const SIGHT_IDLE_LENGTH := 220.0
 ## Prototype fireball shot clips (blaster boom zap).
 const FLAME_SFX := [
 	preload("res://assets/sfx/blaster_zap_01.wav"), preload("res://assets/sfx/blaster_zap_02.wav"),
@@ -56,6 +67,7 @@ func _ready() -> void:
 	GameState.weapon_changed.connect(_on_weapon_changed)
 	_weapon_tips[GameState.Weapon.AUTO_AIM] = _make_orb_tip()
 	_weapon_tips[GameState.Weapon.FLAMETHROWER] = _make_flame_tip()
+	_weapon_tips[GameState.Weapon.RIFLE] = _make_sight_tip()
 	_show_weapon_tip(GameState.weapon)
 
 
@@ -68,6 +80,8 @@ func _physics_process(delta: float) -> void:
 	if _controls_enabled:
 		direction = Input.get_vector("move_left", "move_right", "move_up", "move_down").normalized()
 	var aim := _nearest_target()
+	if _weapon_tips.has(GameState.Weapon.RIFLE) and _weapon_tips[GameState.Weapon.RIFLE].visible:
+		_update_sight(aim)
 	if _panel:
 		rotation = (_panel.global_position + Vector2(0, -48) - global_position).angle()
 	elif aim:
@@ -108,6 +122,13 @@ func _unhandled_key_input(event: InputEvent) -> void:
 		# Flamethrower: normal typing with fireballs; the word charges the shot when it blows.
 		if shooter.type_flame(letter):
 			get_viewport().set_input_as_handled()
+		return
+	if GameState.weapon == GameState.Weapon.RIFLE and GameState.has_ammo(GameState.weapon):
+		# Rifle: a burst of six at one word per key; a reflex key for a letter the burst
+		# already covers is swallowed. One shot per burst.
+		if shooter.type_burst(letter) == 1:
+			GameState.use_shot()
+		get_viewport().set_input_as_handled()
 		return
 	if shooter.type_letter(letter):
 		get_viewport().set_input_as_handled()
@@ -216,6 +237,41 @@ func _make_flame_tip() -> AnimatedSprite2D:
 	return _make_tip("FlameTip", paths, 10.0, 0.6, Vector2(16, 5), PI / 2.0)
 
 
+## Rifle laser sight: a thin red line from the muzzle along the aim, ending in a dot on
+## the target (or a short way ahead). Drawn in code; no art needed.
+func _make_sight_tip() -> Node2D:
+	var sight := Node2D.new()
+	sight.name = "SightTip"
+	sight.position = Vector2(10, 3)  # from the barrel tip, on the barrel line
+	sight.z_index = 1
+	sight.visible = false
+	var line := Line2D.new()
+	line.name = "Line"
+	line.width = 2.0
+	line.default_color = Color(1.0, 0.2, 0.2, 0.7)
+	line.points = PackedVector2Array([Vector2.ZERO, Vector2(SIGHT_IDLE_LENGTH, 0)])
+	sight.add_child(line)
+	var dot := Line2D.new()
+	dot.name = "Dot"
+	dot.width = 6.0
+	dot.default_color = Color(1.0, 0.25, 0.25, 0.95)
+	dot.begin_cap_mode = Line2D.LINE_CAP_ROUND
+	dot.end_cap_mode = Line2D.LINE_CAP_ROUND
+	dot.points = PackedVector2Array([Vector2(SIGHT_IDLE_LENGTH - 1, 0), Vector2(SIGHT_IDLE_LENGTH, 0)])
+	sight.add_child(dot)
+	$Muzzle.add_child(sight)
+	return sight
+
+
+func _update_sight(aim: Node2D) -> void:
+	var sight: Node2D = _weapon_tips[GameState.Weapon.RIFLE]
+	var length := SIGHT_IDLE_LENGTH
+	if aim:
+		length = maxf(sight.global_position.distance_to(aim.global_position), 20.0)
+	(sight.get_node("Line") as Line2D).points = PackedVector2Array([Vector2.ZERO, Vector2(length, 0)])
+	(sight.get_node("Dot") as Line2D).points = PackedVector2Array([Vector2(length - 1, 0), Vector2(length, 0)])
+
+
 func _make_tip(tip_name: String, paths: Array[String], fps: float, tip_scale: float, pos: Vector2, rot: float) -> AnimatedSprite2D:
 	var frames := SpriteFrames.new()
 	frames.set_animation_speed("default", fps)
@@ -240,6 +296,8 @@ func _on_fired(_word: Node, _letter: String, _bullet: Node) -> void:
 		Sfx.play(AUTO_SFX[randi() % AUTO_SFX.size()], -10.0)
 	elif GameState.weapon == GameState.Weapon.FLAMETHROWER:
 		Sfx.play(FLAME_SFX[randi() % FLAME_SFX.size()], -10.0)
+	elif GameState.weapon == GameState.Weapon.RIFLE:
+		Sfx.play(RIFLE_SFX[randi() % RIFLE_SFX.size()], -9.0)
 	else:
 		shoot_sfx.play()
 	muzzle_flash.visible = true

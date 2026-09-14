@@ -26,7 +26,7 @@ added or replaced. Items marked TODO still need their origin confirmed.
   `LevelArt/DithArt/*/LICENSE`
 - **Player astronaut, UI glass panels, bars, icons** by Kenney
   (kenney.nl). CC0.
-- **Heart, grenade, laser (blue and green), tazer, flamethrower, fireball and
+- **Heart, grenade, laser (blue, green and red), tazer, flamethrower, sniper rifle, fireball and
   flame-tip frames, spinning orb, flash, smoke, electricity frames** carried over
   from the prototype. TODO: confirm each pack of origin (Kenney particle pack for
   smoke/flash is likely).

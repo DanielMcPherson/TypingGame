@@ -39,7 +39,7 @@ $G --path . --script res://tools/screenshot_scene.gd -- res://levels/tutorial.ts
   .  floor        ' ' wall     # + - |  also wall (the formatter draws a # outline)
   P  player       E  exit      D  door (walkable)    c  door-lock computer
   h  heart        g  grenade   a  auto-aim ammo (shots=100)   f  flamethrower ammo (shots=50)
-  t  spawn trigger      1-9 spawn group
+  r  rifle ammo (shots=20)     t  spawn trigger      1-9 spawn group
   H  hazard floor V  vent      G  grate floor        A-Z room corners (not P E D H V G)
 [end]
 [entities]  overflow lines: "<char> <name> <x> <y> [k=v]" or "exit_width Exit 2"
@@ -109,8 +109,8 @@ systems raise events with
 `get_tree().call_group("encounter_director", "fire_event", "pickup:Grenade1")`.
 
 Pickups: `h` (heart, +25 health), `g` (grenade, +1), `a` (auto-aim ammo, `shots=` on
-its `[entities]` line, default 100 as in the prototype) and `f` (flamethrower ammo,
-default 50) markers become
+its `[entities]` line, default 100 as in the prototype) `f` (flamethrower ammo,
+default 50) and `r` (rifle ammo, default 20) markers become
 `pickups/Pickup.tscn` instances under `Pickups/`, named per containing room
 (`Room3_Grenade1`, `Hallway_Heart1`; `Grenade1` outside every room), numbered in
 grid order; the `--debug` build lists them. Touching one applies it and raises
@@ -351,6 +351,13 @@ with random single objects: every obstacle is an intentional arrangement.
   fuel per completed word, charged when the word blows (a word finished with another
   weapon's bullet does not explode and costs nothing). Fireballs fly at 520 px/s
   (the prototype's fireball was slower than its laser in the same proportion).
+  **Rifle** (GDD 7.11, new; art is the prototype's unused sniper rifle and red laser):
+  one key fires a burst of six separate red bullets (`Shooter.type_burst`, 60 ms apart,
+  `Bullet.start_delay`) at ONE word, the nearest that takes the letter, removing six
+  letters; the next valid key is the letter after the burst. A key for a letter the burst
+  already covers is swallowed (no bullet, no mistake); a wrong letter misfires as usual.
+  One shot per burst whatever it removes, 20 per pickup. A code-drawn laser sight (line
+  and dot to the current target) shows on the gun while selected.
 - **Mini boss words** (`miniboss` in `words/types.cfg`, GDD 5.4): Russo One at 48 px;
   each letter shot off sheds a word of the type's `offspring` (fast_short) starting
   with that letter, next to the boss. Grenade-immune, no contact self-destruct, and

@@ -12,6 +12,12 @@ signal targets_changed(targets: Array[Node])
 @export var bullet_scene_auto: PackedScene = preload("res://weapons/BulletAutoAim.tscn")
 ## Bullet fired with the flamethrower (the prototype's fireball; explodes the word it completes).
 @export var bullet_scene_flame: PackedScene = preload("res://weapons/BulletFireball.tscn")
+## Bullet of a rifle burst (red laser).
+@export var bullet_scene_rifle: PackedScene = preload("res://weapons/BulletRifle.tscn")
+## Letters removed by one rifle burst.
+@export var burst_length := 6
+## Seconds between the bullets of a burst.
+@export var burst_spacing := 0.06
 ## Whether this shooter may take a word already claimed by another shooter.
 @export var can_steal := false
 ## Whether shots count toward the player's letters and mistakes (false for the NPC).
@@ -88,21 +94,86 @@ func type_flame(letter: String) -> bool:
 	return ok
 
 
-## Offer a letter. Returns true if at least one bullet was fired.
-func type_letter(letter: String) -> bool:
-	var cands := candidates()
+## Words among `cands` whose next letter is `letter`. Another shooter's word is taken
+## over only when nothing else takes the letter: a deliberate takeover, never a side
+## effect of starting a word of one's own.
+func _takers(letter: String, cands: Array[Node]) -> Array[Node]:
 	var takers: Array[Node] = []
 	for w in cands:
 		if w.peek_next(self) == letter:
 			takers.append(w)
-	# Another shooter's word is taken over only when nothing else takes the letter:
-	# a deliberate takeover, never a side effect of starting a word of one's own.
 	var own: Array[Node] = []
 	for w in takers:
 		if w.claimed_by == null or w.claimed_by == self:
 			own.append(w)
-	if not own.is_empty():
-		takers = own
+	return own if not own.is_empty() else takers
+
+
+func _misfire(letter: String) -> void:
+	if counts_for_stats:
+		GameState.record_mistake()
+	for w in targets:
+		if is_instance_valid(w):
+			w.penalize_mistake(mistake_speedup)
+	misfired.emit(letter)
+
+
+func _claim(w: Node) -> void:
+	if not targets.has(w):
+		targets.append(w)
+	if not w.released.is_connected(_on_word_released):
+		w.released.connect(_on_word_released)
+		w.destroyed.connect(_on_word_destroyed)
+
+
+## Rifle: one keystroke fires a burst of up to `burst_length` bullets at ONE word (the
+## nearest that takes the letter), each removing a letter, so the next valid key is the
+## letter after the burst. A key for a letter the burst already covers (the reflex of
+## typing on) is swallowed: no bullet, no mistake. Returns 1 fired, 0 swallowed,
+## -1 misfire; the caller spends one shot per burst.
+func type_burst(letter: String) -> int:
+	var cands := candidates()
+	var takers := _takers(letter, cands)
+	var target: Node = null
+	var best_d := INF
+	for w in takers:
+		var d: float = global_position.distance_squared_to((w as Node2D).global_position)
+		if d < best_d:
+			best_d = d
+			target = w
+	if target == null:
+		for w in targets:
+			if is_instance_valid(w):
+				for b in w.in_flight:
+					if is_instance_valid(b) and b.get("letter") == letter:
+						return 0
+		_misfire(letter)
+		return -1
+	var rem: String = target.remaining()
+	var n := mini(burst_length, rem.length())
+	_next_bullet_scene = bullet_scene_rifle
+	for i in n:
+		var bullet := _spawn_bullet(target, rem[i], i * burst_spacing)
+		target.reserve_letter(self, bullet)
+		if i == 0:
+			fired.emit(target, rem[i], bullet)
+	_next_bullet_scene = null
+	_claim(target)
+	# Claimed words that could not take this letter are dropped and restored; claimed
+	# words that could take it but were not the burst's target are left as they are.
+	for w in cands:
+		if targets.has(w) and w != target and w.peek_next(self) != letter and not w.remaining().is_empty():
+			w.restore_instantly()
+	if counts_for_stats:
+		GameState.record_letter()
+	targets_changed.emit(targets)
+	return 1
+
+
+## Offer a letter. Returns true if at least one bullet was fired.
+func type_letter(letter: String) -> bool:
+	var cands := candidates()
+	var takers := _takers(letter, cands)
 	var has_single := false
 	for w in takers:
 		if w.original.length() == 1:
@@ -114,22 +185,13 @@ func type_letter(letter: String) -> bool:
 				singles.append(w)
 		takers = singles
 	if takers.is_empty():
-		if counts_for_stats:
-			GameState.record_mistake()
-		for w in targets:
-			if is_instance_valid(w):
-				w.penalize_mistake(mistake_speedup)
-		misfired.emit(letter)
+		_misfire(letter)
 		return false
 	var first := true
 	for w in takers:
 		var bullet := _spawn_bullet(w, letter)
 		w.reserve_letter(self, bullet)
-		if not targets.has(w):
-			targets.append(w)
-		if not w.released.is_connected(_on_word_released):
-			w.released.connect(_on_word_released)
-			w.destroyed.connect(_on_word_destroyed)
+		_claim(w)
 		if first:
 			fired.emit(w, letter, bullet)
 			first = false
@@ -155,8 +217,9 @@ func release_all(reason: int) -> void:
 	targets_changed.emit(targets)
 
 
-func _spawn_bullet(word: Node, letter: String) -> Node:
+func _spawn_bullet(word: Node, letter: String, delay := 0.0) -> Node:
 	var bullet := (_next_bullet_scene if _next_bullet_scene else bullet_scene).instantiate()
+	bullet.set("start_delay", delay)
 	var container := get_tree().get_first_node_in_group("projectiles")
 	if container == null:
 		container = get_tree().current_scene if get_tree().current_scene else get_tree().root

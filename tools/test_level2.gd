@@ -205,6 +205,7 @@ func _build_steps() -> void:
 			var tazer = _scene.get_node_or_null("Pickups/Armory_AutoAim1")
 			_expect(tazer != null, "the auto-aim pickup sits in the arms store")
 			_expect(_scene.get_node_or_null("Pickups/Armory_Flamethrower1") != null, "so does the flamethrower")
+			_expect(_scene.get_node_or_null("Pickups/Armory_Rifle1") != null, "and the rifle")
 			if tazer:
 				_move_player(tazer.global_position)
 			return true, 40)
@@ -226,6 +227,16 @@ func _build_steps() -> void:
 			_expect(_gs.weapon == _gs.Weapon.FLAMETHROWER, "flamethrower is the current weapon")
 			_expect(int(_gs.ammo[_gs.Weapon.FLAMETHROWER]) == 50, "50 shots (got %d)" % int(_gs.ammo[_gs.Weapon.FLAMETHROWER]))
 			_expect(int(_gs.ammo[_gs.Weapon.AUTO_AIM]) == 100, "auto-aim ammo kept")
+			_move_player(_scene.get_node("Pickups/Armory_Rifle1").global_position)
+			return true, 30)
+
+	_step("rifle picked up: 20 bursts, now the current weapon", Callable(),
+		func():
+			if _scene.get_node_or_null("Pickups/Armory_Rifle1") != null:
+				return false
+			_expect(_gs.weapon == _gs.Weapon.RIFLE, "rifle is the current weapon")
+			_expect(int(_gs.ammo[_gs.Weapon.RIFLE]) == 20, "20 bursts (got %d)" % int(_gs.ammo[_gs.Weapon.RIFLE]))
+			_expect(_words_in("Armory.1").is_empty(), "no pickup but the grenade springs the ambush")
 			return true, 30)
 
 	_step("Armory: picking up the grenade springs four short words from the far ends of the room", func():

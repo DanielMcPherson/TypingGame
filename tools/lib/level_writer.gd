@@ -7,7 +7,7 @@ const LevelFile := preload("res://tools/lib/level_file.gd")
 
 const ENTITY_CHARS := {
 	"player": "P", "exit": "E", "door": "D", "doorlock": "c",
-	"heart": "h", "grenade": "g", "autoaim": "a", "flamethrower": "f", "trigger": "t", "npc": "n",
+	"heart": "h", "grenade": "g", "autoaim": "a", "flamethrower": "f", "rifle": "r", "trigger": "t", "npc": "n",
 }
 
 
@@ -113,7 +113,7 @@ static func write(level, walls: Dictionary, bounds: Rect2i, header: PackedString
 	out.append("")
 
 	out.append("[grid]")
-	out.append("# . floor   P player  E exit  D door  c computer  h heart  g grenade  a auto-aim ammo  f flamethrower ammo  t trigger  n NPC crewmate")
+	out.append("# . floor   P player  E exit  D door  c computer  h heart  g grenade  a auto-aim ammo  f flamethrower ammo  r rifle ammo  t trigger  n NPC crewmate")
 	out.append("# 1-9 spawn group  H/V/G hazard/vent/grate floor  v vent in a wall (words come out below)  A.. room corners")
 	out.append("# Everything that is not floor is wall; the # outline is only a drawing aid.")
 	for y in range(bounds.position.y, bounds.end.y):

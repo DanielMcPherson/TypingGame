@@ -454,6 +454,8 @@ Activate immediately on contact.
 
 ## 7.9 Word Killer (Possible)
 
+**Superseded (2026-09-14)** by the Rifle (7.11), a length-scaled version of this idea.
+
 -   Typing the first letter of a word destroys the whole word: either one
     shot that blows up the word, or a burst of bullets, one per letter.
 -   Limited shots.
@@ -465,6 +467,23 @@ Activate immediately on contact.
 
 -   Replaces current words with shorter ones
 -   New words unaffected
+
+## 7.11 Rifle
+
+**Decided (2026-09-14, built):** the restraint weapon. One keystroke fires a burst
+of six separate bullets, in rapid succession so it is plain what happened, at one
+word: the current target, else the nearest word starting with the typed letter.
+Six letters come off, so a short word dies in one key and a long one in two or
+three; the next valid key is the letter after the burst. Typing on by reflex is
+the mistake the weapon is built around, so a key for a letter the burst already
+covers is swallowed with no bullet and no penalty, while a letter matching nothing
+misfires as usual. One shot per burst whatever it removes (a burst on a three-letter
+word is the cost of the wrong target); 20 per pickup. Six letters off a mini boss
+means six offspring at once, which is intended: the boss has to be fully typed
+before its children can be, and the flamethrower answers the cloud. Art: the
+prototype's unused sniper rifle (pickup and HUD), its red laser bolt, its heavy
+blaster boom clips (one per burst; the retro laser clips sounded like a pew), and a
+code-drawn laser sight on the gun. First pickup: Level 2's Armory.
 
 ------------------------------------------------------------------------
 
