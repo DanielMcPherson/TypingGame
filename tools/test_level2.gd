@@ -149,7 +149,7 @@ func _build_steps() -> void:
 
 	_step("every other word is already in place, dormant, and nothing streams", Callable(), func():
 		var staged := _words().filter(func(w): return w.dormant)
-		_expect(staged.size() == 30, "30 staged words waiting in the rooms ahead (got %d)" % staged.size())
+		_expect(staged.size() == 31, "31 staged words waiting in the rooms ahead (got %d)" % staged.size())
 		for w in staged:
 			_expect(w.velocity == Vector2.ZERO, "dormant word %s does not move" % w.original)
 			_expect(w.global_position.x > 54 * CELL, "staged word %s is beyond the Arrival hall" % w.original)
@@ -197,14 +197,14 @@ func _build_steps() -> void:
 
 	_step("Armory: nothing there until the grenade is taken", func():
 			_clear(["Junction."])
-			_move_player(_cell(84, 21)),
+			_move_player(_cell(86, 21)),
 		func():
 			if _frames < 30:
 				return false
 			_expect(_words_in("Armory.1").is_empty(), "no Armory words before the pickup")
 			return true, 40)
 
-	_step("Armory: picking up the grenade springs four short words from the corners", func():
+	_step("Armory: picking up the grenade springs four short words from the far ends of the room", func():
 			_move_player(_scene.get_node("Pickups/Armory_Grenade1").global_position),
 		func():
 			var ws := _words_in("Armory.1")
@@ -216,8 +216,8 @@ func _build_steps() -> void:
 			for w in ws:
 				_expect(w.original.length() < 5, "short word, got '%s'" % w.original)
 				_expect(w.speed >= 75.0 and w.speed <= 110.0, "medium speed, got %.0f" % w.speed)
-				_expect(_in_rect(w, 82, 19, 90, 23), "word %s spawned inside the Armory" % w.original)
-				_expect(w.global_position.distance_to(_player.global_position) >= 2 * CELL, "word %s is not on top of the player" % w.original)
+				_expect(_in_rect(w, 82, 19, 96, 23), "word %s spawned inside the Armory" % w.original)
+				_expect(w.global_position.distance_to(_player.global_position) >= 5 * CELL, "word %s appears well away from the grenade (%.0f px)" % [w.original, w.global_position.distance_to(_player.global_position)])
 			return true, 60)
 
 	_step("Power: seven words already there, the blown generator among them", func():
@@ -229,6 +229,8 @@ func _build_steps() -> void:
 			var solids := _scene.get_node("Props/Solids").get_children()
 			_expect(solids.any(func(n): return String(n.name).begins_with("Power_") and n.get_meta("prop", "") == "generator_orange"), "generator_orange in Power")
 			_expect(_scene.get_node("Props/Decals").get_children().any(func(n): return n.get_meta("prop", "") == "explosionstain_on_floor_big"), "explosion stain on the Power floor")
+			var bosses := _words_in("Power.3")
+			_expect(bosses.size() == 1 and bosses[0].kind == "miniboss" and not bosses[0].dormant, "one mini boss awake in Power (got %d)" % bosses.size())
 			return true, 60)
 
 	_step("Airlock Bay: a swarm of nine single letters and nothing else", func():
@@ -276,6 +278,20 @@ func _build_steps() -> void:
 	_step("outcome", Callable(), func():
 		_expect(root.get_node("GameFlow").last_outcome == "complete", "level marked complete")
 		return true)
+
+	_step("props collide with what is drawn: the player can step past the generator's narrow base", func():
+			# The generator's footprint is 2x3 cells, but its base is drawn far narrower than
+			# that; the player standing just right of the footprint at its bottom row must be
+			# free to walk left toward the picture's real edge.
+			_move_player(Vector2(87 * CELL + 14.0, 40 * CELL + 46.0)),
+		func():
+			if _frames < 2:
+				return false
+			var body = _scene.get_node("Props/Solids").get_children().filter(func(n): return n.get_meta("cell", Vector2i(-1, -1)) == Vector2i(85, 38))
+			_expect(body.size() == 1 and body[0].get_node("CollisionShape2D").shape is ConvexPolygonShape2D, "the generator has an outline collider")
+			_expect(not _player.test_move(_player.global_transform, Vector2(-10.0, 0.0)), "the player can walk left from the footprint edge")
+			_expect(_player.test_move(_player.global_transform, Vector2(-80.0, 0.0)), "but not through the generator itself")
+			return true, 10)
 
 	_step("navigation: a ten-letter word above a Galley table reaches the player beside it", func():
 			for w in _words():

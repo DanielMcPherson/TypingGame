@@ -174,6 +174,39 @@ func _build_steps() -> void:
 		_expect(zoo.display == "zoo", "zoo display intact, got '%s'" % zoo.display)
 		return _proj.get_child_count() == 0)
 
+	_step("no accidental steal: an unclaimed word taking the letter leaves the NPC's word alone",
+		func():
+			var scene := load("res://words/Word.tscn") as PackedScene
+			var nut: Node2D = scene.instantiate()
+			nut.text = "nut"
+			nut.speed = 0.0
+			_scene.get_node("Words").add_child(nut)
+			nut.global_position = Vector2(1000, 700)
+			var net: Node2D = scene.instantiate()
+			net.text = "net"
+			net.speed = 0.0
+			_scene.get_node("Words").add_child(net)
+			net.global_position = Vector2(1300, 700)
+			var npc_shooter: Node = load("res://weapons/shooter.gd").new()
+			npc_shooter.can_steal = false
+			_scene.add_child(npc_shooter)
+			npc_shooter.global_position = Vector2(700, 700)
+			_expect(npc_shooter.type_letter("n"), "NPC shooter fires at the n words")
+			if net.claimed_by == npc_shooter:
+				net.release(0)  # leave it holding only nut
+			_expect(nut.claimed_by == npc_shooter, "nut is the NPC's word")
+			_expect(net.claimed_by == null, "net is free")
+			_expect(_shooter.targets.is_empty(), "player holds nothing before typing")
+			_expect(_shooter.type_letter("n"), "player types 'n'")
+			_expect(net.claimed_by == _shooter, "the player gets the free word")
+			_expect(nut.claimed_by == npc_shooter, "the NPC keeps nut")
+			_shooter.release_all(0)
+			npc_shooter.release_all(0)
+			nut.queue_free()
+			net.queue_free()
+			npc_shooter.queue_free(),
+		func(): return _proj.get_child_count() == 0, 120)
+
 	_step("steal: second shooter claims moon, player takes it over",
 		func():
 			_shooter2 = load("res://weapons/shooter.gd").new()

@@ -270,6 +270,15 @@ Destroyed when fully typed.
 OFL, `assets/fonts/russo_one.ttf`), a heavy blocky face that reads as a brute
 next to the standard Chakra Petch words.
 
+**Decided (2026-09-11, built):** as the prototype's BigWord: 48 px (standard words
+are 32), and every letter shot off sheds one short, fast standard word starting
+with that letter, flung out beside the boss with a camera shake. Grenades do not
+kill a mini boss and it never blows itself up on contact. Word type `miniboss`
+(`kind="miniboss"`, long, slow, `offspring="fast_short"`). **The NPC companion
+never targets a mini boss:** the player may want to clear the room before the
+boss starts shedding words, and the crewmate must not jump the gun. Level 2's
+Power room holds one as the sandbox. `tools/test_miniboss.gd`.
+
 ------------------------------------------------------------------------
 
 ## 5.5 Shooter Word
@@ -323,7 +332,11 @@ NPC continues fighting during panel use.
 astronaut, pale blue tint; gun and typing poses). Built as `npcs/Npc.tscn`:
 - Types at the nearest word within 720 px that it may claim; the Shooter
   cannot steal, so it never touches the player's word, and the player typing
-  into its word takes it over (bullets abort, prefix kept). No mistakes; pace
+  into its word takes it over (bullets abort, prefix kept). **Decided
+  (2026-09-11):** the takeover happens only when no free word (or word of the
+  player's own) takes the letter, so starting a new word never steals the
+  crewmate's word by accident and wipes its progress; typing the crewmate's
+  word when it is the only match still takes it over deliberately. No mistakes; pace
   0.22-0.45 s per letter, 0.7-1.6 s pause after a word, an occasional
   hesitation. Its letters do not count in the player's statistics.
 - Waits where it is found and fights in place until the player is in sight
@@ -510,7 +523,9 @@ and a total, which is how gauntlet hallways are written. See `tools/README.md`.
 (lab, quarters, cargo, corridor, wreck) scatter DithArt props deterministically
 along walls and corners, hand-placed props carry story beats, and floor signs
 ("AREA 03") name rooms as the artist's examples do. Furniture blocks movement
-and bullets like walls. See tools/README.md "Decoration".
+and bullets like walls, and collides exactly with what is drawn (2026-09-11:
+outline colliders mined from the sprites, after a generator's footprint blocked
+the player well clear of its picture). See tools/README.md "Decoration".
 
 **Decided (2026-09-11):** an unclaimed word chases whoever is nearest, the
 player or a living crewmate (the flow field is seeded from all of them). A word
@@ -590,9 +605,10 @@ never spawns a text that is already alive in the level.
 counter, lounge sets, tables against the walls, lockers; four long and two medium
 words) -> down to **Hydroponics** (green planters, vats, a rack; four long and two
 medium, heart in the corner) -> **Junction** hallway (two long words waiting) with
-a side branch up to the **Armory** (weapon crates, lockers; a grenade in the middle,
-and taking it springs four short medium-speed words from the corners, the
-prototype's bonus room) -> down into **Power** ("AREA 04": generators, one blown;
+a side branch up to the **Armory** (a wide arms store, 15x5: weapon crates, lockers;
+a grenade in the middle, and taking it springs four short medium-speed words from
+the far ends of the room, six cells away, so the player has a few seconds to start
+typing before the first one arrives; the prototype's bonus room) -> down into **Power** ("AREA 04": generators, one blown;
 four long and three medium) -> the small **Airlock Bay** (14x9: a swarm of nine
 single letters, medium speed, between the player and the door-lock console; they
 do not keep coming) -> airlock and the hallway beyond.

@@ -127,12 +127,27 @@ func rebuild_walkable() -> void:
 	if solids:
 		for body in solids.get_children():
 			var cs := body.get_node_or_null("CollisionShape2D") as CollisionShape2D
-			if cs == null or not (cs.shape is RectangleShape2D):
+			if cs == null:
 				continue
-			var half: Vector2 = (cs.shape as RectangleShape2D).size * 0.5
 			var pos: Vector2 = (body as Node2D).global_position
-			var lo := cell_of(pos - half + Vector2.ONE * 4.0)
-			var hi := cell_of(pos + half - Vector2.ONE * 4.0)
+			var lo: Vector2i
+			var hi: Vector2i
+			if cs.shape is RectangleShape2D:
+				var half: Vector2 = (cs.shape as RectangleShape2D).size * 0.5
+				lo = cell_of(pos - half + Vector2.ONE * 4.0)
+				hi = cell_of(pos + half - Vector2.ONE * 4.0)
+			elif cs.shape is ConvexPolygonShape2D:
+				# Block every cell the outline reaches into (its bounding box).
+				var pts: PackedVector2Array = (cs.shape as ConvexPolygonShape2D).points
+				if pts.is_empty():
+					continue
+				var r := Rect2(pts[0], Vector2.ZERO)
+				for q in pts:
+					r = r.expand(q)
+				lo = cell_of(pos + r.position + Vector2.ONE * 4.0)
+				hi = cell_of(pos + r.end - Vector2.ONE * 4.0)
+			else:
+				continue
 			for y in range(lo.y, hi.y + 1):
 				for x in range(lo.x, hi.x + 1):
 					walkable.erase(Vector2i(x, y))
@@ -200,8 +215,8 @@ func _physics_process(delta: float) -> void:
 
 ## Breadth-first distances from every attractor cell (player and crewmates) at once,
 ## one field per width class: class k only expands through cells with clearance >= k.
-## Every cell from which a body of that class touches the attractor (within k cells
-## sideways and one row) is a goal, so words come as close as they fit even when the
+## Every cell on the attractor's row from which a body of that class touches it and
+## fits is a goal, so words come as close as they fit even when the
 ## attractor stands against a wall. A word following the field therefore reaches
 ## whoever is nearest by path.
 func _compute(starts: Array[Vector2i]) -> void:
@@ -219,14 +234,14 @@ func _bfs(starts: Array[Vector2i], k: int) -> Dictionary:
 				if walkable.has(s + d):
 					s = s + d
 					break
-		if walkable.has(s) and not seeds.has(s):
-			seeds.append(s)
-		# Cells from which a body of class k overlaps the start cell.
-		for dy in range(-1, 2):
-			for dx in range(-k, k + 1):
-				var g := s + Vector2i(dx, dy)
-				if walkable.has(g) and int(clearance.get(g, 0)) >= k and not seeds.has(g):
-					seeds.append(g)
+		# Goals: the cells on the start's row from which a body of class k overlaps the
+		# start cell and fits (a word is under a cell tall, so a row above or below does
+		# not touch). The start cell itself counts only if the body fits there, or the
+		# field would pull a wide word into a cell it wedges in.
+		for dx in range(-k, k + 1):
+			var g := s + Vector2i(dx, 0)
+			if walkable.has(g) and int(clearance.get(g, 0)) >= k and not seeds.has(g):
+				seeds.append(g)
 	var dist := {}
 	var queue: Array[Vector2i] = []
 	for s in seeds:

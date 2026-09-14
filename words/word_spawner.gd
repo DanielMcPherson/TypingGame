@@ -29,7 +29,7 @@ func spawn_typed(global_pos: Vector2, spec: Dictionary, extra: Dictionary = {}) 
 	while recent_starts.size() > RECENT:
 		recent_starts.pop_front()
 	var kind := str(spec.get("kind", "standard"))
-	if kind != "standard":
+	if kind != "standard" and kind != "miniboss":
 		push_warning("WordSpawner: kind '%s' not implemented yet, spawning a standard word" % kind)
 	var w: Word = word_scene.instantiate()
 	var parent := get_tree().get_first_node_in_group("words_layer")
@@ -39,8 +39,48 @@ func spawn_typed(global_pos: Vector2, spec: Dictionary, extra: Dictionary = {}) 
 	w.global_position = global_pos
 	w.setup(text, WordTypes.roll_speed(spec, rng))
 	w.group = str(extra.get("group", ""))
+	if kind == "miniboss":
+		w.make_miniboss(str(spec.get("offspring", "fast_short")))
 	_apply_behaviour(w, spec, extra)
 	return w
+
+
+## A mini boss word sheds a standard word for every letter shot off it: a word of the
+## boss's `offspring` type starting with that letter. As in the prototype's BigWord it
+## pops out of the end of the boss word that faces the shooter, clear of the boss's
+## body so it can be read, and is knocked toward the shooter.
+func spawn_offspring(boss: Word, letter: String, travel: Vector2) -> Word:
+	var spec := WordTypes.resolve(boss.offspring_type)
+	var text := WordList.pick_starting_with(letter, WordTypes.bucket(spec), rng, _alive_texts())
+	# The bullet travelled from the shooter into the boss; the near end is against its travel.
+	var end := -signf(travel.x) if absf(travel.x) > 0.2 else (1.0 if rng.randf() < 0.5 else -1.0)
+	var w := spawn_typed(boss.global_position, spec, {"word": text, "group": boss.group})
+	var reach := boss.body_width() * 0.5 + w.body_width() * 0.5 + 12.0
+	# Never inside a wall or furniture: try the near end, the far end, then the boss itself.
+	var spot := boss.global_position
+	for candidate in [boss.global_position + Vector2(end * reach, 0.0), boss.global_position - Vector2(end * reach, 0.0)]:
+		if _is_free(boss, candidate, w.body_width(), 40.0):
+			spot = candidate
+			break
+	w.global_position = spot
+	w.home = w.global_position
+	w.apply_knockback(-travel.normalized() if travel != Vector2.ZERO else Vector2(end, 0.0))
+	get_tree().call_group("level_camera", "shake", 0.2, 3.0)
+	return w
+
+
+## True when a body of the given size at `pos` overlaps nothing on the World layer.
+func _is_free(from: Node2D, pos: Vector2, width: float, height: float) -> bool:
+	var space := from.get_world_2d().direct_space_state
+	if space == null:
+		return true
+	var rect := RectangleShape2D.new()
+	rect.size = Vector2(width, height)
+	var q := PhysicsShapeQueryParameters2D.new()
+	q.shape = rect
+	q.transform = Transform2D(0.0, pos)
+	q.collision_mask = 1
+	return space.intersect_shape(q, 1).is_empty()
 
 
 ## Texts of every word alive in the level, so the same word is never spawned twice at once.

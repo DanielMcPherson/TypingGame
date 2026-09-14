@@ -109,19 +109,29 @@ func _run() -> int:
 	return 0
 
 
-## Words are as wide as their text: a spawn marker with fewer than two free cells on
-## either side spawns long words inside the wall or the furniture next to it.
+## Words are as wide as their text: a marker whose group spawns medium or long words
+## needs two free cells on either side (short and single-letter words one), or the
+## words spawn inside the wall or the furniture next to it.
 func _marker_clearance_warnings(level, solids: Dictionary) -> PackedStringArray:
 	var out := PackedStringArray()
+	var types = load("res://words/word_types.gd")
 	for e in level.entities:
 		if e.type != "spawn":
 			continue
+		var length := "any"
+		for r in level.rooms:
+			if r.rect.has_point(e.cell):
+				for sp in level.spawns + level.streams:
+					if sp.room == r.name and int(sp.group) == int(e.wave):
+						length = str(types.resolve(str(sp.type), sp.options, level.local_types).get("length", "any"))
+				break
+		var need := 1 if length in ["short", "single"] else 2
 		var free := 0
-		while free < 2 and level.is_floor(e.cell + Vector2i(free + 1, 0)) and not solids.has(e.cell + Vector2i(free + 1, 0)) \
+		while free < need and level.is_floor(e.cell + Vector2i(free + 1, 0)) and not solids.has(e.cell + Vector2i(free + 1, 0)) \
 				and level.is_floor(e.cell - Vector2i(free + 1, 0)) and not solids.has(e.cell - Vector2i(free + 1, 0)):
 			free += 1
-		if free < 2:
-			out.append("spawn marker %s at %s has only %d free cell(s) to each side; long words will not fit there" % [e.name, str(e.cell), free])
+		if free < need:
+			out.append("spawn marker %s at %s has only %d free cell(s) to each side; its %s words will not fit there" % [e.name, str(e.cell), free, length])
 	return out
 
 

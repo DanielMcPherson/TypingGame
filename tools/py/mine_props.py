@@ -182,6 +182,48 @@ def kind_for(pid, size):
     return "solid"
 
 
+def opaque_hull(paths):
+    """Convex hull (source px, image coordinates) and bounding box of the opaque pixels
+    across all frames of a prop, so its collider can match what is drawn. Alpha > 40
+    counts as opaque; the hull runs along pixel edges."""
+    pts = set()
+    bbox = None
+    for path in paths:
+        im = Image.open(os.path.join(ROOT, path[len("res://"):])).convert("RGBA")
+        a = im.split()[3].point(lambda v: 255 if v > 40 else 0)
+        bb = a.getbbox()
+        if bb is None:
+            continue
+        bbox = bb if bbox is None else (min(bbox[0], bb[0]), min(bbox[1], bb[1]), max(bbox[2], bb[2]), max(bbox[3], bb[3]))
+        w, h = a.size
+        px = a.load()
+        for y in range(h):
+            row = [x for x in range(w) if px[x, y]]
+            if row:
+                for x in (row[0], row[-1] + 1):
+                    pts.add((x, y))
+                    pts.add((x, y + 1))
+    if not pts:
+        return None, None
+    pts = sorted(pts)
+
+    def cross(o, a, b):
+        return (a[0] - o[0]) * (b[1] - o[1]) - (a[1] - o[1]) * (b[0] - o[0])
+
+    lower = []
+    for q in pts:
+        while len(lower) >= 2 and cross(lower[-2], lower[-1], q) <= 0:
+            lower.pop()
+        lower.append(q)
+    upper = []
+    for q in reversed(pts):
+        while len(upper) >= 2 and cross(upper[-2], upper[-1], q) <= 0:
+            upper.pop()
+        upper.append(q)
+    hull = lower[:-1] + upper[:-1]
+    return [list(q) for q in hull], list(bbox)
+
+
 def main():
     args = sys.argv[1:]
     sheet_out = args[args.index("--sheet") + 1] if "--sheet" in args else None
@@ -233,6 +275,12 @@ def main():
             p[k] = v
         if pid in PICKUP_LIKE:
             p["pickup_like"] = True
+        if p["kind"] == "solid":
+            frames = [f for fr in p["variants"].values() for f in fr]
+            hull, bounds = opaque_hull(frames)
+            if hull:
+                p["hull"] = hull
+                p["bounds"] = bounds
     out = {"cell_px": CELL_PX, "scale": 64 // CELL_PX, "props": props}
     os.makedirs(os.path.dirname(os.path.join(ROOT, OUT)), exist_ok=True)
     with open(os.path.join(ROOT, OUT), "w") as f:

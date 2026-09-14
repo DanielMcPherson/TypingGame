@@ -125,7 +125,7 @@ func use_grenade() -> bool:
 	get_parent().add_child(blast)
 	blast.global_position = global_position
 	for w in get_tree().get_nodes_in_group("words"):
-		if is_instance_valid(w) and w.global_position.distance_to(global_position) <= grenade_radius:
+		if is_instance_valid(w) and not w.get("grenade_immune") and w.global_position.distance_to(global_position) <= grenade_radius:
 			GameState.add_score(GameState.SCORE_WORD)
 			GameState.record_word()
 			w.die(self)

@@ -175,12 +175,13 @@ func _process(delta: float) -> void:
 
 
 ## Nearest word in range this shooter may claim (never one the player holds) and can
-## actually hit: a word behind a wall or a closed door is ignored.
+## actually hit: a word behind a wall or a closed door is ignored. Never a mini boss:
+## shooting one spawns more words, and when that starts is the player's call.
 func _pick_target() -> Node:
 	var best: Node = null
 	var best_d := engage_range
 	for w in get_tree().get_nodes_in_group("words"):
-		if not is_instance_valid(w) or w.is_queued_for_deletion() or w.get("dormant"):
+		if not is_instance_valid(w) or w.is_queued_for_deletion() or w.get("dormant") or w.get("kind") == "miniboss":
 			continue
 		if not w.can_be_claimed_by(shooter) or w.peek_next(shooter).is_empty() or not _can_hit(w):
 			continue

@@ -26,7 +26,16 @@ signal destroyed(word: Word, killer: Node)
 @export var hurtbox_margin := 6.0
 var _stuck_time := 0.0
 var _nudge_left := 0.0
+## Seconds spent wedged without progress; past STUCK_RESCUE_AFTER the word is moved to
+## the nearest cell it fits in (a word inside furniture or a wall can never push out).
+var _wedged_total := 0.0
+const STUCK_RESCUE_AFTER := 1.5
 @export var font_size := 32
+## Mini boss words (GDD 5.4): a heavier face, half again as big, and one standard word
+## shed for every letter shot off; grenades do not kill them and they never blow
+## themselves up on contact.
+const MINIBOSS_FONT := preload("res://assets/fonts/russo_one.ttf")
+@export var miniboss_font_size := 48
 @export var color_normal := Color.WHITE
 @export var color_targeted := Color(1.0, 0.1, 0.3)
 
@@ -43,6 +52,11 @@ const DEATH_VOLUME_DB := -6.0
 
 var original := ""
 var display := ""
+## "standard" or "miniboss" (WordTypes `kind`).
+var kind := "standard"
+## Type of the words a mini boss sheds per hit (WordTypes name).
+var offspring_type := "fast_short"
+var grenade_immune := false
 ## Spawn position; guard words wander around it.
 var home := Vector2.ZERO
 ## Set once any bullet has landed; patrol/guard words switch to chasing.
@@ -120,6 +134,21 @@ func setup(word_text: String, move_speed: float) -> void:
 	_spawn_animation()
 
 
+## Turn this word into a mini boss: Russo One at miniboss_font_size, body refitted,
+## sheds one `offspring` word per letter removed, immune to grenades and to its own
+## contact explosion (the prototype's BigWord).
+func make_miniboss(offspring := "fast_short") -> void:
+	kind = "miniboss"
+	offspring_type = offspring
+	grenade_immune = true
+	label.label_settings.font = MINIBOSS_FONT
+	label.label_settings.font_size = miniboss_font_size
+	label.text = original
+	_height = label.get_minimum_size().y
+	_refit()
+	_spawn_animation()
+
+
 ## Scale in from nothing, as in the prototype's Spawn animation (visual only; the
 ## collision shape is never scaled).
 func _spawn_animation() -> void:
@@ -187,6 +216,11 @@ func apply_hit(bullet: Node) -> void:
 		apply_knockback(travel)
 		ImpactSmoke.spawn(get_parent(), (bullet as Node2D).global_position + travel * 12.0)
 	letter_removed.emit(self, letter, display)
+	if kind == "miniboss":
+		var spawner := get_tree().get_first_node_in_group("word_spawner")
+		if spawner:
+			var travel := Vector2.RIGHT.rotated((bullet as Node2D).rotation) if bullet is Node2D else Vector2.DOWN
+			spawner.spawn_offspring(self, letter, travel)
 	GameState.add_score(GameState.SCORE_LETTER)
 	if display.is_empty():
 		GameState.add_score(GameState.SCORE_WORD)
@@ -388,11 +422,22 @@ func _physics_process(delta: float) -> void:
 	move_and_slide()
 	if desired.length() > 1.0 and get_real_velocity().length() < desired.length() * 0.2:
 		_stuck_time += delta
+		_wedged_total += delta
 		if _stuck_time > 0.35 and _nudge_left <= 0.0:
 			_nudge_left = 0.3
 			_stuck_time = 0.0
+		if _wedged_total > STUCK_RESCUE_AFTER:
+			_wedged_total = 0.0
+			# Only a body inside wall or furniture geometry gets moved; a word queued
+			# behind another word or pressed against the player is simply waiting.
+			var field := FlowField.find(self)
+			if field and _embedded_in_world():
+				var centre := field.nearest_passable_centre(global_position, body_width())
+				if centre != global_position:
+					global_position = centre
 	else:
 		_stuck_time = 0.0
+		_wedged_total = 0.0
 	for p in _touching:
 		if is_instance_valid(p) and p.has_method("take_damage"):
 			p.take_damage(contact_dps * delta)
@@ -406,7 +451,7 @@ func _physics_process(delta: float) -> void:
 func _on_hurtbox_body_entered(body: Node2D) -> void:
 	if (body.is_in_group("player") or body.is_in_group("npc")) and not _touching.has(body):
 		_touching.append(body)
-		if explode_timer.is_stopped():
+		if explode_timer.is_stopped() and kind != "miniboss":
 			explode_timer.start(explode_after)
 
 
@@ -435,6 +480,21 @@ func _on_regrow_timeout() -> void:
 		_refit()
 	if display.length() < original.length():
 		regrow_timer.start(regrow_interval)
+
+
+## True when this body's rectangle overlaps something on the World layer (walls, doors,
+## furniture), which move_and_slide can never recover from on its own.
+func _embedded_in_world() -> bool:
+	var space := get_world_2d().direct_space_state
+	if space == null or _body_shape == null:
+		return false
+	var rect := RectangleShape2D.new()
+	rect.size = _body_shape.size - Vector2.ONE * 4.0
+	var q := PhysicsShapeQueryParameters2D.new()
+	q.shape = rect
+	q.transform = global_transform
+	q.collision_mask = 1
+	return not space.intersect_shape(q, 1).is_empty()
 
 
 # --- presentation -----------------------------------------------------------

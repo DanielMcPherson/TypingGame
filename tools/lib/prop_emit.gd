@@ -98,9 +98,22 @@ func emit(root: Node2D, placements: Array, catalog, seed_value: int) -> Node2D:
 			body.position = centre
 			var cs := CollisionShape2D.new()
 			cs.name = "CollisionShape2D"
-			var shape := RectangleShape2D.new()
-			shape.size = footprint.size - Vector2.ONE * 6.0
-			cs.shape = shape
+			var hull: PackedVector2Array = catalog.hull(id)
+			if pieces.size() == 1 and hull.size() >= 3:
+				# Collide with what is drawn, not the whole footprint: the sprite's convex
+				# outline, placed where the sprite is drawn relative to the body.
+				var img_size := Vector2(catalog.size(id)) * CELL
+				var top_left: Vector2 = pieces[0].pos - centre - img_size * 0.5
+				var poly := ConvexPolygonShape2D.new()
+				var pts := PackedVector2Array()
+				for q in hull:
+					pts.append(top_left + q * scale)
+				poly.points = pts
+				cs.shape = poly
+			else:
+				var shape := RectangleShape2D.new()
+				shape.size = footprint.size - Vector2.ONE * 6.0
+				cs.shape = shape
 			body.add_child(cs)
 			node = body
 		else:

@@ -38,13 +38,16 @@ func _physics_process(_d: float) -> bool:
 		return false
 	_frames += 1
 	var p: Vector2 = _word.global_position
-	if _frames % 60 == 0:
+	if _frames % 30 == 0:
 		var field = _scene.get_node("FlowField")
 		var c = Vector2i((p / 64.0).floor())
 		print("  f%4d pos %s cell %s dist %.0f vel %s los %s desired %s" % [_frames, str(p.round()), str(c), p.distance_to(_player.global_position), str(_word.velocity.round()), str(field.has_line_of_sight(p, _player.global_position, _word.body_width())), str(field.direction_at(p, _word.body_width()).snapped(Vector2(0.01, 0.01)))])
-	if p.distance_to(_player.global_position) < 70.0:
-		print("REACHED in %d frames" % _frames)
+	var gs = root.get_node("GameState")
+	if gs.health < 100.0:
+		print("CONTACT in %d frames at %s (dist %.0f)" % [_frames, str(p.round()), p.distance_to(_player.global_position)])
 		quit(0)
+	if _frames % 60 == 0 and p.distance_to(_player.global_position) < 90.0:
+		print("  near but no contact: touching=%s hurt=%s" % [str(_word._touching.size()), str(_word.hurtbox.monitoring)])
 	elif _frames >= _max:
 		print("STUCK: dist %.0f (started %.0f)" % [p.distance_to(_player.global_position), _start_dist])
 		quit(1)

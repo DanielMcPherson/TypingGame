@@ -150,16 +150,16 @@ func _build_steps() -> void:
 				w.queue_free()
 			_npc.target = null
 			_spawn("box", Vector2(1300, 300))
-			_spawn("fox", Vector2(1450, 500))
+			_spawn("fin", Vector2(1450, 500))
 			_move_player(Vector2(700, 540)),  # both words stay on screen (off-screen words release)
 		func():
 			if _frames == 2:
-				# The player claims "fox" (nearest to the NPC) first; a frame late so the camera has moved.
-				_expect(_player.get_node("Muzzle/Shooter").type_letter("f"), "player fires at fox")
+				# The player claims "fin" (nearest to the NPC) first; a frame late so the camera has moved.
+				_expect(_player.get_node("Muzzle/Shooter").type_letter("f"), "player fires at fin")
 			if _frames < 3 or _npc.target == null:
 				return false
 			_expect(String(_npc.target.original) == "box", "NPC took the free word, not the player's (got %s)" % _npc.target.original)
-			var fox = _words().filter(func(w): return w.original == "fox")
+			var fox = _words().filter(func(w): return w.original == "fin")
 			if _npc.target.claimed_by == _npc.shooter and not fox.is_empty():
 				_expect(_npc.target.label.label_settings.font_color == _npc.shooter.target_color, "NPC's word wears the companion colour")
 				_expect(fox[0].label.label_settings.font_color == _player.get_node("Muzzle/Shooter").target_color, "player's word is red")
@@ -175,7 +175,7 @@ func _build_steps() -> void:
 				return false  # wait until the NPC has landed at least one letter
 			var prefix: String = w.display
 			var ps = _player.get_node("Muzzle/Shooter")
-			ps.release_all(0)  # ESC: drop "fox" first; typing off-target while holding a word is a misfire by rule
+			ps.release_all(0)  # ESC: drop "fin" first; typing off-target while holding a word is a misfire by rule
 			_expect(ps.type_letter(w.peek_next(ps)), "player types into box")
 			_expect(w.claimed_by == _player.get_node("Muzzle/Shooter"), "box now belongs to the player")
 			_expect(w.display == prefix, "typed prefix kept on steal")

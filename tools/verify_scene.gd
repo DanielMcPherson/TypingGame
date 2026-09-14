@@ -97,12 +97,19 @@ func _run() -> int:
 				if group == solids:
 					var body := p as StaticBody2D
 					var cs := p.get_node_or_null("CollisionShape2D") as CollisionShape2D
-					if body == null or cs == null or not (cs.shape is RectangleShape2D):
-						failures.append("solid prop %s has no rectangle body" % p.name)
+					if body == null or cs == null or not (cs.shape is RectangleShape2D or cs.shape is ConvexPolygonShape2D):
+						failures.append("solid prop %s has no rectangle or polygon body" % p.name)
 						continue
 					if body.collision_layer != 1:
 						failures.append("solid prop %s is not on the World layer" % p.name)
-					solid_rects.append(Rect2(p.position - cs.shape.size * 0.5, cs.shape.size))
+					if cs.shape is RectangleShape2D:
+						solid_rects.append(Rect2(p.position - cs.shape.size * 0.5, cs.shape.size))
+					else:
+						var pts: PackedVector2Array = (cs.shape as ConvexPolygonShape2D).points
+						var r := Rect2(p.position + pts[0], Vector2.ZERO)
+						for q in pts:
+							r = r.expand(p.position + q)
+						solid_rects.append(r)
 		# Nothing that must be reachable may sit inside furniture.
 		var points := {}
 		if player:

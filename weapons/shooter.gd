@@ -55,6 +55,14 @@ func type_letter(letter: String) -> bool:
 	for w in cands:
 		if w.peek_next(self) == letter:
 			takers.append(w)
+	# Another shooter's word is taken over only when nothing else takes the letter:
+	# a deliberate takeover, never a side effect of starting a word of one's own.
+	var own: Array[Node] = []
+	for w in takers:
+		if w.claimed_by == null or w.claimed_by == self:
+			own.append(w)
+	if not own.is_empty():
+		takers = own
 	var has_single := false
 	for w in takers:
 		if w.original.length() == 1:

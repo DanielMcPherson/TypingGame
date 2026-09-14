@@ -49,6 +49,14 @@ func footprint(id: String) -> Vector2i:
 	return Vector2i(int(s[0]), int(s[1]))
 
 
+## Convex outline of the drawn pixels (source px, image coordinates; empty when unknown).
+func hull(id: String) -> PackedVector2Array:
+	var out := PackedVector2Array()
+	for q in get_def(id).get("hull", []):
+		out.append(Vector2(float(q[0]), float(q[1])))
+	return out
+
+
 func fps(id: String) -> float:
 	return float(get_def(id).get("fps", 6))
 

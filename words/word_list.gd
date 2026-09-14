@@ -56,6 +56,20 @@ static func pick(bucket: Bucket, avoid_starts: String, rng: RandomNumberGenerato
 	return fallback if not fallback.is_empty() else pool[rng.randi() % pool.size()]
 
 
+## A word of `bucket` starting with `letter` (any length if the bucket has none, the
+## letter itself if the list has none), avoiding texts already alive.
+static func pick_starting_with(letter: String, bucket: Bucket, rng: RandomNumberGenerator, avoid_words: Array = []) -> String:
+	_load()
+	var l := letter.to_lower()
+	for pool in [_buckets.get(bucket, _buckets[Bucket.ANY]), _buckets[Bucket.ANY]]:
+		var matches: Array = pool.filter(func(w): return w.begins_with(l) and not avoid_words.has(w))
+		if matches.is_empty():
+			matches = pool.filter(func(w): return w.begins_with(l))
+		if not matches.is_empty():
+			return matches[rng.randi() % matches.size()]
+	return l
+
+
 static func count(bucket: Bucket) -> int:
 	_load()
 	return _buckets.get(bucket, []).size()

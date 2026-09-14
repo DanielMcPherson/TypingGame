@@ -284,7 +284,11 @@ with random single objects: every obstacle is an intentional arrangement.
   against the top or bottom wall wherever furniture leaves room (a `Signs`
   TileMapLayer). Words available in the SciFi set: AREA, CARGO, DECK.
 - **Scene**: `Props/{Decals z2, WallDecals z2, Solids z7, Surface z7}`; solids are
-  `StaticBody2D` on layer 1. `build_level.gd --debug` lists props per room;
+  `StaticBody2D` on layer 1. A solid's collider is the convex outline of its drawn
+  pixels (`hull` in the catalog, mined from the sprites' alpha), so nothing collides
+  wider than it looks: a generator's narrow base can be walked past even though its
+  footprint is 2x3 cells. Multi-piece runs (desks) keep a footprint rectangle. The flow
+  field blocks every cell the outline reaches into. `build_level.gd --debug` lists props per room;
   `verify_scene.gd` checks bodies and that no marker, pickup, panel or the player
   sits inside furniture; `render_preview.py` draws props from the `Props` node's
   `preview` metadata.
@@ -325,16 +329,27 @@ with random single objects: every obstacle is an intentional arrangement.
   (`levels/level2.level`) uses them for a blood trail, cracked plates and a blown
   generator. A door run with no panel is simply a shut door: Level 2 opens on a copy
   of Level 1's Cargo room and airlock, both doors shut, and the player just outside.
+- **Mini boss words** (`miniboss` in `words/types.cfg`, GDD 5.4): Russo One at 48 px;
+  each letter shot off sheds a word of the type's `offspring` (fast_short) starting
+  with that letter, next to the boss. Grenade-immune, no contact self-destruct, and
+  the NPC never targets one. `Power.3 = miniboss staged=true trigger=enter` in Level 2;
+  `tools/test_miniboss.gd` covers it.
 - **Single-letter words**: a level-local type `single = kind=standard length=single
   speed=medium` in `[types]`; Level 2's Airlock Bay holds a staged swarm of them.
-- **Marker clearance**: the build warns when a spawn marker has fewer than two free
-  cells to either side (walls or furniture); a long word spawned there sits inside
-  the furniture and cannot move. Words are as wide as their text (a ten-letter word
-  is over four cells), so keep long-word markers in the open.
+- **Marker clearance**: the build warns when a spawn marker has too little room to
+  either side for its group's words (two free cells for medium/long/any words, one for
+  short and single letters); a word spawned into furniture or a wall cannot move.
+  Words are as wide as their text (a ten-letter word is over four cells), so keep
+  long-word markers in the open. Mini boss offspring check for a free spot before
+  they appear, and a word that has made no progress for 1.5 s and whose body overlaps
+  wall or furniture geometry is moved to the nearest cell it fits in (`words/word.gd`;
+  words merely queued behind each other in a corridor are left alone, since words
+  collide with words).
 - `tools/test_level2.gd` walks Level 2 headlessly (Cargo and airlock behind the
   start, all words staged and slow, no streams, no duplicate texts, grenade ambush,
   single-letter bay, airlock, wide-word navigation). `tools/nav_probe.gd` drops one
-  word at a cell and reports whether it reaches the player:
+  word at a cell and reports whether it reaches the player (contact); `tools/chase_probe.gd`
+  does the same with the player jumping between waypoints, for chasing-word reports:
   `$G --headless --path . --script res://tools/nav_probe.gd -- res://levels/level2.tscn 70,15 73,16 10 600`.
 
 ## Word navigation
@@ -350,8 +365,8 @@ physical objects) but under a cell tall, so each cell has a *horizontal* clearan
 (0..3: bodies up to 1, 3, 5 and 7 cells wide): class 0 may move diagonally, wider
 words move orthogonally centre to centre through cells with enough clearance, and a
 word too wide for an opening never routes through it. The goal cells of a field are
-every cell from which a body of that class touches the player, so a wide word still
-reaches a player standing against a wall or beside furniture. The spawner never
+every cell on the player's row from which a body of that class touches the player and fits,
+so a wide word still reaches a player standing against a wall or beside furniture. The spawner never
 picks a text that is already alive in the level. `ChaseMover` and a chasing `GuardMover` go straight at the nearest
 player or crewmate when the line between them crosses only walkable cells and follow
 the field (which leads to whoever is nearest by path) otherwise, so open rooms play as before and words find their way through doors and
