@@ -387,6 +387,17 @@ Auto-return to Standard when ammo depleted.
 -   Completing word causes explosion
 -   One ammo per completed word
 
+**Decided (2026-09-14, built):** the prototype's fireball weapon. Typing is the
+normal letter-by-letter rule, the bullets are slow fireballs, and the word the
+last fireball completes explodes with the grenade's flash at half size (288 px),
+killing every ordinary word inside it; mini bosses are immune, as they are to
+grenades. Fuel is spent per completed word, when it blows (the prototype charged
+per letter; the GDD rule wins). A word finished with another weapon's bullet does
+not explode. Its skill is positioning: choosing the word in the middle of the
+cluster; using it on scattered words wastes fuel. The pickup gives 50 (prototype
+value); the gun shows the prototype's flame tip while selected. First pickup:
+Level 2's Armory, on the way in.
+
 ## 7.3 Auto-Aim (was "Autofire")
 
 -   Limited shots

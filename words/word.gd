@@ -134,6 +134,31 @@ func setup(word_text: String, move_speed: float) -> void:
 	_spawn_animation()
 
 
+## Flamethrower (GDD 7.2, the prototype's fireball): the word completed by a fireball
+## blows up, killing every ordinary word within FLAME_RADIUS (the grenade's flash at half
+## size); mini bosses shrug it off. One shot of flamethrower ammo per completed word.
+const FLAME_RADIUS := 288.0
+
+func _flame_explosion(shooter: Node) -> void:
+	var blast := GrenadeBlast.new()
+	blast.radius = FLAME_RADIUS
+	blast.z_index = 12
+	get_parent().add_child(blast)
+	blast.global_position = global_position
+	for w in get_tree().get_nodes_in_group("words"):
+		if w == self or not is_instance_valid(w) or w.is_queued_for_deletion():
+			continue
+		if w.get("grenade_immune") or w.get("_dying") or w.get("emerging"):
+			continue
+		if w.global_position.distance_to(global_position) <= FLAME_RADIUS:
+			GameState.add_score(GameState.SCORE_WORD)
+			GameState.record_word()
+			w.die(shooter)
+	if shooter and shooter.get("counts_for_stats"):
+		GameState.spend(GameState.Weapon.FLAMETHROWER)
+	get_tree().call_group("level_camera", "shake", 0.4, 8.0)
+
+
 ## Turn this word into a mini boss: Russo One at miniboss_font_size, body refitted,
 ## sheds one `offspring` word per letter removed, immune to grenades and to its own
 ## contact explosion (the prototype's BigWord).
@@ -225,6 +250,8 @@ func apply_hit(bullet: Node) -> void:
 	if display.is_empty():
 		GameState.add_score(GameState.SCORE_WORD)
 		GameState.record_word()
+		if bullet.get("explode"):
+			_flame_explosion(bullet.get("shooter"))
 		die(claimed_by)
 
 

@@ -38,7 +38,7 @@ Arrival = 36 8 19 3 camera=follow nofill
 Junction = 80 31 17 3 camera=follow nofill
 
 [grid]
-# . floor   P player  E exit  D door  c computer  h heart  g grenade  a auto-aim ammo  t trigger  n NPC crewmate
+# . floor   P player  E exit  D door  c computer  h heart  g grenade  a auto-aim ammo  f flamethrower ammo  t trigger  n NPC crewmate
 # 1-9 spawn group  H/V/G hazard/vent/grate floor  v vent in a wall (words come out below)  A.. room corners
 # Everything that is not floor is wall; the # outline is only a drawing aid.
 
@@ -62,7 +62,7 @@ Junction = 80 31 17 3 camera=follow nofill
                                                                             #...#C################
                                                                             #...##...............#
                                                                             #...##.1...........1.#
-                                                   B#########################...##.......g..a....#
+                                                   B#########################...##....f..g..a....#
                                                    #............................##.1...........1.#
                                                    #............................##...............#
                                                    #.............1..............#####...#########C

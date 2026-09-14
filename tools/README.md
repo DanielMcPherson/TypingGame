@@ -38,7 +38,8 @@ $G --path . --script res://tools/screenshot_scene.gd -- res://levels/tutorial.ts
 [grid]      the map: one char per 64px tile, row 0 at the top; "# " lines are comments
   .  floor        ' ' wall     # + - |  also wall (the formatter draws a # outline)
   P  player       E  exit      D  door (walkable)    c  door-lock computer
-  h  heart        g  grenade   a  auto-aim ammo (shots=100)   t  spawn trigger   1-9 spawn group
+  h  heart        g  grenade   a  auto-aim ammo (shots=100)   f  flamethrower ammo (shots=50)
+  t  spawn trigger      1-9 spawn group
   H  hazard floor V  vent      G  grate floor        A-Z room corners (not P E D H V G)
 [end]
 [entities]  overflow lines: "<char> <name> <x> <y> [k=v]" or "exit_width Exit 2"
@@ -107,8 +108,9 @@ inspector); `encounters/encounter_director.gd` runs them at play time. Other
 systems raise events with
 `get_tree().call_group("encounter_director", "fire_event", "pickup:Grenade1")`.
 
-Pickups: `h` (heart, +25 health), `g` (grenade, +1) and `a` (auto-aim ammo, `shots=`
-on its `[entities]` line, default 100 as in the prototype) markers become
+Pickups: `h` (heart, +25 health), `g` (grenade, +1), `a` (auto-aim ammo, `shots=` on
+its `[entities]` line, default 100 as in the prototype) and `f` (flamethrower ammo,
+default 50) markers become
 `pickups/Pickup.tscn` instances under `Pickups/`, named per containing room
 (`Room3_Grenade1`, `Hallway_Heart1`; `Grenade1` outside every room), numbered in
 grid order; the `--debug` build lists them. Touching one applies it and raises
@@ -340,8 +342,15 @@ with random single objects: every obstacle is an intentional arrangement.
   own. Ammo carries across levels as in the prototype. HUD top-left: icon and count,
   shown once a second weapon has been picked up, red at zero, with a Tab hint until the
   first switch. The gun shows the prototype's spinning-orb tip while auto-aim is
-  selected (`assets/gfx/orb`, built in code). The NPC's shooter never auto-aims.
-  `tools/test_weapons.gd`.
+  selected and its flame tip for the flamethrower (`assets/gfx/orb`, `assets/gfx/flametip`,
+  built in code). The NPC's shooter never auto-aims. `tools/test_weapons.gd`.
+  **Flamethrower** (GDD 7.2, the prototype's fireball): normal typing rules, but the
+  bullets are fireballs (`weapons/BulletFireball.tscn`, `explode`), and the word a
+  fireball completes blows up: every ordinary word within 288 px (the grenade flash at
+  half size, `Word.FLAME_RADIUS`) dies with it; mini bosses are immune. One shot of
+  fuel per completed word, charged when the word blows (a word finished with another
+  weapon's bullet does not explode and costs nothing). Fireballs fly at 520 px/s
+  (the prototype's fireball was slower than its laser in the same proportion).
 - **Mini boss words** (`miniboss` in `words/types.cfg`, GDD 5.4): Russo One at 48 px;
   each letter shot off sheds a word of the type's `offspring` (fast_short) starting
   with that letter, next to the boss. Grenade-immune, no contact self-destruct, and

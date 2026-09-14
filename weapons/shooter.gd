@@ -10,6 +10,8 @@ signal targets_changed(targets: Array[Node])
 @export var bullet_scene: PackedScene = preload("res://weapons/Bullet.tscn")
 ## Bullet fired by an auto-aim shot (the prototype's green laser).
 @export var bullet_scene_auto: PackedScene = preload("res://weapons/BulletAutoAim.tscn")
+## Bullet fired with the flamethrower (the prototype's fireball; explodes the word it completes).
+@export var bullet_scene_flame: PackedScene = preload("res://weapons/BulletFireball.tscn")
 ## Whether this shooter may take a word already claimed by another shooter.
 @export var can_steal := false
 ## Whether shots count toward the player's letters and mistakes (false for the NPC).
@@ -73,6 +75,14 @@ func type_auto() -> bool:
 	if letter.is_empty():
 		return false
 	_next_bullet_scene = bullet_scene_auto
+	var ok := type_letter(letter)
+	_next_bullet_scene = null
+	return ok
+
+
+## Flamethrower: the usual letter rules, but the bullets are fireballs.
+func type_flame(letter: String) -> bool:
+	_next_bullet_scene = bullet_scene_flame
 	var ok := type_letter(letter)
 	_next_bullet_scene = null
 	return ok

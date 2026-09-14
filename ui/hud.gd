@@ -16,6 +16,7 @@ extends CanvasLayer
 const WEAPON_ICONS := {
 	GameState.Weapon.STANDARD: preload("res://assets/gfx/gun_icon.png"),
 	GameState.Weapon.AUTO_AIM: preload("res://assets/gfx/tazer_icon.png"),
+	GameState.Weapon.FLAMETHROWER: preload("res://assets/gfx/flamethrower_icon.png"),
 }
 
 var _last_health := -1.0

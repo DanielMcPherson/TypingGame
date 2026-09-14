@@ -11,6 +11,8 @@ const WALL_MASK := 1
 @export var speed := 900.0
 @export var arrive_radius := 10.0
 @export var max_lifetime := 3.0
+## Fireball (flamethrower): the word it completes explodes, taking its neighbours with it.
+@export var explode := false
 
 var target: Node = null
 var shooter: Node = null

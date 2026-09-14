@@ -20,7 +20,14 @@ const AUTO_SFX := [
 const RELOAD_SFX := {
 	GameState.Weapon.STANDARD: preload("res://assets/sfx/weapon_reload_01.wav"),
 	GameState.Weapon.AUTO_AIM: preload("res://assets/sfx/weapon_reload_06.wav"),
+	GameState.Weapon.FLAMETHROWER: preload("res://assets/sfx/weapon_reload_09.wav"),
 }
+## Prototype fireball shot clips (blaster boom zap).
+const FLAME_SFX := [
+	preload("res://assets/sfx/blaster_zap_01.wav"), preload("res://assets/sfx/blaster_zap_02.wav"),
+	preload("res://assets/sfx/blaster_zap_03.wav"), preload("res://assets/sfx/blaster_zap_04.wav"),
+	preload("res://assets/sfx/blaster_zap_05.wav"), preload("res://assets/sfx/blaster_zap_06.wav"),
+]
 
 @onready var animated_sprite_2d: AnimatedSprite2D = $AnimatedSprite2D
 @onready var shooter: Shooter = $Muzzle/Shooter
@@ -29,8 +36,9 @@ const RELOAD_SFX := {
 @onready var hurt_sfx: AudioStreamPlayer = $HurtSfx
 @onready var electricity: Node = get_node_or_null("Electricity")
 @onready var muzzle_flash: Sprite2D = $Muzzle/Flash
-## The prototype's AutoAimTip: a small spinning orb at the gun tip while auto-aim is selected.
-var _weapon_tip: AnimatedSprite2D
+## The prototype's weapon tips: a small spinning orb (auto-aim) or a flame (flamethrower)
+## at the gun tip while that weapon is selected. weapon -> AnimatedSprite2D.
+var _weapon_tips := {}
 
 var _flash_timer: SceneTreeTimer
 
@@ -46,8 +54,9 @@ func _ready() -> void:
 	shooter.fired.connect(_on_fired)
 	shooter.misfired.connect(_on_misfired)
 	GameState.weapon_changed.connect(_on_weapon_changed)
-	_weapon_tip = _make_weapon_tip()
-	_weapon_tip.visible = GameState.weapon == GameState.Weapon.AUTO_AIM
+	_weapon_tips[GameState.Weapon.AUTO_AIM] = _make_orb_tip()
+	_weapon_tips[GameState.Weapon.FLAMETHROWER] = _make_flame_tip()
+	_show_weapon_tip(GameState.weapon)
 
 
 func _physics_process(delta: float) -> void:
@@ -94,6 +103,11 @@ func _unhandled_key_input(event: InputEvent) -> void:
 		if shooter.type_auto():
 			GameState.use_shot()
 		get_viewport().set_input_as_handled()
+		return
+	if GameState.weapon == GameState.Weapon.FLAMETHROWER and GameState.has_ammo(GameState.weapon):
+		# Flamethrower: normal typing with fireballs; the word charges the shot when it blows.
+		if shooter.type_flame(letter):
+			get_viewport().set_input_as_handled()
 		return
 	if shooter.type_letter(letter):
 		get_viewport().set_input_as_handled()
@@ -174,26 +188,48 @@ func _nearest_target() -> Node2D:
 ## Weapon switch: the prototype's reload clip for the weapon taken up (only once a
 ## second weapon exists, so the first level stays quiet) and the tip on the gun.
 func _on_weapon_changed(weapon: int, _reason: String) -> void:
-	_weapon_tip.visible = weapon == GameState.Weapon.AUTO_AIM
+	_show_weapon_tip(weapon)
 	if not GameState.weapons_seen:
 		return
 	Sfx.play(RELOAD_SFX.get(weapon, RELOAD_SFX[GameState.Weapon.STANDARD]), -6.0)
 
 
+func _show_weapon_tip(weapon: int) -> void:
+	for w in _weapon_tips:
+		_weapon_tips[w].visible = w == weapon
+
+
 ## The prototype's AutoAimTip: its 16 spinning-orb frames at 22 fps, shrunk to a dot
 ## on the muzzle. Built in code so the scene stays free of 16 texture references.
-func _make_weapon_tip() -> AnimatedSprite2D:
-	var frames := SpriteFrames.new()
-	frames.set_animation_speed("default", 22.0)
-	frames.set_animation_loop("default", true)
+func _make_orb_tip() -> AnimatedSprite2D:
+	var paths: Array[String] = []
 	for i in 16:
-		frames.add_frame("default", load("res://assets/gfx/orb/orb__%03d.png" % i))
+		paths.append("res://assets/gfx/orb/orb__%03d.png" % i)
+	return _make_tip("OrbTip", paths, 22.0, 0.03, Vector2(6, 3), 0.0)
+
+
+## The prototype's FlameTip: five flame frames at 10 fps, pointing along the barrel.
+func _make_flame_tip() -> AnimatedSprite2D:
+	var paths: Array[String] = []
+	for i in range(1, 6):
+		paths.append("res://assets/gfx/flametip/%d.png" % i)
+	return _make_tip("FlameTip", paths, 10.0, 0.6, Vector2(16, 5), PI / 2.0)
+
+
+func _make_tip(tip_name: String, paths: Array[String], fps: float, tip_scale: float, pos: Vector2, rot: float) -> AnimatedSprite2D:
+	var frames := SpriteFrames.new()
+	frames.set_animation_speed("default", fps)
+	frames.set_animation_loop("default", true)
+	for p in paths:
+		frames.add_frame("default", load(p))
 	var tip := AnimatedSprite2D.new()
-	tip.name = "WeaponTip"
+	tip.name = tip_name
 	tip.sprite_frames = frames
-	tip.scale = Vector2.ONE * 0.03
-	tip.position = Vector2(6, 3)  # on the barrel line, just past the muzzle
+	tip.scale = Vector2.ONE * tip_scale
+	tip.position = pos
+	tip.rotation = rot
 	tip.z_index = 1
+	tip.visible = false
 	$Muzzle.add_child(tip)
 	tip.play("default")
 	return tip
@@ -202,6 +238,8 @@ func _make_weapon_tip() -> AnimatedSprite2D:
 func _on_fired(_word: Node, _letter: String, _bullet: Node) -> void:
 	if GameState.weapon == GameState.Weapon.AUTO_AIM:
 		Sfx.play(AUTO_SFX[randi() % AUTO_SFX.size()], -10.0)
+	elif GameState.weapon == GameState.Weapon.FLAMETHROWER:
+		Sfx.play(FLAME_SFX[randi() % FLAME_SFX.size()], -10.0)
 	else:
 		shoot_sfx.play()
 	muzzle_flash.visible = true

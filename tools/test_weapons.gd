@@ -183,6 +183,68 @@ func _build_steps() -> void:
 				_expect(_gs.weapon == _gs.Weapon.AUTO_AIM, "Tab back to auto-aim")
 			return _frames >= 2, 10)
 
+	_step("flamethrower pickup: 50 words of fuel, flamethrower selected", func():
+			_shooter.release_all(0)
+			for w in _words():
+				w.queue_free()
+			var pk = (load("res://pickups/Pickup.tscn") as PackedScene).instantiate()
+			pk.kind = 3
+			pk.amount = 50.0
+			_scene.add_child(pk)
+			pk.global_position = _player.global_position,
+		func():
+			if _gs.weapon != _gs.Weapon.FLAMETHROWER:
+				return false
+			_expect(int(_gs.ammo[_gs.Weapon.FLAMETHROWER]) == 50, "50 shots (got %d)" % int(_gs.ammo[_gs.Weapon.FLAMETHROWER]))
+			return true, 30)
+
+	_step("flamethrower: fireballs, and the completed word blows up its neighbours, one shot per word", func():
+			var spec = load("res://words/word_types.gd").resolve("grunt", {"speed": "0"})
+			_spawner.spawn_typed(Vector2(800, 540), spec, {"word": "box"})
+			_spawner.spawn_typed(Vector2(950, 560), spec, {"word": "kelp"})   # 150 px away: burns
+			_spawner.spawn_typed(Vector2(1500, 540), spec, {"word": "zebra"}) # 700 px away: safe
+			var boss = _spawner.spawn_typed(Vector2(800, 700), load("res://words/word_types.gd").resolve("miniboss", {"speed": "0"}), {"word": "cryostasis"})  # 160 px: immune
+			boss.set_meta("boss", true)
+			_fired.clear(),
+		func():
+			if _frames == 2:
+				_key(KEY_B)
+				_expect(_fired.size() == 1 and _fired[0][0] == "box", "fireball fired at box")
+				_expect(_fired[0][2].get("explode") == true and _fired[0][2].get_node_or_null("AnimatedSprite2D") != null, "the bullet is the fireball")
+			if _frames == 4:
+				_key(KEY_O)
+			if _frames == 6:
+				_expect(int(_gs.ammo[_gs.Weapon.FLAMETHROWER]) == 50, "no fuel spent per letter")
+				_key(KEY_X)
+			var box := _words().filter(func(w): return w.original == "box")
+			if _frames < 8 or not box.is_empty():
+				return false
+			var alive := _words().map(func(w): return w.original)
+			_expect(not alive.has("kelp"), "kelp within the blast burned (alive: %s)" % str(alive))
+			_expect(alive.has("zebra"), "zebra outside the blast survived")
+			_expect(alive.has("cryostasis"), "the mini boss shrugs off the blast")
+			_expect(int(_gs.ammo[_gs.Weapon.FLAMETHROWER]) == 49, "one shot spent for the completed word (%d left)" % int(_gs.ammo[_gs.Weapon.FLAMETHROWER]))
+			_expect(_scene.get_tree().get_nodes_in_group("words").size() >= 2, "blast visual did not remove the survivors")
+			return true, 180)
+
+	_step("a word finished with the standard gun does not explode", func():
+			_gs.weapon = _gs.Weapon.STANDARD
+			for w in _words():
+				if w.original != "zebra":
+					w.queue_free()
+			var spec = load("res://words/word_types.gd").resolve("grunt", {"speed": "0"})
+			_spawner.spawn_typed(Vector2(1620, 560), spec, {"word": "ink"}),
+		func():
+			if _frames == 2:
+				for l in [KEY_Z, KEY_E, KEY_B, KEY_R, KEY_A]:
+					_key(l)
+			var zebra := _words().filter(func(w): return w.original == "zebra")
+			if _frames < 4 or not zebra.is_empty():
+				return false
+			_expect(_words().any(func(w): return w.original == "ink"), "ink beside it survived a plain kill")
+			_expect(int(_gs.ammo[_gs.Weapon.FLAMETHROWER]) == 49, "no fuel spent")
+			return true, 180)
+
 	_step("the crewmate's shooter never auto-aims and never spends ammo", func():
 			_spawner.spawn_typed(Vector2(800, 300), load("res://words/word_types.gd").resolve("grunt", {"speed": "0"}), {"word": "kelp"}),
 		func():

@@ -4,7 +4,7 @@ extends Area2D
 ## heals every crewmate travelling with the player by the same amount), raises the
 ## encounter event "pickup:<node name>", and disappears.
 
-enum Kind { HEART, GRENADE, AUTO_AIM }
+enum Kind { HEART, GRENADE, AUTO_AIM, FLAMETHROWER }
 
 @export var kind: Kind = Kind.HEART
 ## Health restored (heart), grenades added (grenade) or shots added (auto-aim).
@@ -13,9 +13,11 @@ enum Kind { HEART, GRENADE, AUTO_AIM }
 @export var heart_texture: Texture2D = preload("res://assets/gfx/heart.png")
 @export var grenade_texture: Texture2D = preload("res://assets/gfx/grenade.png")
 @export var auto_aim_texture: Texture2D = preload("res://assets/gfx/tazer.png")
+@export var flamethrower_texture: Texture2D = preload("res://assets/gfx/flamethrower.png")
 @export var heart_scale := 2.0
 @export var grenade_scale := 0.7
 @export var auto_aim_scale := 0.5
+@export var flamethrower_scale := 0.4
 const HEART_SFX := preload("res://assets/sfx/pickup.wav")
 const GRENADE_SFX := preload("res://assets/sfx/powerup.wav")
 
@@ -36,6 +38,9 @@ func _ready() -> void:
 		Kind.AUTO_AIM:
 			sprite.texture = auto_aim_texture
 			sprite.scale = Vector2.ONE * auto_aim_scale
+		Kind.FLAMETHROWER:
+			sprite.texture = flamethrower_texture
+			sprite.scale = Vector2.ONE * flamethrower_scale
 	body_entered.connect(_on_body_entered)
 	var tween := create_tween().set_loops()
 	tween.tween_property(sprite, "position:y", -6.0, 0.6).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
@@ -57,6 +62,9 @@ func _on_body_entered(body: Node2D) -> void:
 			Sfx.play(GRENADE_SFX)
 		Kind.AUTO_AIM:
 			GameState.add_ammo(GameState.Weapon.AUTO_AIM, int(amount))
+			Sfx.play(GRENADE_SFX)
+		Kind.FLAMETHROWER:
+			GameState.add_ammo(GameState.Weapon.FLAMETHROWER, int(amount))
 			Sfx.play(GRENADE_SFX)
 	get_tree().call_group("encounter_director", "fire_event", "pickup:%s" % name)
 	set_deferred("monitoring", false)

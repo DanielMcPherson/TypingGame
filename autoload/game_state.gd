@@ -124,16 +124,21 @@ func add_ammo(w: int, shots: int) -> void:
 	weapon_changed.emit(weapon, "pickup")
 
 
-## Spend one shot of the current weapon. Returns false when it has none. When the
-## last shot goes, the standard gun comes back on its own.
+## Spend one shot of the current weapon. Returns false when it has none.
 func use_shot() -> bool:
-	if weapon == Weapon.STANDARD:
+	return spend(weapon)
+
+
+## Spend one shot of weapon `w` (auto-aim per key, flamethrower per completed word).
+## When the last shot of the selected weapon goes, the standard gun comes back on its own.
+func spend(w: int) -> bool:
+	if w == Weapon.STANDARD:
 		return true
-	if int(ammo.get(weapon, 0)) <= 0:
+	if int(ammo.get(w, 0)) <= 0:
 		return false
-	ammo[weapon] = int(ammo[weapon]) - 1
-	ammo_changed.emit(weapon, ammo[weapon])
-	if int(ammo[weapon]) == 0:
+	ammo[w] = int(ammo[w]) - 1
+	ammo_changed.emit(w, ammo[w])
+	if int(ammo[w]) == 0 and weapon == w:
 		weapon = Weapon.STANDARD
 		weapon_changed.emit(weapon, "empty")
 	return true
