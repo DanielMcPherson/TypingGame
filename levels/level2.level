@@ -83,7 +83,7 @@ Junction = 80 31 17 3 camera=follow nofill
                                                                                     #............................#    I###############
                                                                                     #............................#    #..............#
                                                                                     #..................1.........#    #...1.....1....#
-                                                                                    #............................######......1.......############################
+                                                                                    #............4...............######......1.......############################
                                                                                     #...............2.............................1..D...D......................#
                                                                                     #......................................1.........D.E.D......................#
                                                                                     #.....1.................1..................1...1.D...D......................#
@@ -191,5 +191,6 @@ Armory.1 = fast_short speed=medium trigger=pickup(Armory_Grenade1)
 Power.1 = slow_long staged=true trigger=enter
 Power.2 = grunt length=medium speed=slow staged=true trigger=enter
 Power.3 = miniboss staged=true trigger=enter
+Power.4 = shooter staged=true trigger=enter
 AirlockBay.1 = single staged=true trigger=enter
 

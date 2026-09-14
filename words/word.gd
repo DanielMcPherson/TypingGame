@@ -22,6 +22,13 @@ signal destroyed(word: Word, killer: Node)
 @export var explode_after := 3.0
 @export var knockback_impulse := 250.0
 @export var knockback_decay := 8.0
+## Accumulated knockback speed never exceeds this, so a burst of hits shoves a word about
+## a cell and no further (impulses stacked without limit flung words around corners).
+@export var knockback_max_speed := 320.0
+## Seconds after a hit during which the word is not released for leaving the screen or
+## for a bullet meeting a wall: it was shoved there by the player's own shots and is on
+## its way back; a blocked bullet is merely aborted and its letter typed again.
+@export var hit_grace := 1.5
 @export var regrow_interval := 0.7
 @export var hurtbox_margin := 6.0
 var _stuck_time := 0.0
@@ -52,8 +59,11 @@ const DEATH_VOLUME_DB := -6.0
 
 var original := ""
 var display := ""
-## "standard" or "miniboss" (WordTypes `kind`).
+## "standard", "miniboss", "shooter" or "letter" (WordTypes `kind`; letters are the
+## shooter's projectiles).
 var kind := "standard"
+## Set while a shooter word stands still to fire; the mover's velocity is ignored.
+var hold := false
 ## Type of the words a mini boss sheds per hit (WordTypes name).
 var offspring_type := "fast_short"
 var grenade_immune := false
@@ -67,6 +77,7 @@ var in_flight: Array[Node] = []
 var claimed_by: Node = null
 
 var _knockback := Vector2.ZERO
+var _grace_left := 0.0
 var _touching: Array[Node2D] = []
 ## Staged words wait in a room, still, until they come on screen (or the encounter
 ## wakes them, or they are hit). They look like any other word: the player never
@@ -157,6 +168,25 @@ func _flame_explosion(shooter: Node) -> void:
 	if shooter and shooter.get("counts_for_stats"):
 		GameState.spend(GameState.Weapon.FLAMETHROWER)
 	get_tree().call_group("level_camera", "shake", 0.4, 8.0)
+
+
+## Text size of a shooter word: a touch bigger than standard (32), well short of a
+## mini boss (48). Plain white like every other word, as in the prototype.
+@export var shooter_font_size := 36
+
+
+## Turn this word into a shooter (GDD 5.5): a LetterShooter child that stops it now and
+## then to fire the letters of a short word at the player.
+func make_shooter() -> void:
+	kind = "shooter"
+	label.label_settings.font_size = shooter_font_size
+	label.text = original
+	_height = label.get_minimum_size().y
+	_refit()
+	var gun := Node.new()
+	gun.name = "LetterShooter"
+	gun.set_script(load("res://words/letter_shooter.gd"))
+	add_child(gun)
 
 
 ## Turn this word into a mini boss: Russo One at miniboss_font_size, body refitted,
@@ -289,6 +319,15 @@ func penalize_mistake(factor: float) -> void:
 
 func apply_knockback(dir: Vector2) -> void:
 	_knockback += dir * knockback_impulse
+	if _knockback.length() > knockback_max_speed:
+		_knockback = _knockback.normalized() * knockback_max_speed
+	_grace_left = hit_grace
+
+
+## True shortly after a hit: the word may be off screen or behind a corner because the
+## player's own shots shoved it there, so it keeps its claim (see hit_grace).
+func in_grace() -> bool:
+	return _grace_left > 0.0
 
 
 ## Global centre of the front displayed letter (where the next bullet lands).
@@ -432,10 +471,12 @@ func _physics_process(delta: float) -> void:
 		else:
 			velocity = Vector2.ZERO
 			return
-	if claimed_by != null and not is_on_screen():
+	if _grace_left > 0.0:
+		_grace_left -= delta
+	if claimed_by != null and not is_on_screen() and _grace_left <= 0.0:
 		release(ReleaseReason.OFFSCREEN)
 	var desired := Vector2.ZERO
-	if mover and mover.has_method("desired_velocity"):
+	if mover and mover.has_method("desired_velocity") and not hold:
 		desired = mover.desired_velocity(self, delta)
 	# Wedged on a corner: head for the centre of the nearest cell wide enough for this body.
 	if _nudge_left > 0.0:

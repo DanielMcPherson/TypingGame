@@ -135,7 +135,12 @@ player currently targets speeds up 10% (tunable). Targeted words that could
 not take the typed letter are dropped and restored to full text instantly (the
 "ape / ate / apple" narrowing). A single-letter word always wins over
 multi-letter candidates. Only on-screen words can be targeted; a targeted word
-that leaves the screen is released.
+that leaves the screen is released. **Amended (2026-09-14):** not within 1.5 s of
+being hit: knockback from the player's own shots was pushing words off screen or
+behind corners and deactivating them "because I'm too effective at typing". In that
+window a word keeps its claim, and a bullet that meets a wall is aborted (its letter
+is typed again) instead of releasing the word. Knockback speed is capped so a burst
+shoves a word about a cell.
 
 ------------------------------------------------------------------------
 
@@ -289,6 +294,17 @@ Power room holds one as the sandbox. `tools/test_miniboss.gd`.
 
 If destroyed fully: bonus reward\
 Projectiles collide with walls
+
+**Decided (2026-09-14, built):** the prototype's LetterShooter. A shooter word is an
+ordinary word (type `shooter`, tinted amber so it stands out) that moves for two
+to three seconds, stops, fires the letters of a random short word at the player
+one after another (0.1 s apart, 200-420 px/s, straight line, at where the player
+is), waits about a second, and moves on. Each letter is a one-letter word: it
+hurts for 2 once and is gone, dies on walls and furniture, and is typed like any
+single-letter word, which always wins over longer candidates. Shooting every
+letter of a volley pays 1000 points, shown floating up, and drops a 12-point heart
+four times in ten (prototype values). The crewmate's kills do not count toward
+the bonus. First one: Level 2's Power room.
 
 ------------------------------------------------------------------------
 

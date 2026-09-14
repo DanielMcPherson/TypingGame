@@ -100,6 +100,16 @@ grunt per marker on `enter`. Streams spawn one word every `every` seconds at a
 random marker of the group (not near the player) while the player is inside the
 room, keeping at most `max` alive, up to `total`.
 
+Words come from `words/words.json`, ordered by commonness: the most common 8,000 English
+words (from the public google-10000-english list, kept only where the system dictionary
+knows them) with the prototype's sci-fi extras (airlock, cryostasis, terraform,
+xenomorph) slotted in mid-list. Buckets are by length (short < 5, medium 5-9, long 10+;
+about 1,350 / 5,400 / 1,250 words). `WordList.pick` weights toward the front
+(`RANK_BIAS` 1.6: the median pick is a third of the way down), avoids the starting
+letters of the last 4 spawns unless that would leave under a third of the bucket, and
+never repeats a text already alive. The old 1,063-word list had only 49 long words, and
+avoiding 15 recent starters left mostly the rare ones (xenophobic, nanotechnology).
+
 Types come from `words/types.cfg` (`kind`, `length`, `speed` bands or a number,
 `behaviour` chase|guard|patrol, `radius` in tiles, `aggro` in px); any key can
 be overridden inline. A patrol group's markers are its route. The builder bakes
@@ -363,6 +373,13 @@ with random single objects: every obstacle is an intentional arrangement.
   with that letter, next to the boss. Grenade-immune, no contact self-destruct, and
   the NPC never targets one. `Power.3 = miniboss staged=true trigger=enter` in Level 2;
   `tools/test_miniboss.gd` covers it.
+- **Shooter words** (`shooter` in `words/types.cfg`, GDD 5.5): a word with a
+  `LetterShooter` child (`words/letter_shooter.gd`) that stops it now and then to fire the
+  letters of a short word at the player as `words/LetterBullet.tscn` one-letter words
+  (straight flight, hurt once for 2, die on walls). Shooting the whole volley pays 1000
+  (`fx/fading_text.gd`) and drops a 12-point heart 40% of the time. Shooter words are
+  tinted amber. `Power.4 = shooter staged=true trigger=enter` in Level 2;
+  `tools/test_shooter_word.gd` covers it.
 - **Single-letter words**: a level-local type `single = kind=standard length=single
   speed=medium` in `[types]`; Level 2's Airlock Bay holds a staged swarm of them.
 - **Marker clearance**: the build warns when a spawn marker has too little room to
@@ -405,6 +422,12 @@ player or crewmate when the line between them crosses only walkable cells and fo
 the field (which leads to whoever is nearest by path) otherwise, so open rooms play as before and words find their way through doors and
 around furniture. Cost: one BFS (about 1,500 cells in Level 1) per player cell
 change, and a short cell walk per word per frame; no physics raycasts.
+
+Knockback: each landing hit adds an impulse, capped at `knockback_max_speed` (320 px/s)
+so a burst shoves a word about a cell and no further, and opens a `hit_grace` window
+(1.5 s) in which the word is not released for leaving the screen or for a bullet meeting
+a wall (the player's own shots put it there and it is on its way back); a blocked bullet
+in the window is aborted and its letter is typed again.
 
 Bullets aim at the frontmost displayed letter that has a clear line from the
 shooter (`Word.aim_point`: three physics rays, centre and 6 px to either side, so a

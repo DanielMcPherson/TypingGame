@@ -149,7 +149,7 @@ func _build_steps() -> void:
 
 	_step("every other word is already in place, dormant, and nothing streams", Callable(), func():
 		var staged := _words().filter(func(w): return w.dormant)
-		_expect(staged.size() == 31, "31 staged words waiting in the rooms ahead (got %d)" % staged.size())
+		_expect(staged.size() == 32, "32 staged words waiting in the rooms ahead (got %d)" % staged.size())
 		for w in staged:
 			_expect(w.velocity == Vector2.ZERO, "dormant word %s does not move" % w.original)
 			_expect(w.global_position.x > 54 * CELL, "staged word %s is beyond the Arrival hall" % w.original)
@@ -266,6 +266,8 @@ func _build_steps() -> void:
 			_expect(_scene.get_node("Props/Decals").get_children().any(func(n): return n.get_meta("prop", "") == "explosionstain_on_floor_big"), "explosion stain on the Power floor")
 			var bosses := _words_in("Power.3")
 			_expect(bosses.size() == 1 and bosses[0].kind == "miniboss" and not bosses[0].dormant, "one mini boss awake in Power (got %d)" % bosses.size())
+			var shooters := _words_in("Power.4").filter(func(w): return w.kind == "shooter")
+			_expect(shooters.size() == 1, "one shooter word in Power (got %d)" % shooters.size())
 			return true, 60)
 
 	_step("Airlock Bay: a swarm of nine single letters and nothing else", func():

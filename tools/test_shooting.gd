@@ -207,6 +207,62 @@ func _build_steps() -> void:
 			npc_shooter.queue_free(),
 		func(): return _proj.get_child_count() == 0, 120)
 
+	_step("knockback grace: a bullet blocked right after a hit gives its letter back and keeps the claim",
+		func():
+			var scene := load("res://words/Word.tscn") as PackedScene
+			var hut: Node2D = scene.instantiate()
+			hut.name = "Hut"
+			hut.text = "hut"
+			hut.speed = 0.0
+			_scene.get_node("Words").add_child(hut)
+			hut.global_position = Vector2(1600, 1000)  # behind the wall from the player
+			hut.apply_knockback(Vector2.RIGHT)  # what a landing hit does: starts the grace
+			_expect(hut.in_grace(), "grace window open after a hit")
+			_expect(_shooter.type_letter("h"), "player fires at hut"),
+		func():
+			var hut = _scene.get_node("Words/Hut")
+			if _frames < 5 or not hut.in_flight.is_empty():
+				return false
+			_expect(hut.claimed_by == _shooter, "hut still claimed after its bullet met the wall")
+			_expect(hut.remaining() == "hut" and hut.display == "hut", "the blocked letter is back to be typed again ('%s')" % hut.remaining())
+			return true, 150)
+
+	_step("knockback grace: leaving the screen right after a hit keeps the claim until the grace ends",
+		func():
+			var hut = _scene.get_node("Words/Hut")
+			hut.apply_knockback(Vector2.RIGHT)
+			hut.global_position = Vector2(6000, 6000),
+		func():
+			var hut = _scene.get_node("Words/Hut")
+			if _frames == 30:
+				_expect(hut.claimed_by == _shooter, "still claimed half a second off screen")
+			if _frames < 110:
+				return false
+			_expect(hut.claimed_by == null, "released once the grace ran out")
+			_shooter.release_all(0)
+			hut.queue_free()
+			return true, 120)
+
+	_step("knockback is capped: a burst of hits shoves about a cell, not across the room",
+		func():
+			var scene := load("res://words/Word.tscn") as PackedScene
+			var cap: Node2D = scene.instantiate()
+			cap.name = "Cap"
+			cap.text = "cap"
+			cap.speed = 0.0
+			_scene.get_node("Words").add_child(cap)
+			cap.global_position = Vector2(900, 300)
+			for i in 6:
+				cap.apply_knockback(Vector2.RIGHT),
+		func():
+			var cap = _scene.get_node("Words/Cap")
+			if _frames < 90:
+				return false
+			var moved: float = cap.global_position.x - 900.0
+			_expect(moved > 20.0 and moved < 90.0, "six stacked hits moved the word %.0f px" % moved)
+			cap.queue_free()
+			return true, 100)
+
 	_step("steal: second shooter claims moon, player takes it over",
 		func():
 			_shooter2 = load("res://weapons/shooter.gd").new()

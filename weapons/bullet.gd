@@ -81,5 +81,10 @@ func _physics_process(delta: float) -> void:
 		_done = true
 		blocked.emit(self, hit.collider, hit.position)
 		ImpactSmoke.spawn(get_parent(), hit.position, false)
-		target.release(Word.ReleaseReason.WALL)
+		if target.has_method("in_grace") and target.in_grace():
+			# The word was just knocked behind the corner by the player's own hits: keep
+			# the claim, give the letter back, and let the player type it again.
+			target.abort_bullet(self)
+		else:
+			target.release(Word.ReleaseReason.WALL)
 		queue_free()

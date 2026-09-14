@@ -7,7 +7,9 @@ extends Node
 ## Markers this close to the player are skipped.
 @export var player_clearance := 150.0
 
-const RECENT := 15
+## Starting letters of the last few spawns are avoided for variety (15 was so many that
+## only the rare starters were left in a small bucket).
+const RECENT := 4
 const TILE := 64.0
 
 var recent_starts: Array[String] = []
@@ -29,7 +31,7 @@ func spawn_typed(global_pos: Vector2, spec: Dictionary, extra: Dictionary = {}) 
 	while recent_starts.size() > RECENT:
 		recent_starts.pop_front()
 	var kind := str(spec.get("kind", "standard"))
-	if kind != "standard" and kind != "miniboss":
+	if kind not in ["standard", "miniboss", "shooter"]:
 		push_warning("WordSpawner: kind '%s' not implemented yet, spawning a standard word" % kind)
 	var w: Word = word_scene.instantiate()
 	var parent := get_tree().get_first_node_in_group("words_layer")
@@ -41,6 +43,8 @@ func spawn_typed(global_pos: Vector2, spec: Dictionary, extra: Dictionary = {}) 
 	w.group = str(extra.get("group", ""))
 	if kind == "miniboss":
 		w.make_miniboss(str(spec.get("offspring", "fast_short")))
+	elif kind == "shooter":
+		w.make_shooter()
 	_apply_behaviour(w, spec, extra)
 	return w
 

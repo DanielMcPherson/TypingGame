@@ -38,6 +38,13 @@ added or replaced. Items marked TODO still need their origin confirmed.
   Attribution 4.0. Attribution is REQUIRED while these are in the game:
   "Music by Kevin MacLeod (incompetech.com), licensed under CC BY 4.0".
 
+## Word list
+
+- **google-10000-english** (github.com/first20hours/google-10000-english): the
+  most common English words from Google's Trillion Word Corpus, filtered against the
+  Debian `wamerican` dictionary. TODO: confirm the repository's licence terms before
+  release (the derived data is commonly redistributed; check the README).
+
 ## Sound effects
 
 - **Alarm siren** (`assets/sfx/alarm.wav`): synthesized in-project by
