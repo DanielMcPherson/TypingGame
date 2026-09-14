@@ -38,7 +38,7 @@ $G --path . --script res://tools/screenshot_scene.gd -- res://levels/tutorial.ts
 [grid]      the map: one char per 64px tile, row 0 at the top; "# " lines are comments
   .  floor        ' ' wall     # + - |  also wall (the formatter draws a # outline)
   P  player       E  exit      D  door (walkable)    c  door-lock computer
-  h  heart        g  grenade   t  spawn trigger      1-9 spawn group
+  h  heart        g  grenade   a  auto-aim ammo (shots=100)   t  spawn trigger   1-9 spawn group
   H  hazard floor V  vent      G  grate floor        A-Z room corners (not P E D H V G)
 [end]
 [entities]  overflow lines: "<char> <name> <x> <y> [k=v]" or "exit_width Exit 2"
@@ -107,7 +107,8 @@ inspector); `encounters/encounter_director.gd` runs them at play time. Other
 systems raise events with
 `get_tree().call_group("encounter_director", "fire_event", "pickup:Grenade1")`.
 
-Pickups: `h` (heart, +25 health) and `g` (grenade, +1) markers become
+Pickups: `h` (heart, +25 health), `g` (grenade, +1) and `a` (auto-aim ammo, `shots=`
+on its `[entities]` line, default 100 as in the prototype) markers become
 `pickups/Pickup.tscn` instances under `Pickups/`, named per containing room
 (`Room3_Grenade1`, `Hallway_Heart1`; `Grenade1` outside every room), numbered in
 grid order; the `--debug` build lists them. Touching one applies it and raises
@@ -329,6 +330,18 @@ with random single objects: every obstacle is an intentional arrangement.
   (`levels/level2.level`) uses them for a blood trail, cracked plates and a blown
   generator. A door run with no panel is simply a shut door: Level 2 opens on a copy
   of Level 1's Cargo room and airlock, both doors shut, and the player just outside.
+- **Weapons** (GDD 7; `autoload/game_state.gd` Weapon, ammo, `weapon_changed`,
+  `ammo_changed`): the standard gun is unlimited; auto-aim is the prototype's AutoAim
+  (tazer): while selected, any letter key fires the correct next letter at the nearest
+  word (`Shooter.type_auto`), one shot of ammo per key, green laser bullet and plasma
+  pistol clips; a key with nothing on screen costs nothing and is not a misfire. Ammo
+  pickups (`a`) add shots and select the weapon; Tab cycles through weapons with ammo
+  (prototype reload clips); when the last shot goes the standard gun comes back on its
+  own. Ammo carries across levels as in the prototype. HUD top-left: icon and count,
+  shown once a second weapon has been picked up, red at zero, with a Tab hint until the
+  first switch. The gun shows the prototype's spinning-orb tip while auto-aim is
+  selected (`assets/gfx/orb`, built in code). The NPC's shooter never auto-aims.
+  `tools/test_weapons.gd`.
 - **Mini boss words** (`miniboss` in `words/types.cfg`, GDD 5.4): Russo One at 48 px;
   each letter shot off sheds a word of the type's `offspring` (fast_short) starting
   with that letter, next to the boss. Grenade-immune, no contact self-destruct, and
@@ -366,7 +379,11 @@ physical objects) but under a cell tall, so each cell has a *horizontal* clearan
 words move orthogonally centre to centre through cells with enough clearance, and a
 word too wide for an opening never routes through it. The goal cells of a field are
 every cell on the player's row from which a body of that class touches the player and fits,
-so a wide word still reaches a player standing against a wall or beside furniture. The spawner never
+so a wide word still reaches a player standing against a wall or beside furniture. When
+no such cell exists (the player is in a corridor narrower than the word), the field
+ranks every cell the word fits in by walking distance to the player, so the word walks
+to the nearest fitting spot it can reach (the corridor mouth) and waits there; a word
+with no route at all holds still instead of pushing into a wall. The spawner never
 picks a text that is already alive in the level. `ChaseMover` and a chasing `GuardMover` go straight at the nearest
 player or crewmate when the line between them crosses only walkable cells and follow
 the field (which leads to whoever is nearest by path) otherwise, so open rooms play as before and words find their way through doors and

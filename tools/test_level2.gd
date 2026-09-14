@@ -195,14 +195,27 @@ func _build_steps() -> void:
 				_expect(w.global_position.x > _player.global_position.x + 5 * CELL, "word %s is ahead, x=%.0f" % [w.original, w.global_position.x])
 			return true, 60)
 
-	_step("Armory: nothing there until the grenade is taken", func():
+	_step("Armory: nothing there until the grenade is taken; the tazer pickup arms auto-aim", func():
 			_clear(["Junction."])
 			_move_player(_cell(86, 21)),
 		func():
 			if _frames < 30:
 				return false
 			_expect(_words_in("Armory.1").is_empty(), "no Armory words before the pickup")
+			var tazer = _scene.get_node_or_null("Pickups/Armory_AutoAim1")
+			_expect(tazer != null, "the auto-aim pickup sits in the arms store")
+			if tazer:
+				_move_player(tazer.global_position)
 			return true, 40)
+
+	_step("auto-aim picked up: 100 shots, tazer selected, words still untouched", Callable(),
+		func():
+			if _scene.get_node_or_null("Pickups/Armory_AutoAim1") != null:
+				return false
+			_expect(_gs.weapon == _gs.Weapon.AUTO_AIM, "auto-aim is the current weapon")
+			_expect(int(_gs.ammo[_gs.Weapon.AUTO_AIM]) == 100, "100 shots (got %d)" % int(_gs.ammo[_gs.Weapon.AUTO_AIM]))
+			_expect(_words_in("Armory.1").is_empty(), "the tazer does not spring the ambush")
+			return true, 30)
 
 	_step("Armory: picking up the grenade springs four short words from the far ends of the room", func():
 			_move_player(_scene.get_node("Pickups/Armory_Grenade1").global_position),
@@ -309,6 +322,28 @@ func _build_steps() -> void:
 				_expect(load("res://navigation/flow_field.gd").class_for(_nav_word.body_width()) >= 2, "a ten-letter word is at least five cells wide (class %d)" % load("res://navigation/flow_field.gd").class_for(_nav_word.body_width()))
 				_expect(not field.has_line_of_sight(_nav_word.global_position, _player.global_position, _nav_word.body_width()), "its body has no straight line past the table")
 			return _gs.health < 100.0, 600)
+
+	_step("navigation: a word too wide for the player's corridor walks to its mouth and waits", func():
+			_nav_word.queue_free()
+			_gs.health = 100.0
+			_move_player(_cell(86, 25))  # in the 3-wide Armory branch
+			var spawner = _scene.get_node("WordSpawner")
+			var spec = load("res://words/word_types.gd").resolve("grunt", {"speed": "150"})
+			_nav_word = spawner.spawn_typed(_cell(76, 26), spec, {"word": "nanotechnology"}),
+		func():
+			if _frames == 3:
+				_gs.health = 100.0  # the freed Galley word bites once more in the frame it is freed
+			if _frames < 600:
+				return false
+			var c := Vector2i((_nav_word.global_position / CELL).floor())
+			_expect(c.y >= 31 and c.x >= 83 and c.x <= 89, "the word came to the Junction under the corridor mouth (cell %s)" % str(c))
+			_expect(_nav_word.velocity == Vector2.ZERO, "and waits there rather than pushing at the wall (velocity %s)" % str(_nav_word.velocity))
+			_expect(is_equal_approx(_gs.health, 100.0), "no contact while the player is out of reach")
+			return true, 610)
+
+	_step("navigation: once the player steps out into the hallway the waiting word attacks", func():
+			_move_player(_cell(86, 32)),
+		func(): return _gs.health < 100.0, 300)
 
 	_step("navigation: a wide word reaches a player standing against a wall", func():
 			_nav_word.queue_free()

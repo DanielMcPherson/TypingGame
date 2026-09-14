@@ -1,4 +1,4 @@
-[gd_scene load_steps=14 format=3]
+[gd_scene load_steps=15 format=3]
 
 [ext_resource type="Script" path="res://ui/hud.gd" id="1"]
 [ext_resource type="Texture2D" path="res://assets/fx/damageoverlay.png" id="2_overlay"]
@@ -11,6 +11,7 @@
 [ext_resource type="Texture2D" path="res://assets/ui/lifebar_fill_25.png" id="8_barfill"]
 [ext_resource type="Texture2D" path="res://assets/gfx/grenade_icon.png" id="9_grenade"]
 [ext_resource type="Texture2D" path="res://assets/gfx/gun_icon.png" id="10_gun"]
+[ext_resource type="Texture2D" path="res://assets/gfx/tazer_icon.png" id="13_tazer"]
 [ext_resource type="FontFile" path="res://assets/fonts/kenney_future_narrow.ttf" id="11_font"]
 
 [sub_resource type="LabelSettings" id="LabelSettings_hud"]
@@ -119,7 +120,7 @@ visible = false
 modulate = Color(1, 1, 1, 0.85)
 offset_left = 16.0
 offset_top = 16.0
-offset_right = 116.0
+offset_right = 176.0
 offset_bottom = 76.0
 texture = ExtResource("5_tl")
 patch_margin_left = 12
@@ -127,17 +128,39 @@ patch_margin_top = 12
 patch_margin_right = 12
 patch_margin_bottom = 12
 
-[node name="Icon" type="TextureRect" parent="Weapon"]
+[node name="HBox" type="HBoxContainer" parent="Weapon"]
 anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
-offset_left = 12.0
-offset_top = 8.0
-offset_right = -12.0
-offset_bottom = -8.0
+offset_left = 14.0
+offset_right = -14.0
+theme_override_constants/separation = 10
+alignment = 1
+
+[node name="Icon" type="TextureRect" parent="Weapon/HBox"]
+layout_mode = 2
+custom_minimum_size = Vector2(60, 34)
+size_flags_vertical = 4
 texture = ExtResource("10_gun")
 expand_mode = 1
 stretch_mode = 5
+
+[node name="Value" type="Label" parent="Weapon/HBox"]
+layout_mode = 2
+label_settings = SubResource("LabelSettings_hud")
+text = ""
+
+[node name="Hint" type="Label" parent="Weapon"]
+visible = false
+anchors_preset = 12
+anchor_top = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_top = 4.0
+offset_bottom = 30.0
+label_settings = SubResource("LabelSettings_hud")
+text = "TAB  switch weapon"
+horizontal_alignment = 1
 
 [node name="Grenades" type="NinePatchRect" parent="."]
 visible = false

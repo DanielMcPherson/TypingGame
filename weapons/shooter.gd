@@ -8,6 +8,8 @@ signal misfired(letter: String)
 signal targets_changed(targets: Array[Node])
 
 @export var bullet_scene: PackedScene = preload("res://weapons/Bullet.tscn")
+## Bullet fired by an auto-aim shot (the prototype's green laser).
+@export var bullet_scene_auto: PackedScene = preload("res://weapons/BulletAutoAim.tscn")
 ## Whether this shooter may take a word already claimed by another shooter.
 @export var can_steal := false
 ## Whether shots count toward the player's letters and mistakes (false for the NPC).
@@ -18,6 +20,7 @@ signal targets_changed(targets: Array[Node])
 @export var mistake_speedup := 1.1
 
 var targets: Array[Node] = []
+var _next_bullet_scene: PackedScene = null
 
 
 ## The lowercase letter for an a-z key press, or "" for anything else
@@ -46,6 +49,33 @@ func candidates() -> Array[Node]:
 		if w.can_be_claimed_by(self) and not w.peek_next(self).is_empty():
 			out.append(w)
 	return out
+
+
+## The letter an auto-aim shot fires (the prototype's auto_aim): the next letter of
+## the nearest word this shooter is typing, else the first letter of the nearest word
+## it could claim; "" when there is nothing to shoot.
+func auto_letter() -> String:
+	var best: Node = null
+	var best_d := INF
+	for w in candidates():
+		var d: float = global_position.distance_squared_to((w as Node2D).global_position)
+		if d < best_d:
+			best_d = d
+			best = w
+	return best.peek_next(self) if best else ""
+
+
+## Auto-aim: fire the correct next letter at the nearest word, whatever key was
+## pressed. Returns false, with no misfire, when there is nothing to shoot; the
+## caller spends the ammo.
+func type_auto() -> bool:
+	var letter := auto_letter()
+	if letter.is_empty():
+		return false
+	_next_bullet_scene = bullet_scene_auto
+	var ok := type_letter(letter)
+	_next_bullet_scene = null
+	return ok
 
 
 ## Offer a letter. Returns true if at least one bullet was fired.
@@ -116,7 +146,7 @@ func release_all(reason: int) -> void:
 
 
 func _spawn_bullet(word: Node, letter: String) -> Node:
-	var bullet := bullet_scene.instantiate()
+	var bullet := (_next_bullet_scene if _next_bullet_scene else bullet_scene).instantiate()
 	var container := get_tree().get_first_node_in_group("projectiles")
 	if container == null:
 		container = get_tree().current_scene if get_tree().current_scene else get_tree().root

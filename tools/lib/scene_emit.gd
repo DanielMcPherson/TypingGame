@@ -271,11 +271,19 @@ func build(level, walls: Dictionary, classified, catalog, tileset: TileSet, leve
 			continue
 		if e.type == "exit" and airlocked_exits.has(e.cell):
 			continue
-		if e.type in ["heart", "grenade"]:
+		if e.type in ["heart", "grenade", "autoaim"]:
 			var pk: Node2D = pickup_scene.instantiate()
 			pk.name = _pickup_name(e, room_nodes, pickup_counts)
-			pk.set("kind", 0 if e.type == "heart" else 1)
-			pk.set("amount", 25.0 if e.type == "heart" else 1.0)
+			match e.type:
+				"heart":
+					pk.set("kind", 0)
+					pk.set("amount", 25.0)
+				"grenade":
+					pk.set("kind", 1)
+					pk.set("amount", 1.0)
+				"autoaim":  # `a`: auto-aim ammo, `shots=` on its entity line (the prototype gave 100)
+					pk.set("kind", 2)
+					pk.set("amount", float(e.props.get("shots", 100)))
 			pk.position = _center(e.cell)
 			pickups.add_child(pk)
 			continue
@@ -429,7 +437,7 @@ func _pickup_name(e: Dictionary, room_nodes: Dictionary, counts: Dictionary) -> 
 		if (room_nodes[name].rect as Rect2i).has_point(e.cell):
 			room_name = String(name)
 			break
-	var kind: String = String(e.type).capitalize()
+	var kind: String = "AutoAim" if e.type == "autoaim" else String(e.type).capitalize()
 	var key := "%s_%s" % [room_name, kind] if not room_name.is_empty() else kind
 	counts[key] = int(counts.get(key, 0)) + 1
 	return "%s%d" % [key, counts[key]]

@@ -7,6 +7,10 @@ signal health_changed(health: float, max_health: float)
 signal stats_changed(letters: int, words: int, keys: int, mistakes: int)
 signal player_died
 signal grenades_changed(count: int)
+## The selected weapon changed; reason is "pickup", "switch" (Tab) or "empty" (ammo ran out).
+signal weapon_changed(weapon: int, reason: String)
+## Ammo of a weapon changed (a shot, or a pickup).
+signal ammo_changed(weapon: int, ammo: int)
 
 const SCORE_LETTER := 1
 const SCORE_WORD := 10
@@ -25,6 +29,14 @@ var words := 0
 var keys := 0
 var mistakes := 0
 var grenades := 0
+## Weapons (GDD 7): the standard gun has unlimited ammo; the others are unlocked by
+## ammo pickups and carry their ammo across levels, as in the prototype. Auto-aim is
+## the prototype's AutoAim: any key fires the correct next letter, one shot per key.
+enum Weapon { STANDARD, AUTO_AIM, FLAMETHROWER }
+var weapon: int = Weapon.STANDARD
+var ammo := {Weapon.AUTO_AIM: 0, Weapon.FLAMETHROWER: 0}
+## Set once a second weapon has ever been picked up; the HUD shows the weapon panel from then on.
+var weapons_seen := false
 ## Health lost during the level ("Damage" on the results screen).
 var damage_taken := 0.0
 ## Score when the level started; the results screen shows score gained this level.
@@ -85,6 +97,56 @@ func use_grenade() -> bool:
 	grenades -= 1
 	grenades_changed.emit(grenades)
 	return true
+
+
+## Weapons the player may switch to: the standard gun and any with ammo left.
+func enabled_weapons() -> Array[int]:
+	var out: Array[int] = [Weapon.STANDARD]
+	for w in ammo:
+		if int(ammo[w]) > 0:
+			out.append(w)
+	return out
+
+
+func has_ammo(w: int) -> bool:
+	return w == Weapon.STANDARD or int(ammo.get(w, 0)) > 0
+
+
+## An ammo pickup: adds shots and selects that weapon (the prototype's pickup_weapon).
+func add_ammo(w: int, shots: int) -> void:
+	if w == Weapon.STANDARD:
+		return
+	ammo[w] = int(ammo.get(w, 0)) + shots
+	weapons_seen = true
+	ammo_changed.emit(w, ammo[w])
+	if weapon != w:
+		weapon = w
+	weapon_changed.emit(weapon, "pickup")
+
+
+## Spend one shot of the current weapon. Returns false when it has none. When the
+## last shot goes, the standard gun comes back on its own.
+func use_shot() -> bool:
+	if weapon == Weapon.STANDARD:
+		return true
+	if int(ammo.get(weapon, 0)) <= 0:
+		return false
+	ammo[weapon] = int(ammo[weapon]) - 1
+	ammo_changed.emit(weapon, ammo[weapon])
+	if int(ammo[weapon]) == 0:
+		weapon = Weapon.STANDARD
+		weapon_changed.emit(weapon, "empty")
+	return true
+
+
+## Tab: the next weapon that has ammo, wrapping to the standard gun.
+func next_weapon() -> void:
+	var enabled := enabled_weapons()
+	if enabled.size() < 2:
+		return
+	var i := enabled.find(weapon)
+	weapon = enabled[(i + 1) % enabled.size()]
+	weapon_changed.emit(weapon, "switch")
 
 
 func reset_level_stats() -> void:

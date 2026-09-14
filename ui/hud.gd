@@ -1,14 +1,22 @@
 extends CanvasLayer
 ## HUD laid out as in the prototype: score bottom-left, health bar bottom-right,
-## weapon top-left (hidden until there is more than one weapon), grenades below it
-## (hidden until the player has one). Glass panels are semi-transparent.
+## weapon with ammo count top-left (hidden until a second weapon is picked up), grenades
+## top-right (hidden until the player has one). Glass panels are semi-transparent.
 
 @onready var score_label: Label = $Score/HBox/Value
 @onready var health_bar: TextureProgressBar = $Health/HBox/Bar
 @onready var grenades_panel: Control = $Grenades
 @onready var grenades_label: Label = $Grenades/HBox/Value
 @onready var weapon_panel: Control = $Weapon
+@onready var weapon_icon: TextureRect = $Weapon/HBox/Icon
+@onready var weapon_count: Label = $Weapon/HBox/Value
+@onready var weapon_hint: Label = $Weapon/Hint
 @onready var hurt: TextureRect = $Hurt
+
+const WEAPON_ICONS := {
+	GameState.Weapon.STANDARD: preload("res://assets/gfx/gun_icon.png"),
+	GameState.Weapon.AUTO_AIM: preload("res://assets/gfx/tazer_icon.png"),
+}
 
 var _last_health := -1.0
 var _hurt_tween: Tween
@@ -22,7 +30,9 @@ func _ready() -> void:
 	health_bar.max_value = GameState.max_health
 	health_bar.value = GameState.health
 	_on_grenades_changed(GameState.grenades)
-	weapon_panel.visible = false  # until a second weapon exists
+	GameState.weapon_changed.connect(_on_weapon_changed)
+	GameState.ammo_changed.connect(func(_w, _a): _update_weapon())
+	_update_weapon()
 
 
 func _on_health_changed(health: float, max_health: float) -> void:
@@ -37,6 +47,36 @@ func _on_grenades_changed(count: int) -> void:
 	grenades_label.text = str(count)
 	if count > 0:
 		grenades_panel.visible = true
+
+
+## Weapon panel as in the prototype: hidden until a second weapon has been picked up,
+## then the current weapon's icon with its ammo count (none for the standard gun),
+## red when empty. The Tab hint appears on a pickup and goes away at the first switch.
+func _on_weapon_changed(_weapon: int, reason: String) -> void:
+	if reason == "pickup" and GameState.enabled_weapons().size() > 1 and not _hint_dismissed:
+		weapon_hint.visible = true
+	elif reason == "switch":
+		_hint_dismissed = true
+		weapon_hint.visible = false
+	_update_weapon()
+
+
+func _update_weapon() -> void:
+	weapon_panel.visible = GameState.weapons_seen
+	if not weapon_panel.visible:
+		return
+	var w: int = GameState.weapon
+	weapon_icon.texture = WEAPON_ICONS.get(w, WEAPON_ICONS[GameState.Weapon.STANDARD])
+	if w == GameState.Weapon.STANDARD:
+		weapon_count.text = ""
+		weapon_panel.self_modulate = Color.WHITE
+	else:
+		var shots := int(GameState.ammo.get(w, 0))
+		weapon_count.text = str(shots)
+		weapon_panel.self_modulate = Color.WHITE if shots > 0 else Color(1, 0.3, 0.3)
+
+
+var _hint_dismissed := false
 
 
 ## Red vignette, as in the prototype's camera "hurt" animation (0.2 s).

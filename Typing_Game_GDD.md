@@ -387,11 +387,28 @@ Auto-return to Standard when ammo depleted.
 -   Completing word causes explosion
 -   One ammo per completed word
 
-## 7.3 Autofire
+## 7.3 Auto-Aim (was "Autofire")
 
 -   Limited shots
 -   Any keypress fires correct next letter
 -   One shot per letter
+
+**Decided (2026-09-14, built):** the prototype's name, Auto-Aim, is the accurate
+one: it does not fire by itself, it aims the letter. The most fun weapon and the
+most powerful: pure speed, no reading or accuracy cost. Any letter key fires the
+next letter of the word being typed, else the first letter of the nearest word;
+a key with nothing on screen spends nothing. One shot per key; the pickup gives
+100 (prototype value); ammo carries across levels; when it runs out the standard
+gun returns by itself (prototype: it stayed selected and misfired until Tab).
+Green laser bullet, plasma-pistol shot clips and the reload clip on a switch are
+the prototype's. First pickup: Level 2's Armory, beside the grenade.
+
+**Decided (2026-09-14):** weapon progression raises letters-per-keystroke and
+removes one skill cost each, since the player's typing speed cannot be changed:
+standard (one letter per correct key), auto-aim (one per any key), flamethrower
+(a word plus splash per word, needs positioning), and a planned burst rifle
+(five or six letters per key, needs restraint). Ammo is the throttle. No
+"forgives typos" weapon: auto-aim already is that, and it is the fun one.
 
 ## 7.4 Grenade
 
@@ -539,7 +556,11 @@ clear. Words are horizontal text, so a word's
 clearance is measured sideways only (free cells left and right), and the
 field's goal is every cell from which the body touches the player, so long
 words route around furniture and reach a player standing against a wall
-(fixed 2026-09-11 after long words stuck on Galley tables). Chosen over Navigation2D and raycast steering, which the 2024
+(fixed 2026-09-11 after long words stuck on Galley tables). A word too wide for
+the space the player is in walks to the nearest spot it fits and waits there;
+with no route it holds still rather than pressing into a wall (2026-09-14,
+after wide words sat pinned against a wall while the player stood in a
+corridor). Chosen over Navigation2D and raycast steering, which the 2024
 prototype found too heavy for dozens of words; this scales to hundreds.
 
 ### Level 1 (concept 2026-09-09; built 2026-09-10 as `levels/level1.level`)

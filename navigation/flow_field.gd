@@ -27,6 +27,10 @@ const MAX_CLASS := 3   # width classes 0..3: bodies up to 1, 3, 5 and 7 cells wi
 var walkable := {}     # Vector2i -> true
 var clearance := {}    # Vector2i -> int: free cells on each side of this cell before the nearest blocked cell
 var dist_by_class: Array[Dictionary] = [{}, {}, {}, {}]  # per class: Vector2i -> BFS steps to the nearest player/crewmate (for words)
+## Per class: true when its goals are the nearest cells the body fits in rather than
+## cells touching the attractor (the attractor stands where the body cannot fit); a
+## word at such a goal waits there.
+var fallback_goals: Array[bool] = [false, false, false, false]
 var player_dist: Dictionary = {}                     # Vector2i -> BFS steps to the player only (for crewmates following)
 var _attractors: Array[Vector2i] = []   # cells of the player and living NPCs the field flows toward
 var _clock := 0.0
@@ -38,14 +42,18 @@ static func find(from: Node) -> FlowField:
 
 
 ## Unit direction a chaser at `from` should take toward `to`: straight when the
-## line is clear, along the field otherwise. Falls back to straight with no field.
+## line is clear, along the field otherwise. At a goal cell the last stretch is
+## straight; with no route at all (the target is somewhere this body cannot fit) the
+## chaser holds still where it is rather than pushing into a wall. No field: straight.
 static func steer(from_node: Node, from: Vector2, to: Vector2, width := 64.0) -> Vector2:
 	var field := find(from_node)
 	var straight := (to - from).normalized()
 	if field == null or field.has_line_of_sight(from, to, width):
 		return straight
 	var d := field.direction_at(from, width)
-	return d if d != Vector2.ZERO else straight
+	if d != Vector2.ZERO:
+		return d
+	return straight if field.at_goal(from, width) else Vector2.ZERO
 
 
 ## Unit direction for a crewmate at `from` following the player at `to`: straight when
@@ -210,7 +218,7 @@ func _physics_process(delta: float) -> void:
 		_compute(cells)
 		var player := get_tree().get_first_node_in_group("player") as Node2D
 		if player:
-			player_dist = _bfs([cell_of(player.global_position)], 0)
+			player_dist = _bfs(_touch_seeds([cell_of(player.global_position)], 0), 0)
 
 
 ## Breadth-first distances from every attractor cell (player and crewmates) at once,
@@ -219,13 +227,27 @@ func _physics_process(delta: float) -> void:
 ## fits is a goal, so words come as close as they fit even when the
 ## attractor stands against a wall. A word following the field therefore reaches
 ## whoever is nearest by path.
+## When no cell touching the attractor fits a class (the player is in a corridor
+## narrower than the word), the field instead ranks every cell the body fits in by
+## its walking distance to the attractor, so each wide word descends to the closest
+## fitting spot it can reach (the mouth of the corridor) and waits there instead of
+## pressing into a wall.
 func _compute(starts: Array[Vector2i]) -> void:
 	for k in range(MAX_CLASS + 1):
-		dist_by_class[k] = _bfs(starts, k)
+		var seeds := _touch_seeds(starts, k)
+		fallback_goals[k] = false
+		if seeds.is_empty() and k > 0:
+			dist_by_class[k] = _fallback_field(k)
+			fallback_goals[k] = true
+		else:
+			dist_by_class[k] = _bfs(seeds, k)
 
 
-## BFS steps from the given start cells over walkable cells with clearance >= k.
-func _bfs(starts: Array[Vector2i], k: int) -> Dictionary:
+## Cells on each start's row from which a body of class k overlaps the start cell and
+## fits (a word is under a cell tall, so a row above or below does not touch). The
+## start cell itself counts only if the body fits there, or the field would pull a
+## wide word into a cell it wedges in.
+func _touch_seeds(starts: Array[Vector2i], k: int) -> Array[Vector2i]:
 	var seeds: Array[Vector2i] = []
 	for start in starts:
 		var s := start
@@ -234,14 +256,56 @@ func _bfs(starts: Array[Vector2i], k: int) -> Dictionary:
 				if walkable.has(s + d):
 					s = s + d
 					break
-		# Goals: the cells on the start's row from which a body of class k overlaps the
-		# start cell and fits (a word is under a cell tall, so a row above or below does
-		# not touch). The start cell itself counts only if the body fits there, or the
-		# field would pull a wide word into a cell it wedges in.
 		for dx in range(-k, k + 1):
 			var g := s + Vector2i(dx, 0)
 			if walkable.has(g) and int(clearance.get(g, 0)) >= k and not seeds.has(g):
 				seeds.append(g)
+	return seeds
+
+
+## Distance field for class k when nothing near the attractor fits it: every fitting
+## cell starts at its class-0 walking distance to the attractor (computed first in
+## _compute) and the values spread outward through fitting cells (a bucketed Dijkstra
+## with unit steps). Following it downhill leads to the nearest reachable fitting cell.
+func _fallback_field(k: int) -> Dictionary:
+	var base: Dictionary = dist_by_class[0]
+	var dist := {}
+	var buckets := {}
+	var max_d := 0
+	for c in base:
+		if int(clearance.get(c, 0)) >= k:
+			var d: int = base[c]
+			dist[c] = d
+			if not buckets.has(d):
+				buckets[d] = []
+			buckets[d].append(c)
+			max_d = maxi(max_d, d)
+	var d := 0
+	while d <= max_d:
+		for c in buckets.get(d, []):
+			if int(dist[c]) != d:
+				continue
+			for dir in DIRS4:
+				var n: Vector2i = c + dir
+				if walkable.has(n) and int(clearance.get(n, 0)) >= k and int(dist.get(n, 1 << 30)) > d + 1:
+					dist[n] = d + 1
+					if not buckets.has(d + 1):
+						buckets[d + 1] = []
+					buckets[d + 1].append(n)
+					max_d = maxi(max_d, d + 1)
+		d += 1
+	return dist
+
+
+## True when `pos` is a goal cell of its class where the body touches the attractor
+## (never at a fallback goal, where the word is waiting).
+func at_goal(pos: Vector2, width := 64.0) -> bool:
+	var k := class_for(width)
+	return not fallback_goals[k] and int(dist_by_class[k].get(cell_of(pos), -1)) == 0
+
+
+## BFS steps from the given seed cells over walkable cells with clearance >= k.
+func _bfs(seeds: Array[Vector2i], k: int) -> Dictionary:
 	var dist := {}
 	var queue: Array[Vector2i] = []
 	for s in seeds:
