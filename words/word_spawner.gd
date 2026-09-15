@@ -50,26 +50,30 @@ func spawn_typed(global_pos: Vector2, spec: Dictionary, extra: Dictionary = {}) 
 	return w
 
 
+## Offspring launch speed (the prototype's 10 px per frame) and the fan they spread over.
+const OFFSPRING_LAUNCH := 600.0
+const OFFSPRING_SPREAD := deg_to_rad(25.0)
+
+
 ## A mini boss word sheds a standard word for every letter shot off it: a word of the
-## boss's `offspring` type starting with that letter. As in the prototype's BigWord it
-## pops out of the end of the boss word that faces the shooter, clear of the boss's
-## body so it can be read, and is knocked toward the shooter.
+## boss's `offspring` type starting with that letter. As in the prototype's BigWord the
+## child is kicked on along the bullet's line of travel, away from the shooter and out
+## the far side of the boss, and coasts for a second or so before it turns to chase, so
+## the player can finish the boss and then deal with the brood.
 func spawn_offspring(boss: Word, letter: String, travel: Vector2) -> Word:
 	var spec := WordTypes.resolve(boss.offspring_type)
 	var text := WordList.pick_starting_with(letter, WordTypes.bucket(spec), rng, _alive_texts())
-	# The bullet travelled from the shooter into the boss; the near end is against its travel.
-	var end := -signf(travel.x) if absf(travel.x) > 0.2 else (1.0 if rng.randf() < 0.5 else -1.0)
+	var dir := travel.normalized() if travel != Vector2.ZERO else Vector2.RIGHT
+	dir = dir.rotated(rng.randf_range(-OFFSPRING_SPREAD, OFFSPRING_SPREAD))
 	var w := spawn_typed(boss.global_position, spec, {"word": text, "group": boss.group})
 	var reach := boss.body_width() * 0.5 + w.body_width() * 0.5 + 12.0
-	# Never inside a wall or furniture: try the near end, the far end, then the boss itself.
-	var spot := boss.global_position
-	for candidate in [boss.global_position + Vector2(end * reach, 0.0), boss.global_position - Vector2(end * reach, 0.0)]:
-		if _is_free(boss, candidate, w.body_width(), 40.0):
-			spot = candidate
-			break
+	# Start clear of the boss on its far side when that spot is free, else on the boss itself.
+	var spot := boss.global_position + Vector2(dir.x * reach, dir.y * 40.0)
+	if not _is_free(boss, spot, w.body_width(), 40.0):
+		spot = boss.global_position
 	w.global_position = spot
 	w.home = w.global_position
-	w.apply_knockback(-travel.normalized() if travel != Vector2.ZERO else Vector2(end, 0.0))
+	w.launch(dir, OFFSPRING_LAUNCH)
 	get_tree().call_group("level_camera", "shake", 0.2, 3.0)
 	return w
 

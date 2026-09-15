@@ -277,7 +277,10 @@ next to the standard Chakra Petch words.
 
 **Decided (2026-09-11, built):** as the prototype's BigWord: 48 px (standard words
 are 32), and every letter shot off sheds one short, fast standard word starting
-with that letter, flung out beside the boss with a camera shake. Grenades do not
+with that letter, kicked on along the bullet's line out the far side of the boss,
+away from the player, coasting for a second before it turns to chase, so the boss
+can be finished before the brood arrives (2026-09-15: the first port sent them
+toward the player, which swarmed them instantly). Grenades do not
 kill a mini boss and it never blows itself up on contact. Word type `miniboss`
 (`kind="miniboss"`, long, slow, `offspring="fast_short"`). **The NPC companion
 never targets a mini boss:** the player may want to clear the room before the

@@ -19,6 +19,7 @@ var _gs: Node
 var _typed := ""
 var _removed: Array[String] = []
 var _boss_died := false
+var _kid_seen := false
 
 
 func _initialize() -> void:
@@ -113,6 +114,9 @@ func _build_steps() -> void:
 			var kids := _offspring()
 			if kids.is_empty():
 				return false
+			if not _kid_seen:
+				_kid_seen = true  # let it take its first physics step before judging its motion
+				return false
 			_expect(kids.size() == 1, "one offspring word (got %d)" % kids.size())
 			var k = kids[0]
 			_expect(k.original.begins_with("e"), "offspring '%s' starts with the letter shot off" % k.original)
@@ -121,8 +125,9 @@ func _build_steps() -> void:
 			_expect(k.kind == "standard" and not k.grenade_immune, "offspring is an ordinary word")
 			_expect(not k.dormant, "offspring is awake")
 			_expect(k.global_position.distance_to(_boss.global_position) < 400.0, "offspring appears beside the boss (%.0f px)" % k.global_position.distance_to(_boss.global_position))
-			_expect(not _boss.rect().intersects(k.rect()), "offspring is clear of the boss's body, not drawn over it")
-			_expect(k.global_position.x < _boss.global_position.x, "offspring pops out of the end facing the shooter")
+			_expect(k.global_position.x > _boss.global_position.x, "offspring comes out the far side, away from the shooter")
+			_expect(k.velocity.x > 200.0, "and is kicked on away from the player (vel %s)" % str(k.velocity.round()))
+			_expect(k.velocity.length() > k.speed * 1.5, "faster than its own chase speed: coasting, not chasing yet")
 			_expect(_boss.display == "xterminate", "boss lost its first letter: '%s'" % _boss.display)
 			k.mover = null
 			return true, 120)

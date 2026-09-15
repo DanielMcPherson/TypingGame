@@ -82,6 +82,11 @@ var claimed_by: Node = null
 
 var _knockback := Vector2.ZERO
 var _grace_left := 0.0
+## A launch (the prototype's spawn knockback on mini boss offspring, 10 px/frame decaying
+## at 12/s): while it lasts the word only coasts along it, no chasing, so it lands clear
+## of the player before it turns.
+var _launch := Vector2.ZERO
+@export var launch_decay := 12.0
 var _touching: Array[Node2D] = []
 ## Staged words wait in a room, still, until they come on screen (or the encounter
 ## wakes them, or they are hit). They look like any other word: the player never
@@ -347,6 +352,13 @@ func apply_knockback(dir: Vector2) -> void:
 	_grace_left = hit_grace
 
 
+## Fling the word along `dir` at `launch_speed` px/s, decaying; it does not chase until
+## the launch has died out (about half a second and 50 px at the prototype's values).
+func launch(dir: Vector2, launch_speed: float) -> void:
+	_launch = dir.normalized() * launch_speed
+	_grace_left = hit_grace
+
+
 ## True shortly after a hit: the word may be off screen or behind a corner because the
 ## player's own shots shoved it there, so it keeps its claim (see hit_grace).
 func in_grace() -> bool:
@@ -501,7 +513,10 @@ func _physics_process(delta: float) -> void:
 	if claimed_by != null and not is_on_screen() and _grace_left <= 0.0:
 		release(ReleaseReason.OFFSCREEN)
 	var desired := Vector2.ZERO
-	if mover and mover.has_method("desired_velocity") and not hold:
+	if _launch.length() > 5.0:
+		desired = _launch
+		_launch = _launch.lerp(Vector2.ZERO, 1.0 - exp(-launch_decay * delta))
+	elif mover and mover.has_method("desired_velocity") and not hold:
 		desired = mover.desired_velocity(self, delta)
 	# Wedged on a corner: head for the centre of the nearest cell wide enough for this body.
 	if _nudge_left > 0.0:

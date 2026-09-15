@@ -375,7 +375,8 @@ with random single objects: every obstacle is an intentional arrangement.
   and dot to the current target) shows on the gun while selected.
 - **Mini boss words** (`miniboss` in `words/types.cfg`, GDD 5.4): Russo One at 48 px;
   each letter shot off sheds a word of the type's `offspring` (fast_short) starting
-  with that letter, next to the boss. Grenade-immune, no contact self-destruct, and
+  with that letter, launched out the far side of the boss along the bullet's line
+  (`Word.launch`, 600 px/s decaying; no chasing while it coasts), as in the prototype. Grenade-immune, no contact self-destruct, and
   the NPC never targets one. `Power.3 = miniboss staged=true trigger=enter` in Level 2;
   `tools/test_miniboss.gd` covers it.
 - **Shield** (GDD 7.6, `Player/shield.gd`, physics layer 32): the pickup raises a bubble
