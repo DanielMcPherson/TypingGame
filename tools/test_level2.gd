@@ -268,6 +268,7 @@ func _build_steps() -> void:
 			_expect(bosses.size() == 1 and bosses[0].kind == "miniboss" and not bosses[0].dormant, "one mini boss awake in Power (got %d)" % bosses.size())
 			var shooters := _words_in("Power.4").filter(func(w): return w.kind == "shooter")
 			_expect(shooters.size() == 1, "one shooter word in Power (got %d)" % shooters.size())
+			_expect(_scene.get_node_or_null("Pickups/Power_Shield1") != null, "a shield pickup waits by the Power entrance")
 			return true, 60)
 
 	_step("Airlock Bay: a swarm of nine single letters and nothing else", func():

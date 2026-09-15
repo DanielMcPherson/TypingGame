@@ -271,7 +271,7 @@ func build(level, walls: Dictionary, classified, catalog, tileset: TileSet, leve
 			continue
 		if e.type == "exit" and airlocked_exits.has(e.cell):
 			continue
-		if e.type in ["heart", "grenade", "autoaim", "flamethrower", "rifle"]:
+		if e.type in ["heart", "grenade", "autoaim", "flamethrower", "rifle", "shield"]:
 			var pk: Node2D = pickup_scene.instantiate()
 			pk.name = _pickup_name(e, room_nodes, pickup_counts)
 			match e.type:
@@ -290,6 +290,9 @@ func build(level, walls: Dictionary, classified, catalog, tileset: TileSet, leve
 				"rifle":  # `r`: rifle ammo, one shot per six-letter burst
 					pk.set("kind", 4)
 					pk.set("amount", float(e.props.get("shots", 20)))
+				"shield":  # `s`: a shield bubble (refills an existing one)
+					pk.set("kind", 5)
+					pk.set("amount", 1.0)
 			pk.position = _center(e.cell)
 			pickups.add_child(pk)
 			continue

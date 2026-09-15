@@ -458,6 +458,17 @@ crewmate rather than save it for later.
 
 Absorbs damage before health.
 
+**Decided (2026-09-15, built):** the prototype's shield, a bubble rather than a
+number. The pickup raises a circle about 145 px across around the player that
+words and letter bullets cannot cross (the crewmate walks through), so contact
+damage stops. It wears down by contact, 5% of its size per second per pressing
+word and 1% per letter, shrinking through the prototype's ten shield frames and
+pulsing red the whole time anything presses on it (the prototype's damage
+animation), and pops below 40%; the words are on the player again.
+One bubble at a time, a second pickup refills it. Added over the prototype: a
+cyan bar above the health bar while a bubble exists, pickup, chip and pop
+sounds, the `s` level marker. First one: Level 2's Power room entrance.
+
 ## 7.7 Immediate Activation Powerups
 
 Activate immediately on contact.
@@ -727,6 +738,33 @@ Level and Quit.
 
 After escape: - Station explodes - Credits appear as word enemies -
 Unwinnable - Ends when player dies
+
+**Concept (2026-09-14):** the player escapes in a space shuttle as the station
+explodes; calm "you beat the game" music. Arrows move the shuttle within the
+screen, typing shoots; no walls, words chase straight. Three phases:
+
+1. *Calm credits* (about 20-30 s): everything that must be legible: the
+   developer, "made with Godot", fonts, DithArt, Kenney, the music attribution
+   (CC BY: legally required while MacLeod's tracks are in), the word list in one
+   line ("full notices in Licences"). Shot-up words do not count as displaying a
+   notice, so the legal lines stay here.
+2. *The turn*: the music goes ominous and the remaining credits (sound pack
+   authors, tools, playtesters, thanks, the word list credit itself) fly in from
+   the screen edges as attacking words, a credit arriving as a small formation of
+   words; one or two as mini bosses in Russo One ("GODOT"). The point is that a
+   credit the player has to type is a credit the player has actually read, letter
+   by letter, which no scrolling list achieves. Legally this is flourish: SCOWL's
+   only obligation is the shipped notice file (its strict UKACD component enters
+   at level 80, far above our tiers 10 and 20), and CC BY music attribution and
+   Godot's licence are covered by the calm scroll and the Licences screen.
+3. *Endless*: once the credits are spent the normal word list takes over, rising
+   in speed and number until the shuttle dies; game over shows the final score.
+
+Needs: a top-down shuttle sprite and a starfield (Kenney Space Shooter Redux, CC0,
+the source of the laser bolts), an ominous track (all music is placeholder), and a
+Licences screen reachable from the credits or main menu showing Godot's and SCOWL's
+full notices (SCOWL and its UKACD component require the notice displayed and shipped
+with the game; a copy also goes next to the executable in the export).
 
 ## 9.5 Zones & Tilesets
 

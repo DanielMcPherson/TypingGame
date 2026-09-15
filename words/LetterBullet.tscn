@@ -4,7 +4,7 @@
 [ext_resource type="Script" path="res://words/letter_bullet.gd" id="2_script"]
 
 [node name="LetterBullet" instance=ExtResource("1_word")]
-collision_mask = 3
+collision_mask = 35
 script = ExtResource("2_script")
 text = "x"
 font_size = 28

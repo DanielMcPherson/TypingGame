@@ -18,7 +18,7 @@ func _ready() -> void:
 	super()
 	kind = "letter"
 	set_mover(null)
-	collision_mask = 3  # world and player only: letters pass through other words
+	collision_mask = 35  # world, player and the shield bubble: letters pass through other words
 	hurtbox.set_deferred("monitoring", false)  # contact is handled here, once, not per frame
 
 
@@ -42,7 +42,9 @@ func _physics_process(delta: float) -> void:
 		var c := get_slide_collision(i).get_collider()
 		if c == null:
 			continue
-		if (c.is_in_group("player") or c.is_in_group("npc")) and c.has_method("take_damage"):
+		if c.has_method("take_bullet_hit"):
+			c.take_bullet_hit()  # the shield bubble: a chip, and the letter is spent
+		elif (c.is_in_group("player") or c.is_in_group("npc")) and c.has_method("take_damage"):
 			c.take_damage(hit_damage)
 		die(null)
 		return

@@ -39,7 +39,7 @@ $G --path . --script res://tools/screenshot_scene.gd -- res://levels/tutorial.ts
   .  floor        ' ' wall     # + - |  also wall (the formatter draws a # outline)
   P  player       E  exit      D  door (walkable)    c  door-lock computer
   h  heart        g  grenade   a  auto-aim ammo (shots=100)   f  flamethrower ammo (shots=50)
-  r  rifle ammo (shots=20)     t  spawn trigger      1-9 spawn group
+  r  rifle ammo (shots=20)     s  shield bubble      t  spawn trigger      1-9 spawn group
   H  hazard floor V  vent      G  grate floor        A-Z room corners (not P E D H V G)
 [end]
 [entities]  overflow lines: "<char> <name> <x> <y> [k=v]" or "exit_width Exit 2"
@@ -100,15 +100,19 @@ grunt per marker on `enter`. Streams spawn one word every `every` seconds at a
 random marker of the group (not near the player) while the player is inside the
 room, keeping at most `max` alive, up to `total`.
 
-Words come from `words/words.json`, ordered by commonness: the most common 8,000 English
-words (from the public google-10000-english list, kept only where the system dictionary
-knows them) with the prototype's sci-fi extras (airlock, cryostasis, terraform,
-xenomorph) slotted in mid-list. Buckets are by length (short < 5, medium 5-9, long 10+;
-about 1,350 / 5,400 / 1,250 words). `WordList.pick` weights toward the front
-(`RANK_BIAS` 1.6: the median pick is a third of the way down), avoids the starting
-letters of the last 4 spawns unless that would leave under a third of the bucket, and
-never repeats a text already alive. The old 1,063-word list had only 49 long words, and
-avoiding 15 recent starters left mostly the rare ones (xenophobic, nanotechnology).
+Words come from `words/words.json`, ordered by commonness: SCOWL size tier 10 (the
+~4,000 most common English words, shuffled), then a few sci-fi words of our own, then
+tier 20 (~7,000 more, shuffled); about 10,900 words, all lowercase letters only, no
+proper names or abbreviations. SCOWL's licence permits commercial use as long as
+`words/SCOWL_COPYRIGHT.txt` ships with the game (see CREDITS.md). Buckets are by length
+(short < 5, medium 5-9, long 10+; about 1,240 / 7,640 / 2,030 words). `WordList.pick`
+weights toward the front (half the picks come from the first third of the bucket, the
+common tier; the rest from the whole bucket),
+avoids the starting letters of the last 4 spawns unless that would leave under a third
+of the bucket, and never repeats a text already alive. The prototype's 1,063-word list
+had only 49 long words, and avoiding 15 recent starters left mostly the rare ones
+(xenophobic, nanotechnology). Rebuild from a SCOWL tarball with the recipe in
+`tools/py/build_words.py`.
 
 Types come from `words/types.cfg` (`kind`, `length`, `speed` bands or a number,
 `behaviour` chase|guard|patrol, `radius` in tiles, `aggro` in px); any key can
@@ -120,7 +124,7 @@ systems raise events with
 
 Pickups: `h` (heart, +25 health), `g` (grenade, +1), `a` (auto-aim ammo, `shots=` on
 its `[entities]` line, default 100 as in the prototype) `f` (flamethrower ammo,
-default 50) and `r` (rifle ammo, default 20) markers become
+default 50), `r` (rifle ammo, default 20) and `s` (shield bubble) markers become
 `pickups/Pickup.tscn` instances under `Pickups/`, named per containing room
 (`Room3_Grenade1`, `Hallway_Heart1`; `Grenade1` outside every room), numbered in
 grid order; the `--debug` build lists them. Touching one applies it and raises
@@ -373,6 +377,11 @@ with random single objects: every obstacle is an intentional arrangement.
   with that letter, next to the boss. Grenade-immune, no contact self-destruct, and
   the NPC never targets one. `Power.3 = miniboss staged=true trigger=enter` in Level 2;
   `tools/test_miniboss.gd` covers it.
+- **Shield** (GDD 7.6, `Player/shield.gd`, physics layer 32): the pickup raises a bubble
+  around the player that words (mask 43) and letters (mask 35) cannot cross while the
+  crewmate can; pressing words wear it down 5%/s each (the ring pulses red and the player's hurt zap plays softly while anything presses), letters 1%
+  per hit, it pops below 40%, one at a time, refilled by another pickup; HUD bar above health. Words pressing
+  on it behave as when pressed against the player. `tools/test_shield.gd`.
 - **Shooter words** (`shooter` in `words/types.cfg`, GDD 5.5): a word with a
   `LetterShooter` child (`words/letter_shooter.gd`) that stops it now and then to fire the
   letters of a short word at the player as `words/LetterBullet.tscn` one-letter words

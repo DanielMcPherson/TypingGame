@@ -1,7 +1,8 @@
 extends CanvasLayer
 ## HUD laid out as in the prototype: score bottom-left, health bar bottom-right,
 ## weapon with ammo count top-left (hidden until a second weapon is picked up), grenades
-## top-right (hidden until the player has one). Glass panels are semi-transparent.
+## top-right (hidden until the player has one), shield bar above health while a bubble
+## exists. Glass panels are semi-transparent.
 
 @onready var score_label: Label = $Score/HBox/Value
 @onready var health_bar: TextureProgressBar = $Health/HBox/Bar
@@ -12,6 +13,8 @@ extends CanvasLayer
 @onready var weapon_count: Label = $Weapon/HBox/Value
 @onready var weapon_hint: Label = $Weapon/Hint
 @onready var hurt: TextureRect = $Hurt
+@onready var shield_panel: Control = $Shield
+@onready var shield_bar: TextureProgressBar = $Shield/HBox/Bar
 
 const WEAPON_ICONS := {
 	GameState.Weapon.STANDARD: preload("res://assets/gfx/gun_icon.png"),
@@ -32,6 +35,8 @@ func _ready() -> void:
 	health_bar.max_value = GameState.max_health
 	health_bar.value = GameState.health
 	_on_grenades_changed(GameState.grenades)
+	GameState.shield_changed.connect(_on_shield_changed)
+	_on_shield_changed(GameState.shield)
 	GameState.weapon_changed.connect(_on_weapon_changed)
 	GameState.ammo_changed.connect(func(_w, _a): _update_weapon())
 	_update_weapon()
@@ -43,6 +48,12 @@ func _on_health_changed(health: float, max_health: float) -> void:
 	if _last_health >= 0.0 and health < _last_health:
 		_flash_hurt()
 	_last_health = health
+
+
+## Shield bubble: a cyan bar above the health bar, shown only while a bubble exists.
+func _on_shield_changed(fraction: float) -> void:
+	shield_bar.value = fraction
+	shield_panel.visible = fraction > 0.0
 
 
 func _on_grenades_changed(count: int) -> void:

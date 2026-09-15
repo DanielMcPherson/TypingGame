@@ -13,7 +13,7 @@ outline_color = Color(0, 0, 0, 0.85)
 
 [node name="Word" type="CharacterBody2D" groups=["words"]]
 collision_layer = 8
-collision_mask = 11
+collision_mask = 43
 motion_mode = 1
 wall_min_slide_angle = 0.0
 z_index = 8

@@ -452,7 +452,7 @@ func _finish_emerge() -> void:
 	emerging = false
 	z_index = 8
 	collision_layer = 8
-	collision_mask = 11
+	collision_mask = 43  # world, player, words, shield
 	if not dormant:
 		hurtbox.set_deferred("monitoring", true)
 

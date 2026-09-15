@@ -26,6 +26,8 @@ added or replaced. Items marked TODO still need their origin confirmed.
   `LevelArt/DithArt/*/LICENSE`
 - **Player astronaut, UI glass panels, bars, icons** by Kenney
   (kenney.nl). CC0.
+- **Shield effect rings and shield icon** carried over from the prototype
+  (`GFX/ShieldAlt/Colored`, `shield3.png`). TODO: confirm the pack of origin.
 - **Heart, grenade, laser (blue, green and red), tazer, flamethrower, sniper rifle, fireball and
   flame-tip frames, spinning orb, flash, smoke, electricity frames** carried over
   from the prototype. TODO: confirm each pack of origin (Kenney particle pack for
@@ -40,10 +42,14 @@ added or replaced. Items marked TODO still need their origin confirmed.
 
 ## Word list
 
-- **google-10000-english** (github.com/first20hours/google-10000-english): the
-  most common English words from Google's Trillion Word Corpus, filtered against the
-  Debian `wamerican` dictionary. TODO: confirm the repository's licence terms before
-  release (the derived data is commonly redistributed; check the README).
+- **SCOWL (Spell Checker Oriented Word Lists)** by Kevin Atkinson, release
+  2020.12.07, size tiers 10 and 20 (the common core, about 11,000 words) plus a few
+  sci-fi words of our own. Copyright 2000-2018 Kevin Atkinson; permission to use,
+  copy, modify, distribute and sell the lists for any purpose is granted provided the
+  copyright and permission notice appear in all copies and in supporting
+  documentation. The full notice, including the public-domain and other component
+  sources it credits, is shipped as `words/SCOWL_COPYRIGHT.txt` and must stay with
+  the game. wordlist.aspell.net
 
 ## Sound effects
 

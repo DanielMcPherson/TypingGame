@@ -7,6 +7,8 @@ signal health_changed(health: float, max_health: float)
 signal stats_changed(letters: int, words: int, keys: int, mistakes: int)
 signal player_died
 signal grenades_changed(count: int)
+## The player's shield bubble changed: fraction 1 at full size, 0 when there is none.
+signal shield_changed(fraction: float)
 ## The selected weapon changed; reason is "pickup", "switch" (Tab) or "empty" (ammo ran out).
 signal weapon_changed(weapon: int, reason: String)
 ## Ammo of a weapon changed (a shot, or a pickup).
@@ -37,6 +39,8 @@ var weapon: int = Weapon.STANDARD
 var ammo := {Weapon.AUTO_AIM: 0, Weapon.FLAMETHROWER: 0, Weapon.RIFLE: 0}
 ## Set once a second weapon has ever been picked up; the HUD shows the weapon panel from then on.
 var weapons_seen := false
+## Shield bubble fraction (see PlayerShield); 0 when the player has none.
+var shield := 0.0
 ## Health lost during the level ("Damage" on the results screen).
 var damage_taken := 0.0
 ## Score when the level started; the results screen shows score gained this level.
@@ -97,6 +101,11 @@ func use_grenade() -> bool:
 	grenades -= 1
 	grenades_changed.emit(grenades)
 	return true
+
+
+func set_shield(fraction: float) -> void:
+	shield = fraction
+	shield_changed.emit(shield)
 
 
 ## Weapons the player may switch to: the standard gun and any with ammo left.
@@ -161,11 +170,13 @@ func reset_level_stats() -> void:
 	mistakes = 0
 	health = max_health
 	grenades = 0
+	shield = 0.0
 	damage_taken = 0.0
 	level_start_score = score
 	_dead = false
 	_emit_stats()
 	grenades_changed.emit(grenades)
+	shield_changed.emit(shield)
 	health_changed.emit(health, max_health)
 	score_changed.emit(score)
 

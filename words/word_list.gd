@@ -33,9 +33,13 @@ static func _load() -> void:
 			_buckets[Bucket.LONG].append(s)
 
 
-## Exponent of the rank weighting: 1 is uniform; higher favours common words more.
-## At 1.6 the median pick sits about a third of the way down the list.
-const RANK_BIAS := 1.6
+## Commonness weighting. The list is common tier first, then the rest, shuffled within
+## each tier, so position inside a tier means nothing: HEAD_SHARE of picks come uniformly
+## from the first HEAD_FRACTION of the candidates (the common tier), the rest uniformly
+## from all of them. A power curve over position would make whichever word happens to be
+## first a favourite.
+const HEAD_SHARE := 0.5
+const HEAD_FRACTION := 1.0 / 3.0
 
 
 ## Pick a word that is not in `avoid_words` (texts already alive in the level),
@@ -63,8 +67,10 @@ static func pick(bucket: Bucket, avoid_starts: String, rng: RandomNumberGenerato
 
 ## A pick from an ordered candidate list, weighted toward the front (the common words).
 static func _weighted(cands: Array, rng: RandomNumberGenerator) -> String:
-	var i := int(floor(pow(rng.randf(), RANK_BIAS) * cands.size()))
-	return cands[clampi(i, 0, cands.size() - 1)]
+	var n := cands.size()
+	if rng.randf() < HEAD_SHARE:
+		n = maxi(1, int(ceil(n * HEAD_FRACTION)))
+	return cands[rng.randi() % n]
 
 
 ## A word of `bucket` starting with `letter` (any length if the bucket has none, the

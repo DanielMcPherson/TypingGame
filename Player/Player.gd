@@ -33,6 +33,8 @@ const RIFLE_SFX := [
 ]
 ## Laser sight length when there is no target to point at.
 const SIGHT_IDLE_LENGTH := 220.0
+## The shield bubble (PlayerShield), or null.
+var _shield: PlayerShield = null
 ## Prototype fireball shot clips (blaster boom zap).
 const FLAME_SFX := [
 	preload("res://assets/sfx/blaster_zap_01.wav"), preload("res://assets/sfx/blaster_zap_02.wav"),
@@ -170,6 +172,20 @@ func leave_panel(panel: Node2D) -> void:
 	_panel = null
 	typing_enabled = true
 	animated_sprite_2d.play("default")
+
+
+## Shield pickup: one bubble at a time; picking up another refills it (GDD 7.6).
+func add_shield() -> void:
+	if _shield and is_instance_valid(_shield):
+		_shield.refill()
+		return
+	_shield = PlayerShield.new()
+	_shield.name = "Shield"
+	add_child(_shield)
+
+
+func has_shield() -> bool:
+	return _shield != null and is_instance_valid(_shield)
 
 
 ## Throw a grenade: destroy every word within grenade_radius. Returns true if thrown.
