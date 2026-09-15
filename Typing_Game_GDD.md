@@ -728,6 +728,69 @@ simple word) and must accept being hit while typing, then fight to the open
 exit. Getting through without grenades and autofire should be near
 impossible. Its music is more stressful (placeholder until new music).
 
+**Added (2026-09-15):** the shape stays the prototype's: dangerous-to-approach
+and escape-from loot rooms first, then the long horizontal hallway, a 90 degree
+turn, and the fight up the vertical hallway to the exit, with many enemies and
+several mini bosses. The art changes gradually along it: the station look gives
+way step by step to the creepy organic ship art (the corruption ramp of 9.5
+made literal), and the exit of this level is the full introduction to the
+organic look. The level after it is entirely organic ship art and opens with
+breathing room, few or no words at first, so the player can take in how
+unsettling it is before the pressure returns.
+
+Pipeline consequence: levels are built with one tileset each today. A within-
+level transition needs either per-room tileset and catalog overrides in the
+level file or a decal ramp over the station tiles that ends in an organic
+section; both need the per-pack catalogs still on the pipeline list.
+
+### Crossing level (concept, 2026-09-15)
+
+The prototype's fixed-axis rooms (a room of words moving top to bottom, a room
+of rows moving in opposite directions) were a good change of pace with no
+reason behind them. **Decided:** no lore is added to justify them. The words are
+enemies because this is an action typing game; any explanation (data trunks,
+conveyors) invites the player to question the whole premise and cannot be
+delivered without an info dump anyway. What is needed is a presentation that
+makes sense on sight, delivered as an escalation, roughly as the prototype
+level did:
+
+1. A single line of words crossing the top of a room, vent to vent, completely
+   uninterested in the player but still deadly to touch. Unlike any word so far.
+   The player cannot shoot them all and shoots one or two to open a gap.
+2. Two lanes.
+3. A dense room of words streaming from the top wall to the bottom (the
+   prototype's "falling" room; nothing falls, they walk through).
+4. A room of criss-crossing lanes in opposite directions, needing real care.
+
+Presentation rules: lane words enter through vents or doorways in one wall and
+leave through the opposite wall, in ragged packs at uneven spacing (a perfect
+grid reads as physics; traffic reads as behaviour). A stray chaser crossing the
+lanes is fine; it shows the lane words are the exception. Weapons and grenades
+are not disallowed; willingness to spend ammo is the limiter (a per-level grenade
+radius stays available as a tuning knob). Best placed in a later level after
+the switch to the alien ship art, where everything is already disorienting, and
+the lane motif should recur in the final level so it is not a one-off: the
+infestation on the move during the escape is the natural place.
+
+**Open:** whether a lane word that is hit but not finished turns on the player
+(the guard's provoke rule, which would punish typing at random and make
+selective shooting the whole skill) or stays passive.
+
+Engine cost: a through-traffic spawn rule (entry marker to exit marker in a
+straight line, despawn at the exit, stream timing and packs from the existing
+stream options), a passive mover, and the provoke rule if chosen.
+
+### Sleeping words level (concept, 2026-09-15)
+
+A large room of sleeping words: still or drifting in place, visibly asleep
+(dim, no reaction), and easy to accept on sight. Any noise wakes the words
+nearby: a shot wakes those around the shooter and the target, a word's death a
+wider ring, a grenade the room. Woken words behave as normal chasers. The player
+threads through, shooting only what is needed; typing at random cascades into an
+unsurvivable wake. Fits the organic hive zone (a nest) or the medbay's cryo
+storage. Engine cost: a wake-on-noise variant of staged words and a sleeping
+style.
+
 **Open:** - Individual level designs beyond the two above - NPC rescue timing - Difficulty
 scaling model - What fills large expanses of wall mass on screen (hallways
 and room approaches show mostly blank grey; decoration, denser layouts, or
