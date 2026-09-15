@@ -9,17 +9,16 @@ extends RefCounted
 ## tools/py/render_preview.py can draw props without parsing sprite nodes.
 
 const CELL := 64
-## Letter tiles in the SciFi tileset (atlas coords): words are two tiles wide, digits one.
-const SIGN_WORDS := {"AREA": [Vector2i(6, 18), Vector2i(7, 18)], "CARGO": [Vector2i(4, 21), Vector2i(5, 21)], "DECK": [Vector2i(6, 21), Vector2i(7, 21)]}
-const SIGN_DIGITS := {"0": Vector2i(0, 19), "1": Vector2i(1, 19), "2": Vector2i(2, 19), "3": Vector2i(3, 19), "4": Vector2i(4, 19),
-	"5": Vector2i(5, 19), "6": Vector2i(6, 19), "7": Vector2i(7, 19), "8": Vector2i(0, 20), "9": Vector2i(1, 20)}
 
 var warnings: PackedStringArray = []
 var counts := {"solid": 0, "decal": 0, "wall": 0, "surface": 0}
 
 
 ## Floor signs as a TileMapLayer over the floors (same tileset), so they stay editable.
-func emit_signs(root: Node2D, signs: Array, tileset: TileSet) -> void:
+## The glyph tiles come from the catalog (`signs`), so each tileset brings its own
+## words: the station set has AREA/CARGO/DECK, the medbay set adds MED, and the
+## alien and organic sets carry the same four in their own alphabet.
+func emit_signs(root: Node2D, signs: Array, tileset: TileSet, catalog) -> void:
 	if signs.is_empty():
 		return
 	var layer := TileMapLayer.new()
@@ -32,17 +31,18 @@ func emit_signs(root: Node2D, signs: Array, tileset: TileSet) -> void:
 		root.move_child(layer, floors.get_index() + 1)
 	for sg in signs:
 		var cell: Vector2i = sg.cell
-		var word: Array = SIGN_WORDS.get(sg.word, [])
-		if word.is_empty():
-			warnings.append("sign word %s has no tiles in this tileset" % sg.word)
+		var word: Array = catalog.sign_words.get(sg.word, [])
+		if word.size() < 2:
+			warnings.append("sign word %s has no tiles in this tileset (have %s)"
+				% [sg.word, ", ".join(PackedStringArray(catalog.sign_words.keys()))])
 			continue
 		layer.set_cell(cell, 0, word[0], 0)
 		layer.set_cell(cell + Vector2i.RIGHT, 0, word[1], 0)
 		var digits: String = sg.digits
 		for i in mini(digits.length(), 2):
 			var d: String = digits[i]
-			if SIGN_DIGITS.has(d):
-				layer.set_cell(cell + Vector2i(i, 1), 0, SIGN_DIGITS[d], 0)
+			if catalog.sign_digits.has(d):
+				layer.set_cell(cell + Vector2i(i, 1), 0, catalog.sign_digits[d], 0)
 		counts["sign"] = int(counts.get("sign", 0)) + 1
 
 

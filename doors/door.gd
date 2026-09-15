@@ -1,9 +1,11 @@
 class_name Door
 extends Node2D
-## A sliding door built from DithArt tiles: orange slabs inside a dark frame,
-## split into two halves that slide apart into the walls. Blocks bodies and
-## bullets (World layer) while closed. Placed by the level builder over a run
-## of `D` cells; `width_tiles` and `orientation` come from that run.
+## A sliding door built from DithArt tiles: slabs inside a dark frame, split into
+## two halves that slide apart into the walls. Blocks bodies and bullets (World
+## layer) while closed. Placed by the level builder over a run of `D` cells;
+## `width_tiles`, `orientation`, `sheet` and `slab_tile` come from that run and
+## the level's tile catalog, so the door wears its own tileset's art (the
+## station's orange slab, the medbay's glass, the alien and organic membranes).
 
 signal opened
 signal closed
@@ -12,11 +14,14 @@ signal closed
 # the halves slide left/right into the walls; VERTICAL = along y, sliding up/down.
 
 const TILE := 64.0
-const SHEET := preload("res://LevelArt/DithArt/SciFiTileset/texture/upscaled/scifi_tileset_01_64x64.png")
-const SLAB_TILE := Vector2i(4, 4)
+const DEFAULT_SHEET := preload("res://LevelArt/DithArt/SciFiTileset/texture/upscaled/scifi_tileset_01_64x64.png")
 const FRAME_COLOR := Color(0.14, 0.16, 0.2)
 const OPEN_SFX := preload("res://assets/sfx/door.ogg")
 
+## The tileset sheet and the atlas cell of the door slab; the builder sets both from
+## the level's catalog. Left at the defaults, a hand-placed door keeps the station art.
+@export var sheet: Texture2D = DEFAULT_SHEET
+@export var slab_tile := Vector2i(4, 4)
 @export var width_tiles := 3
 @export var orientation: Orientation = HORIZONTAL
 @export var start_open := false
@@ -112,8 +117,8 @@ func _build() -> void:
 
 func _slab(at: Vector2) -> Sprite2D:
 	var s := Sprite2D.new()
-	s.texture = SHEET
+	s.texture = sheet if sheet else DEFAULT_SHEET
 	s.region_enabled = true
-	s.region_rect = Rect2(Vector2(SLAB_TILE) * TILE, Vector2(TILE, TILE))
+	s.region_rect = Rect2(Vector2(slab_tile) * TILE, Vector2(TILE, TILE))
 	s.position = at
 	return s

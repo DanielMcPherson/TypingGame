@@ -196,6 +196,9 @@ func build(level, walls: Dictionary, classified, catalog, tileset: TileSet, leve
 	for run in _door_runs(level):
 		var door: Node2D = door_scene.instantiate()
 		door.set("start_open", false)
+		door.set("sheet", load(catalog.sheet))
+		var slab: Array = catalog.doors.get("slab", [4, 4])
+		door.set("slab_tile", Vector2i(int(slab[0]), int(slab[1])))
 		door.name = "Door%d" % (door_nodes.size() + 1)
 		door.set("width_tiles", run.cells.size())
 		door.set("orientation", 0 if run.horizontal else 1)

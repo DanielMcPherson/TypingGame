@@ -14,6 +14,9 @@ var walls := {}          # key -> Array[Dictionary]
 var floors := {}         # group -> Array[Dictionary]
 var shadows := {}        # key -> Array[Dictionary]
 var doors := {}          # raw dictionary from JSON
+var vent_wall := Vector2i(-1, -1)  # face-strip hatch tile for `v` cells, (-1,-1) if the set has none
+var sign_words := {}     # WORD -> Array[Vector2i] (two tiles wide)
+var sign_digits := {}    # "0".."9" -> Vector2i
 var rules: Array = []    # [{name, conditions: {dir: state}, use: key}] evaluated before lookup
 var wall_fallback := Vector2i.ZERO
 var debug_fallback := Vector2i(3, 14)
@@ -39,6 +42,16 @@ func load_json(path: String) -> bool:
 	for key in data.get("shadows", {}):
 		shadows[key] = _entries(data["shadows"][key])
 	doors = data.get("doors", {})
+	if data.get("vent_wall") != null:
+		vent_wall = _vec(data["vent_wall"])
+	var sign_data: Dictionary = data.get("signs", {})
+	for word in sign_data.get("words", {}):
+		var tiles: Array[Vector2i] = []
+		for t in sign_data["words"][word]:
+			tiles.append(_vec(t))
+		sign_words[word] = tiles
+	for d in sign_data.get("digits", {}):
+		sign_digits[d] = _vec(sign_data["digits"][d])
 	for r in data.get("rules", []):
 		var conds := {}
 		for k in r:

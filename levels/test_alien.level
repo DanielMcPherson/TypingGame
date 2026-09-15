@@ -1,0 +1,91 @@
+# Tileset proof of concept: AlienShipTileset, the red-lit alien hull
+# (tiles/catalogs/alien_01.json). A hold, a long hall and an infested nest: the set gets
+# its heavier word count, two wall vents feeding a stream from behind, and its own
+# alphabet on the floor signs (the sign words are the same AREA/CARGO/DECK/MED tiles as
+# the station sets, drawn in alien script). Not a designed level. GDD 9.5.
+# The hold keeps the station's crates (the cargo the words came for) to show the prop
+# catalog still lands on this art; the nest is left bare, to the tileset.
+
+[meta]
+name = TestAlien
+seed = 20260915
+wall_margin = 16
+void_is_solid = true
+camera_zoom = 1.0
+music = 3
+catalog = res://tiles/catalogs/alien_01.json
+tileset = res://tiles/alien_01_tileset.tres
+
+[rooms]
+# letter = Name [camera=center|follow|lockv|lockh] [decor=kit] [density=0..1] [palette=dark|white]
+# [sign="AREA 07"] [nofill]: the letter marks the room's two outer wall corners in the map.
+# Name = x y w h [..] for rooms that abut other floor.
+A = Hold sign="CARGO 07"
+B = Nest sign="AREA 09"
+Hall = 22 32 18 3 camera=lockv nofill
+
+[grid]
+# . floor   P player  E exit  D door  c computer  h heart  g grenade  a auto-aim ammo  f flamethrower ammo  r rifle ammo  s shield  t trigger  n NPC crewmate
+# 1-9 spawn group  H/V/G hazard/vent/grate floor  v vent in a wall (words come out below)  A.. room corners
+# Everything that is not floor is wall; the # outline is only a drawing aid.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+                                                    #####
+                                                    #...#
+                                                    #...#
+                                                    #DDD#
+                                                    #.E.#
+                                        B###v########DDD######v#######
+                                        #...3.....c...........3......#
+                                        #............................#
+                                        #.................1..........#
+                                        #..1.........................#
+                                        #............................#
+A#####################                  #.........................1..#
+#....................#                  #............................#
+#....................#                  #.....2......................#
+#..1............1....#                  #............................#
+#....................####################...................2........#
+#.............................t...1..................................#
+#.............................t............GG.......2.............g..#
+#.....P.......................t......h.....GG........................#
+#....................################################################B
+#....................#
+#.........2.......r..#
+#....................#
+#####################A
+[end]
+
+[props]
+# Room: prop x y [w=N|h=N] [var=NN] [name=Node] [flip]  (x,y relative to the room interior)
+# prop x y ...  (absolute cells)      Room: nodecor x y w h  (keep the kit scatter out)
+Hold: crate_block 0 0
+Hold: crate_row 4 0 w=4
+Hold: barrels 17 0
+Hold: crate_row 2 10 w=3
+
+[spawns]
+Hold.1 = grunt length=medium speed=slow staged=true trigger=start
+Hold.2 = fast_short staged=true trigger=enter
+Hall.1 = slow_long staged=true trigger=Hall.t1
+Nest.1 = grunt length=medium staged=true trigger=enter
+Nest.2 = fast_short staged=true trigger=enter
+
+[streams]
+Nest.3 = fast_short every=6 max=3 total=8
+

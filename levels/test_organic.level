@@ -1,0 +1,86 @@
+# Tileset proof of concept: OrganicShipTileset, the dark flesh art meant for the last
+# levels (tiles/catalogs/organic_01.json). A small maw, a long narrow gullet that turns
+# up, and the chamber at the end with a mini boss in the middle of it. The set has no
+# yellow hazard stripes, so its red hatch tile stands in on the door thresholds; the
+# floor signs are in the same alien alphabet as the alien ship. Not a designed level. GDD 9.5.
+# No props: the furniture catalog is the station's, and grey crates on a flesh ship read as
+# a mistake, so the tileset has to carry its rooms on its own -- half of what this tests.
+
+[meta]
+name = TestOrganic
+seed = 20260915
+wall_margin = 16
+void_is_solid = true
+camera_zoom = 1.0
+music = 2
+catalog = res://tiles/catalogs/organic_01.json
+tileset = res://tiles/organic_01_tileset.tres
+
+[rooms]
+# letter = Name [camera=center|follow|lockv|lockh] [decor=kit] [density=0..1] [palette=dark|white]
+# [sign="AREA 07"] [nofill]: the letter marks the room's two outer wall corners in the map.
+# Name = x y w h [..] for rooms that abut other floor.
+A = Maw sign="DECK 13"
+B = Heart
+C = Gullet camera=follow nofill
+
+[grid]
+# . floor   P player  E exit  D door  c computer  h heart  g grenade  a auto-aim ammo  f flamethrower ammo  r rifle ammo  s shield  t trigger  n NPC crewmate
+# 1-9 spawn group  H/V/G hazard/vent/grate floor  v vent in a wall (words come out below)  A.. room corners
+# Everything that is not floor is wall; the # outline is only a drawing aid.
+
+
+
+
+
+                                              #####
+                                              #...#
+                                              #...#
+                                              #DDD#
+                                              #.E.#
+                                   B###########DDD#############
+                                   #........c.................#
+                                   #.VV.......................#
+                                   #.VV................1......#
+                                   #..1.......................#
+                                   #..........................#
+                                   #............3.............#
+                                   #.......................1..#
+                                   #..........................#
+                                   #.....2....................#
+                               #####..........................#
+                               #....................2.........#
+                               #.....h.....................g..#
+                               C..............................#
+                               #...###########################B
+                               #.1.#
+                               #...#
+                               #...#
+                               #...#
+                               #.t.#
+                               #.t.#
+                               #.t.#
+A#######################       #...#
+#......................#       #...#
+#....................s.#       #...#
+#.............1........#########...C
+#..................................#
+#....P.............................#
+#..................................#
+#..................1...#############
+#......................#
+#......................#
+#######################A
+[end]
+
+[props]
+# Room: prop x y [w=N|h=N] [var=NN] [name=Node] [flip]  (x,y relative to the room interior)
+# prop x y ...  (absolute cells)      Room: nodecor x y w h  (keep the kit scatter out)
+
+[spawns]
+Maw.1 = slow_long staged=true trigger=start
+Gullet.1 = fast_short speed=slow staged=true trigger=Gullet.t1  # the gullet is 3 wide: short words only
+Heart.1 = slow_long staged=true trigger=enter
+Heart.2 = grunt length=medium speed=slow staged=true trigger=enter
+Heart.3 = miniboss staged=true trigger=enter
+

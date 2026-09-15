@@ -1,0 +1,90 @@
+# Tileset proof of concept: SciFiTileset2, the white hospital/lab art
+# (tiles/catalogs/scifi_02.json). Two fullscreen rooms and a short corridor, enough to
+# show the set's walls, face strips, floor plates, vent and grate floors, its glass
+# doors, a MED floor sign and the white-palette furniture against it. Not a designed
+# level: the encounter is a handful of staged words so the level can be walked end to
+# end. See tools/README.md "Level pipeline"; GDD 9.5 for where this art belongs.
+
+[meta]
+name = TestMedbay
+seed = 20260915
+wall_margin = 16
+void_is_solid = true
+camera_zoom = 1.0
+music = 1
+catalog = res://tiles/catalogs/scifi_02.json
+tileset = res://tiles/scifi_02_tileset.tres
+
+[rooms]
+# letter = Name [camera=center|follow|lockv|lockh] [decor=kit] [density=0..1] [palette=dark|white]
+# [sign="AREA 07"] [nofill]: the letter marks the room's two outer wall corners in the map.
+# Name = x y w h [..] for rooms that abut other floor.
+A = Ward palette=white sign="MED 01"
+B = Lab palette=white sign="AREA 02"
+Hall = 14 19 3 4 camera=follow nofill
+
+[grid]
+# . floor   P player  E exit  D door  c computer  h heart  g grenade  a auto-aim ammo  f flamethrower ammo  r rifle ammo  s shield  t trigger  n NPC crewmate
+# 1-9 spawn group  H/V/G hazard/vent/grate floor  v vent in a wall (words come out below)  A.. room corners
+# Everything that is not floor is wall; the # outline is only a drawing aid.
+             #####
+             #...#
+             #...#
+             #DDD#
+             #.E.#
+B#############DDD#############
+#..........c.................#
+#............................#
+#....................1.......#
+#...1...................VV...#
+#.......................VV...#
+#............................#
+#............................#
+#.......2....................#
+#........................1...#
+#............................#
+#...................g........#
+#............................#
+#............................#
+##############...############B
+             #...#
+             #...#
+             #ttt#
+             #...#
+A#############...#############
+#............................#
+#............................#
+#............................#
+#....1................1......#
+#............................#
+#............................#
+#..........................h.#
+#..........2.................#
+#.......................2....#
+#.............P..............#
+#..GGG.......................#
+#..GGG.......................#
+#............................#
+#############################A
+[end]
+
+[props]
+# Room: prop x y [w=N|h=N] [var=NN] [name=Node] [flip]  (x,y relative to the room interior)
+# prop x y ...  (absolute cells)      Room: nodecor x y w h  (keep the kit scatter out)
+Ward: tank_row 2 0 w=5
+Ward: bench_{p} 10 0 w=4
+Ward: lab_units 20 0
+Ward: lounge_{p} 3 12
+Ward: plant_{p}_v 27 5 var=R01
+Lab: workstation_{p} 2 0 w=4
+Lab: vat_row 17 0 w=5
+Lab: cabinet_row 3 12 w=4
+Lab: table_{p} 11 12
+Lab: rack 27 3 h=3
+
+[spawns]
+Ward.1 = grunt length=medium speed=slow staged=true trigger=start
+Ward.2 = slow_long staged=true trigger=enter
+Lab.1 = grunt length=medium speed=slow staged=true trigger=Hall.t1
+Lab.2 = fast_short trigger=panel(Doorlock)
+

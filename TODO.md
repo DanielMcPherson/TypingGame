@@ -5,8 +5,12 @@ prototype is in except the final boss. Details for each item live in the GDD sec
 named. Reorder freely; keep this file the single list.
 
 ## 1. Unblock the levels
-1. Tile catalogs for the other DithArt packs (SciFi2 medbay/lab, Alien Ship, Organic),
-   with sign letters per set. Gates every level past the station zone. (GDD 9.5, 13)
+1. ~~Tile catalogs for the other DithArt packs (SciFi2 medbay/lab, Alien Ship, Organic),
+   with sign letters per set.~~ Done 2026-09-15: `tiles/catalogs/{scifi_02,alien_01,organic_01}.json`
+   and their TileSets and contact sheets, sign glyphs per set, and one proof-of-concept level
+   each (`levels/test_{medbay,alien,organic}.level`). Still to do before a real level uses
+   them: props that suit the alien and organic sets (the furniture catalog is all station
+   kit), and a decoration pass. (GDD 9.5, 13)
 2. Per-room tileset/catalog overrides or a decal ramp, so the Long Hallway can shift from
    station art to the organic ship art along its length. (GDD 9.2 Long Hallway)
 3. Level-start continuity rule: Level N+1 opens on a copy of Level N's last room and

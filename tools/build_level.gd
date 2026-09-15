@@ -83,7 +83,7 @@ func _run() -> int:
 	var prop_emit := PropEmit.new()
 	if have_props:
 		prop_emit.emit(root, decorate.placements, prop_catalog, level.seed_value())
-		prop_emit.emit_signs(root, decorate.signs, tileset)
+		prop_emit.emit_signs(root, decorate.signs, tileset, catalog)
 		SceneEmit._own(root, root)
 		for w in prop_emit.warnings:
 			print("warning: %s" % w)

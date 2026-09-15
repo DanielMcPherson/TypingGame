@@ -9,10 +9,17 @@ Nothing is generated at runtime.
 ```
 G=~/bin/Godot_v4.6.1-stable_linux.x86_64
 
-# 1. (once per tileset) catalog + TileSet + contact sheet
-python3 tools/py/mine_catalog.py LevelArt/DithArt/SciFiTileset tiles/catalogs/scifi_01.json
-$G --headless --path . --script res://tools/make_tileset.gd
-$G --headless --path . --script res://tools/make_contact_sheet.gd     # -> tiles/scifi_01_contact.tscn
+# 1. (once per tileset) catalog + TileSet + contact sheet. Four packs are set up;
+#    scifi_01 is the default the tools fall back to when given no arguments.
+for p in SciFiTileset:scifi_01 SciFiTileset2:scifi_02 \
+         AlienShipTileset:alien_01 OrganicShipTileset:organic_01; do
+  d=${p%%:*}; n=${p##*:}
+  python3 tools/py/mine_catalog.py LevelArt/DithArt/$d tiles/catalogs/$n.json
+  $G --headless --path . --script res://tools/make_tileset.gd -- \
+      res://tiles/catalogs/$n.json res://tiles/${n}_tileset.tres
+  $G --headless --path . --script res://tools/make_contact_sheet.gd -- \
+      res://tiles/catalogs/$n.json res://tiles/${n}_tileset.tres res://tiles/${n}_contact.tscn
+done
 
 # 2. build a level (add --debug to print the classified grid and unmatched patterns)
 $G --headless --path . --script res://tools/build_level.gd -- res://levels/tutorial.level res://levels/tutorial.tscn
@@ -223,15 +230,45 @@ display:
 $G --headless --path . --script res://tools/camera_trace.gd -- res://levels/tutorial.tscn 3200,2272 4736,2272 --walk 300 --seconds 7
 ```
 
-## Catalog (`tiles/catalogs/scifi_01.json`)
+## Catalogs (`tiles/catalogs/*.json`)
 
 Drafted by `mine_catalog.py` from the artist's own metadata: the pack's 3x3
 autotile template gives the canonical 47 wall roles (pixel-matched to the
 sheet), and the Tiled example map supplies decorated alternates, door pieces
-and shadow tiles. Floor groups are hand-classified in the miner. Wall-role
-tiles get collision in the generated TileSet; floors do not. Open
-`tiles/scifi_01_contact.tscn` in the editor to see every key with its
-candidates in context.
+and shadow tiles. Wall-role tiles get collision in the generated TileSet;
+floors do not. Open `tiles/<name>_contact.tscn` in the editor to see every key
+with its candidates in context.
+
+Four DithArt packs are catalogued. They share one sheet layout (8 x 24 tiles:
+blob walls in rows 0-9, wall-face detail in 10-11, floors in 12-18, sign glyphs
+in 19-21, white props in 22-23), so the miner reads the sheet name, size and
+foreign-tileset cutoff out of each pack's own `.tsx`, and only the floor
+classification and the sign words are hand-written, in `PACKS` at the top of
+`mine_catalog.py`:
+
+| catalog | pack | zone |
+| --- | --- | --- |
+| `scifi_01` | SciFiTileset | station: grey steel. Tutorial, Levels 1-2 |
+| `scifi_02` | SciFiTileset2 | medbay/lab: white panels, glass doors |
+| `alien_01` | AlienShipTileset | infested alien hull: grey with red lit trim |
+| `organic_01` | OrganicShipTileset | organic ship: dark flesh, amber glow |
+
+A level picks one with `catalog =` and `tileset =` in `[meta]`.
+
+Three things beyond the wall roles come out of the catalog because they differ per
+pack: the sign glyphs (see Decoration), the `v` wall-vent hatch, and the slab the
+`Door` scene repeats across its width -- so a door in a medbay level is glass and one
+on the organic ship is a membrane, instead of every level wearing the station's orange.
+All three sit at the same atlas slots in all four packs. A `Door` placed by hand and
+never given a `sheet` keeps the station art.
+
+Two things to know when adding a pack. The template match is forced to be
+one-to-one (the 47 roles each take a different tile, cheapest pairs assigned
+first): in the packs whose template PNG is a different revision from their
+sheet, several roles otherwise match the same plain wall tile best and collapse
+onto it, which glitches the walls. And the organic set has no yellow hazard
+stripes, so its `hazard` group is the red hatch tile, which is what its door
+thresholds get.
 
 ## Shooting core test
 
@@ -258,6 +295,24 @@ exists, each room spawns its Wave1 markers when the player first enters.
 
 `levels/reference/` holds shape files kept only for comparison, such as the
 prototype tutorial decoded at its original scale. They are not built.
+
+## Proof-of-concept levels for the other tilesets
+
+`levels/test_medbay.level` (scifi_02), `test_alien.level` (alien_01) and
+`test_organic.level` (organic_01): two or three rooms each, playable start to
+airlock, built to show what each set does rather than to be designed levels. They
+are deliberately **not** in `GameFlow.LEVELS`; run one directly with
+
+```
+$G --path . res://levels/test_alien.tscn
+```
+
+Between them they exercise the walls and face strips, floor plates, the hazard
+threshold, vent and grate floors, wall vents feeding a stream, the doors and the
+access panel, and the floor signs in both alphabets. What they also show is what is
+still missing: the prop catalog is all station furniture, so grey crates read as a
+mistake on the organic ship and only the medbay level can be furnished properly.
+The alien and organic rooms are carried by their tilesets alone.
 
 ## Converting prototype levels
 
@@ -300,7 +355,10 @@ with random single objects: every obstacle is an intentional arrangement.
   would cut off any entity. `nodecor x y w h` keeps a kit out of a rectangle.
 - **Signs**: `sign="AREA 03"` puts the tileset's letter and digit tiles on the floor
   against the top or bottom wall wherever furniture leaves room (a `Signs`
-  TileMapLayer). Words available in the SciFi set: AREA, CARGO, DECK.
+  TileMapLayer). The glyphs come from the catalog, so the words are per tileset:
+  AREA, CARGO, DECK in the station set, and those plus MED in the other three.
+  The alien and organic sets draw all four in their own alphabet, so a sign there
+  reads as alien signage rather than as English.
 - **Scene**: `Props/{Decals z2, WallDecals z2, Solids z7, Surface z7}`; solids are
   `StaticBody2D` on layer 1. A solid's collider is the convex outline of its drawn
   pixels (`hull` in the catalog, mined from the sprites' alpha), so nothing collides
