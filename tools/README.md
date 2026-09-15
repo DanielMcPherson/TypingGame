@@ -115,8 +115,9 @@ had only 49 long words, and avoiding 15 recent starters left mostly the rare one
 `tools/py/build_words.py`.
 
 Types come from `words/types.cfg` (`kind`, `length`, `speed` bands or a number,
-`behaviour` chase|guard|patrol, `radius` in tiles, `aggro` in px); any key can
-be overridden inline. A patrol group's markers are its route. The builder bakes
+`behaviour` chase|guard|patrol, `radius` in tiles, `aggro` in px, `loot` percent
+chance that a word leaves a heart or a grenade where it dies, even odds, the
+prototype's 1-3%); any key can be overridden inline (`Power.1 = slow_long loot=3`). A patrol group's markers are its route. The builder bakes
 the rules into each Room node's `spawns`/`streams` metadata (editable in the
 inspector); `encounters/encounter_director.gd` runs them at play time. Other
 systems raise events with

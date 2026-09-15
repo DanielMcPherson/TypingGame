@@ -174,6 +174,11 @@ func leave_panel(panel: Node2D) -> void:
 	animated_sprite_2d.play("default")
 
 
+## A word blew itself up on the player: the prototype's sparking aura on top of the damage.
+func shock() -> void:
+	ElectricAura.spawn(self)
+
+
 ## Shield pickup: one bubble at a time; picking up another refills it (GDD 7.6).
 func add_shield() -> void:
 	if _shield and is_instance_valid(_shield):

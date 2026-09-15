@@ -308,6 +308,27 @@ func _build_steps() -> void:
 		func(): return _gs.health < 100.0, 30)
 	_step("explodes after touching", func(): _health_after_touch = _gs.health,
 		func(): return not _valid(_touch_word), 260)
+	_step("loot: a word with a 100% loot chance leaves a heart or a grenade where it dies", func():
+			var scene := load("res://words/Word.tscn") as PackedScene
+			var w: Node2D = scene.instantiate()
+			w.name = "Loot"
+			w.text = "gem"
+			w.speed = 0.0
+			_scene.get_node("Words").add_child(w)
+			w.global_position = Vector2(700, 200)
+			w.loot_chance = 100.0
+			w.die(_shooter),
+		func():
+			var drops := _scene.get_tree().get_nodes_in_group("pickups").filter(func(p): return String(p.name).begins_with("Loot"))
+			if drops.is_empty():
+				return false
+			_expect(drops.size() == 1, "one drop (%d)" % drops.size())
+			_expect(drops[0].kind in [0, 1], "a heart or a grenade")
+			_expect(drops[0].global_position.distance_to(Vector2(700, 200)) < 2.0, "dropped where the word died")
+			drops[0].queue_free()
+			return true, 10)
+
 	_step("explosion damage applied", Callable(), func():
 		_expect(_gs.health < _health_after_touch - 3.0, "explosion took health (%.1f -> %.1f)" % [_health_after_touch, _gs.health])
+		_expect(_player.get_node_or_null("ElectricAura") != null, "the sparking aura plays on the player")
 		return true)

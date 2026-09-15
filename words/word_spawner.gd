@@ -41,6 +41,7 @@ func spawn_typed(global_pos: Vector2, spec: Dictionary, extra: Dictionary = {}) 
 	w.global_position = global_pos
 	w.setup(text, WordTypes.roll_speed(spec, rng))
 	w.group = str(extra.get("group", ""))
+	w.loot_chance = str(spec.get("loot", "0")).to_float()
 	if kind == "miniboss":
 		w.make_miniboss(str(spec.get("offspring", "fast_short")))
 	elif kind == "shooter":

@@ -447,6 +447,13 @@ standard (one letter per correct key), auto-aim (one per any key), flamethrower
 
 Restores health.
 
+**Decided (2026-09-15, built):** words can drop loot, as in the prototype: a spawn
+line's `loot=` percent gives each of its words that chance to leave a heart (25)
+or a grenade, even odds, where it dies (not when it blows itself up on the
+player). The prototype used 1-3% on busy rooms; Level 2's Power room uses 3%.
+Also ported: the prototype's sparking aura on the player when a word explodes on
+them.
+
 **Decided (2026-09-11):** one health pickup, and it heals everyone travelling
 together: the player and every living, rescued crewmate gain the same amount.
 No companion-only medkits and no regeneration for either: anything that heals
@@ -584,6 +591,14 @@ prototype and all expressible in the level pipeline (13):
     (Last complete prototype level: fight down a long hall, turn a
     corner, fight up a long vertical hall to the exit.)
 -   **Wide room** --- larger than the screen; camera locks one axis.
+
+**Decided (2026-09-15):** guard and patrol words (types `guard`, `patrol`) hold a
+post or a route and only chase once the player comes close or they are hit; a
+guard that starts chasing keeps chasing (no leash, no return). They carry no
+visual marker: the prototype's red backing sprite on guards was a design-time aid,
+not a player cue. Keeping a post covered after its guard leaves is not the guard's
+job but a level spawn rule (the prototype's GuardManager), to be added when a level
+needs it. Neither type is used in the tutorial, Level 1 or Level 2 yet.
 
 **Decided (2026-09):** Encounters are data in the level file, not level code.
 Word *types* are named presets (kind, length, speed band, behaviour such as

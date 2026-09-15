@@ -67,6 +67,10 @@ var hold := false
 ## Type of the words a mini boss sheds per hit (WordTypes name).
 var offspring_type := "fast_short"
 var grenade_immune := false
+## Percent chance to drop loot on death (the prototype's loot_probability): half hearts,
+## half grenades. Set from a spawn line's `loot=` option; 0 by default.
+var loot_chance := 0.0
+static var _loot_count := 0
 ## Spawn position; guard words wander around it.
 var home := Vector2.ZERO
 ## Set once any bullet has landed; patrol/guard words switch to chasing.
@@ -143,6 +147,25 @@ func setup(word_text: String, move_speed: float) -> void:
 	_refit()
 	_set_targeted(false)
 	_spawn_animation()
+
+
+## The prototype's drop_loot: with loot_chance percent, leave a heart (25) or a grenade,
+## even odds, where the word died. Not when it blew itself up on the player.
+func _drop_loot() -> void:
+	if loot_chance <= 0.0 or randf() * 100.0 >= loot_chance:
+		return
+	var pk: Node2D = load("res://pickups/Pickup.tscn").instantiate()
+	var heart := randf() < 0.5
+	pk.kind = 0 if heart else 1
+	pk.amount = 25.0 if heart else 1.0
+	_loot_count += 1
+	pk.name = "Loot%d" % _loot_count
+	var scene := get_tree().current_scene
+	var holder: Node = scene.get_node_or_null("Pickups") if scene else null
+	if holder == null:
+		holder = get_parent()
+	holder.add_child(pk)
+	pk.global_position = global_position
 
 
 ## Flamethrower (GDD 7.2, the prototype's fireball): the word completed by a fireball
@@ -392,6 +415,8 @@ func die(killer: Node, exploded := false) -> void:
 	explode_timer.stop()
 	regrow_timer.stop()
 	destroyed.emit(self, killer)
+	if not exploded:
+		_drop_loot()
 	var clip: Array = DEATH_SFX[randi() % DEATH_SFX.size()]
 	Sfx.play(clip[0], DEATH_VOLUME_DB + clip[1])
 	velocity = Vector2.ZERO
@@ -535,6 +560,8 @@ func _on_explode_timeout() -> void:
 	for p in _touching:
 		if is_instance_valid(p) and p.has_method("take_damage"):
 			p.take_damage(explode_damage)
+			if p.has_method("shock"):
+				p.shock()
 	ElectricExplosion.spawn(get_parent(), global_position)
 	die(null, true)
 

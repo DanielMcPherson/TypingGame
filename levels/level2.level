@@ -188,8 +188,8 @@ Hydroponics.1 = slow_long staged=true trigger=enter
 Hydroponics.2 = grunt length=medium speed=slow staged=true trigger=enter
 Junction.1 = slow_long staged=true trigger=enter
 Armory.1 = fast_short speed=medium trigger=pickup(Armory_Grenade1)
-Power.1 = slow_long staged=true trigger=enter
-Power.2 = grunt length=medium speed=slow staged=true trigger=enter
+Power.1 = slow_long loot=3 staged=true trigger=enter
+Power.2 = grunt length=medium speed=slow loot=3 staged=true trigger=enter
 Power.3 = miniboss staged=true trigger=enter
 Power.4 = shooter staged=true trigger=enter
 AirlockBay.1 = single staged=true trigger=enter
