@@ -18,8 +18,13 @@ named. Reorder freely; keep this file the single list.
    shows only the airlock section. Needed before Level 3. (GDD 9.2 Level 2)
 
 ## 2. Things every playtester hits
-4. Pause menu and quit to menu; window mode (fullscreen default, toggle, remembered);
-   music and effects volume. Pause key is open: ESC clears targets. (GDD 12)
+4. ~~Pause menu and quit to menu; window mode (fullscreen default, toggle, remembered);
+   music and effects volume.~~ Done 2026-09-15: `Pause` autoload (`ui/PauseMenu.tscn`) with
+   Resume / Options / Restart Level / Quit to Menu; shared `ui/OptionsPanel.tscn` also on the
+   main menu; `Settings` autoload over Music/Sfx buses, saved to `user://settings.cfg`;
+   fullscreen by default with F11. The pause key question was settled by overloading ESC:
+   it clears the target, and pauses when there is nothing to clear. Test: `tools/test_pause.gd`.
+   (GDD 3, 12)
 5. Dev level select screen (the prototype had one) to start any level directly.
 
 ## 3. Levels and their pieces

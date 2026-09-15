@@ -22,11 +22,14 @@ GameState="*res://autoload/game_state.gd"
 Sfx="*res://autoload/sfx.gd"
 GameFlow="*res://autoload/game_flow.gd"
 Music="*res://autoload/music.gd"
+Settings="*res://autoload/settings.gd"
+Pause="*res://ui/PauseMenu.tscn"
 
 [display]
 
 window/size/viewport_width=1920
 window/size/viewport_height=1080
+window/size/mode=3
 window/stretch/mode="viewport"
 window/stretch/aspect="expand"
 

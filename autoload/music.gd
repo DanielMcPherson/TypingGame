@@ -14,8 +14,10 @@ var _player: AudioStreamPlayer
 
 
 func _ready() -> void:
+	process_mode = Node.PROCESS_MODE_ALWAYS  # music carries on under the pause menu
 	_player = AudioStreamPlayer.new()
 	_player.volume_db = -5.0  # prototype Music.tscn level
+	_player.bus = "Music"  # the options slider drives the bus, not this level
 	add_child(_player)
 	_player.finished.connect(func(): _player.play())  # loop
 

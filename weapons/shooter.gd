@@ -208,13 +208,18 @@ func type_letter(letter: String) -> bool:
 	return true
 
 
-## ESC: drop every claim; lost letters regrow.
-func release_all(reason: int) -> void:
+## ESC: drop every claim; lost letters regrow. Returns true if there was
+## anything to drop, which is how the Player tells a clear-target ESC from an
+## idle one (the idle one opens the pause menu).
+func release_all(reason: int) -> bool:
+	var released := false
 	for w in targets.duplicate():
 		if is_instance_valid(w):
 			w.release(reason)
+			released = true
 	targets.clear()
 	targets_changed.emit(targets)
+	return released
 
 
 func _spawn_bullet(word: Node, letter: String, delay := 0.0) -> Node:

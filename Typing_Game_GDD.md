@@ -97,7 +97,8 @@ alternate movement (to confirm via playtesting)
 **Typing** - Letter Keys --- targeting, shooting, password entry
 
 **Combat / Utility** - ESC --- cancel current target, clear bullets,
-reset word - Tab --- switch weapons - Enter --- grenade key
+reset word; with nothing targeted, open the pause menu - Tab --- switch
+weapons - Enter --- grenade key - F11 --- toggle fullscreen
 
 ------------------------------------------------------------------------
 
@@ -930,10 +931,18 @@ Self-destruct timer (Level 10)
 -   Self-destruct timer
 -   Dynamic music
 -   Time freeze powerup
--   Pause menu and quit-to-menu from a level (needed; design open: ESC is
-    taken by clear target, so pause needs its own key or a two-step ESC)
--   Window mode: fullscreen default, toggle, and remembered setting
--   Options: music and effects volume
+-   Pause menu and quit-to-menu from a level (built 2026-09-15). ESC is
+    overloaded rather than given a neighbour: it clears the current target,
+    and pauses when there is no target to clear. Mid-word that is two
+    presses, and the word is released rather than resumed --- accepted, to
+    be watched in playtesting. The menu is the `Pause` autoload
+    (`ui/PauseMenu.tscn`), so generated levels need no node for it: Resume,
+    Options, Restart Level, Quit to Menu, with ESC backing out one step.
+-   Window mode: fullscreen default, F11 toggle, remembered (built
+    2026-09-15)
+-   Options: music and effects volume, on their own audio buses (built
+    2026-09-15; `ui/OptionsPanel.tscn`, shown from the pause menu and the
+    main menu). Settings live in `user://settings.cfg`.
 
 ## Stretch Goals
 

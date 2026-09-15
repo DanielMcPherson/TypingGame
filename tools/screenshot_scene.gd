@@ -80,8 +80,10 @@ func _initialize() -> void:
 	if ps == null:
 		quit(1)
 		return
-	# Do not steal keyboard focus from whatever the user is doing while this runs.
+	# Do not steal keyboard focus, or the screen, from whatever the user is
+	# doing while this runs (the game's default window mode is fullscreen).
 	DisplayServer.window_set_flag(DisplayServer.WINDOW_FLAG_NO_FOCUS, true)
+	DisplayServer.window_set_mode(DisplayServer.WINDOW_MODE_WINDOWED)
 	_scene = ps.instantiate()
 	if not player_pos.is_empty():
 		var p := player_pos.split(",")

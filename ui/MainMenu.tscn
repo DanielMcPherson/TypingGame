@@ -1,7 +1,8 @@
-[gd_scene load_steps=4 format=3]
+[gd_scene load_steps=5 format=3]
 
 [ext_resource type="Script" path="res://ui/main_menu.gd" id="1"]
 [ext_resource type="FontFile" path="res://assets/fonts/kenney_future.ttf" id="2_font"]
+[ext_resource type="PackedScene" path="res://ui/OptionsPanel.tscn" id="3_options"]
 
 [sub_resource type="LabelSettings" id="LabelSettings_title"]
 font = ExtResource("2_font")
@@ -42,9 +43,19 @@ theme_override_fonts/font = ExtResource("2_font")
 theme_override_font_sizes/font_size = 26
 text = "Play Tutorial"
 
+[node name="Options" type="Button" parent="VBox"]
+layout_mode = 2
+custom_minimum_size = Vector2(0, 64)
+theme_override_fonts/font = ExtResource("2_font")
+theme_override_font_sizes/font_size = 26
+text = "Options"
+
 [node name="Quit" type="Button" parent="VBox"]
 layout_mode = 2
 custom_minimum_size = Vector2(0, 64)
 theme_override_fonts/font = ExtResource("2_font")
 theme_override_font_sizes/font_size = 26
 text = "Quit"
+
+[node name="OptionsPanel" parent="." instance=ExtResource("3_options")]
+visible = false

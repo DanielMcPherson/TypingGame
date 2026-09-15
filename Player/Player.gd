@@ -98,7 +98,11 @@ func _unhandled_key_input(event: InputEvent) -> void:
 	if not typing_enabled or not _controls_enabled or get_viewport().gui_get_focus_owner() != null:
 		return
 	if event.is_action_pressed("ui_cancel"):
-		shooter.release_all(Word.ReleaseReason.ESC)
+		# ESC does double duty (GDD 3, 12): it clears the current target, and
+		# opens the pause menu when there was no target to clear. Mid-word that
+		# means two presses, and the word is released rather than resumed.
+		if not shooter.release_all(Word.ReleaseReason.ESC):
+			Pause.open()
 		get_viewport().set_input_as_handled()
 		return
 	var key := event as InputEventKey
