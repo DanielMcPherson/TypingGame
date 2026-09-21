@@ -21,6 +21,9 @@ var _typed := {}
 var _wall_letter: Node2D
 var _wall_killer: Variant = "unset"
 var _shoot_frames := 0
+const RELEASE_ESC := 0  # Word.ReleaseReason.ESC
+var _target_word: Node2D
+var _other_word: Node2D
 
 
 func _initialize() -> void:
@@ -170,3 +173,86 @@ func _build_steps() -> void:
 			_expect(_wall_killer == null, "died with no killer (%s)" % str(_wall_killer))
 			_expect(is_equal_approx(_gs.health, 100.0), "nobody hurt")
 			return true, 120)
+
+	# --- answering a volley without dropping the word in progress (GDD 4.1) ---
+
+	_step("a volley can be answered mid-word, and the word in progress survives", func():
+			for w in _words():
+				w.queue_free()
+			_shooter.release_all(RELEASE_ESC)
+			_gs.health = 100.0
+			var spec = load("res://words/word_types.gd").resolve("grunt", {"speed": "0"})
+			_target_word = _spawner.spawn_typed(Vector2(900, 540), spec, {"word": "waffles", "group": "W.1"}),
+		func():
+			if _frames < 5:
+				return false
+			for l in "waf":
+				_expect(_shooter.type_letter(l), "typed '%s' of waffles" % l)
+			_expect(_target_word.remaining() == "fles", "waffles is part typed (remaining '%s')" % _target_word.remaining())
+			for l in ["b", "i", "g"]:
+				var lb: Node2D = (load("res://words/LetterBullet.tscn") as PackedScene).instantiate()
+				_scene.get_node("Words").add_child(lb)
+				lb.global_position = _player.global_position + Vector2(260, 0)
+				lb.fire(l, Vector2.LEFT, 0.0)  # held still, so the test is not a race
+			# every incoming letter can be answered, in any order, with no ESC
+			for l in ["g", "b", "i"]:
+				_expect(_shooter.type_letter(l), "answered incoming '%s' while locked on waffles" % l)
+			# remaining() is display minus bullets in flight, so it only survives if
+			# the word was never restored
+			_expect(_target_word.remaining() == "fles", "waffles kept its progress (remaining '%s')" % _target_word.remaining())
+			_expect(_target_word.claimed_by == _shooter, "and is still the player's target")
+			_expect(_shooter.type_letter("f"), "typing carries straight on with waffles")
+			_expect(_target_word.remaining() == "les", "waffles advanced (remaining '%s')" % _target_word.remaining())
+			return true, 30)
+
+	_step("when a letter fits both, the incoming one takes it", func():
+			for l in _letters():
+				l.queue_free(),
+		func():
+			if _frames < 3:
+				return false
+			var lb: Node2D = (load("res://words/LetterBullet.tscn") as PackedScene).instantiate()
+			_scene.get_node("Words").add_child(lb)
+			lb.global_position = _player.global_position + Vector2(200, 0)
+			lb.fire("l", Vector2.LEFT, 0.0)   # 'l' is also waffles' next letter
+			_expect(_shooter.type_letter("l"), "'l' fired")
+			_expect(lb.remaining().is_empty(), "the incoming letter took it, not the word")
+			_expect(_target_word.remaining() == "les", "waffles did not advance (remaining '%s')" % _target_word.remaining())
+			return true, 30)
+
+	_step("auto-aim and the rifle stay on the engaged word", func():
+			for l in _letters():
+				l.queue_free(),
+		func():
+			if _frames < 3:
+				return false
+			var lb: Node2D = (load("res://words/LetterBullet.tscn") as PackedScene).instantiate()
+			_scene.get_node("Words").add_child(lb)
+			lb.global_position = _player.global_position + Vector2(60, 0)  # nearer than waffles
+			lb.fire("q", Vector2.LEFT, 0.0)
+			_expect(_shooter.auto_letter() == "l",
+				"auto-aim keeps the word it is on, not the nearer incoming letter (got '%s')" % _shooter.auto_letter())
+			_expect(_shooter.type_burst("q") == -1, "the rifle does not break off for a volley letter")
+			_expect(_target_word.remaining() == "les", "waffles still in progress (remaining '%s')" % _target_word.remaining())
+			_shooter.release_all(RELEASE_ESC)
+			_expect(_shooter.auto_letter() == "q", "with no word engaged, auto-aim takes the nearest, which is the letter")
+			return true, 30)
+
+	_step("an ordinary word still needs ESC first", func():
+			for w in _words():
+				w.queue_free()
+			_shooter.release_all(RELEASE_ESC)
+			var spec = load("res://words/word_types.gd").resolve("grunt", {"speed": "0"})
+			_target_word = _spawner.spawn_typed(Vector2(900, 540), spec, {"word": "waffles", "group": "W.3"})
+			_other_word = _spawner.spawn_typed(Vector2(700, 300), spec, {"word": "zebra", "group": "W.4"}),
+		func():
+			if _frames < 5:
+				return false
+			for l in "wa":
+				_expect(_shooter.type_letter(l), "typed '%s' of waffles" % l)
+			_expect(_target_word.remaining() == "ffles", "waffles engaged (remaining '%s')" % _target_word.remaining())
+			_expect(not _shooter.type_letter("z"), "'z' misfires: a single-letter enemy is not a volley letter, and zebra is a whole word")
+			_expect(_target_word.remaining() == "ffles", "the misfire left waffles alone (remaining '%s')" % _target_word.remaining())
+			_shooter.release_all(RELEASE_ESC)
+			_expect(_shooter.type_letter("z"), "after ESC the same 'z' fires, so zebra was claimable all along")
+			return true, 30)

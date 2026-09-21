@@ -59,6 +59,25 @@ func candidates() -> Array[Node]:
 	return out
 
 
+## Words a manually typed letter may go to: the usual candidates, plus every
+## incoming shooter-word letter on screen. A volley can always be answered without
+## abandoning the word in progress, because pressing ESC first would cost the
+## player everything they had typed while the letters were still arriving (GDD 4.1).
+## Only ordinary typing uses this. Auto-aim and the rifle keep the word they are
+## engaged with and pick from `candidates()` instead (GDD 7.2, 7.4); the
+## flamethrower types by the normal rules, so it gets the exception (GDD 7.3).
+## Ordinary single-letter word enemies are NOT included: one of those is a word the
+## player chose not to fight, and starting it still means dropping the current word.
+func typing_candidates() -> Array[Node]:
+	var out := candidates()
+	for w in get_tree().get_nodes_in_group("words"):
+		if w.get("kind") != "letter" or out.has(w):
+			continue
+		if w.can_be_claimed_by(self) and not w.peek_next(self).is_empty():
+			out.append(w)
+	return out
+
+
 ## The letter an auto-aim shot fires (the prototype's auto_aim): the next letter of
 ## the nearest word this shooter is typing, else the first letter of the nearest word
 ## it could claim; "" when there is nothing to shoot.
@@ -172,7 +191,7 @@ func type_burst(letter: String) -> int:
 
 ## Offer a letter. Returns true if at least one bullet was fired.
 func type_letter(letter: String) -> bool:
-	var cands := candidates()
+	var cands := typing_candidates()
 	var takers := _takers(letter, cands)
 	var has_single := false
 	for w in takers:
@@ -187,6 +206,13 @@ func type_letter(letter: String) -> bool:
 	if takers.is_empty():
 		_misfire(letter)
 		return false
+	# A shooter word's letter is always one character, so the single-letter rule
+	# above has already narrowed to it when one took the key.
+	var answered_volley := false
+	for w in takers:
+		if w.get("kind") == "letter":
+			answered_volley = true
+			break
 	var first := true
 	for w in takers:
 		var bullet := _spawn_bullet(w, letter)
@@ -199,9 +225,13 @@ func type_letter(letter: String) -> bool:
 	# A fully typed word whose bullets are still flying has nothing left to take
 	# and must be left alone, or finishing one word and starting the next would
 	# restore the finished word.
-	for w in cands:
-		if not takers.has(w) and targets.has(w) and not w.remaining().is_empty():
-			w.restore_instantly()
+	# Answering a volley is not abandoning anything, so an incoming letter never
+	# disturbs the word in progress (GDD 4.1) -- without this the player would
+	# lose exactly what the rule exists to protect.
+	if not answered_volley:
+		for w in cands:
+			if not takers.has(w) and targets.has(w) and not w.remaining().is_empty():
+				w.restore_instantly()
 	if counts_for_stats:
 		GameState.record_letter()
 	targets_changed.emit(targets)
