@@ -870,15 +870,8 @@ words, the time freeze, the self-destruct timer, the final boss and difficulty
 settings. The crewmate exists as a rescuable companion and needs revising to
 match section 6.
 
-Incoming letters are not yet always available: today a player locked onto a word
-must press ESC, and lose its progress, before they can answer a volley.
-
-Carrying over and restarting are largely not built. The crewmate already behaves
-as 9.3 describes. Ammo carries between levels but is not snapshotted, so supplies
-can currently be farmed by collecting and dying. Grenades and the shield do not
-carry at all, and health is silently refilled at the start of every level — all
-three are cleared when a level begins, so neither the carry-over described in 7
-nor the starting conditions described in 9.3 exist yet.
+The twelve levels are planned but not built; `levels/design/progression.md` is
+the working surface for them.
 
 ------------------------------------------------------------------------
 

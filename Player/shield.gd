@@ -69,6 +69,13 @@ func refill() -> void:
 	_apply()
 
 
+## Raise the bubble at a given HUD fraction rather than full: a shield carried in
+## from the last level, or put back by a retry (GDD 9.3). The inverse of fraction().
+func set_fraction(f: float) -> void:
+	size = min_size + clampf(f, 0.0, 1.0) * (1.0 - min_size)
+	_apply()
+
+
 ## Words pressing on the bubble wear it down (letters are handled by take_bullet_hit).
 ## As in the prototype, the ring keeps pulsing red for as long as anything is pressing.
 func _physics_process(delta: float) -> void:

@@ -16,6 +16,12 @@ signal ammo_changed(weapon: int, ammo: int)
 
 const SCORE_LETTER := 1
 const SCORE_WORD := 10
+## A player never begins a level, or resumes from a checkpoint, below this fraction
+## of full health (GDD 9.3). Health carries from level to level, so without a floor
+## someone who arrives badly hurt can be stuck retrying a level they cannot win.
+## It applies on arrival as well as on a retry, so there is never anything to gain
+## by dying on purpose.
+const HEALTH_FLOOR := 1.0 / 3.0
 
 var score := 0
 var max_health := 100.0
@@ -45,6 +51,9 @@ var shield := 0.0
 var damage_taken := 0.0
 ## Score when the level started; the results screen shows score gained this level.
 var level_start_score := 0
+## What the player walked into the current level carrying, restored by Try Again
+## and after a death (GDD 9.3).
+var _level_start := {}
 var _dead := false
 
 
@@ -163,14 +172,13 @@ func next_weapon() -> void:
 	weapon_changed.emit(weapon, "switch")
 
 
+## Health, grenades, ammo and the shield all carry from one level to the next
+## (GDD 7), so only the per-level counters are cleared here.
 func reset_level_stats() -> void:
 	letters = 0
 	words = 0
 	keys = 0
 	mistakes = 0
-	health = max_health
-	grenades = 0
-	shield = 0.0
 	damage_taken = 0.0
 	level_start_score = score
 	_dead = false
@@ -179,6 +187,58 @@ func reset_level_stats() -> void:
 	shield_changed.emit(shield)
 	health_changed.emit(health, max_health)
 	score_changed.emit(score)
+
+
+## Never start a level below the floor (GDD 9.3).
+func apply_health_floor() -> void:
+	health = maxf(health, max_health * HEALTH_FLOOR)
+
+
+## Called by a level once its starting conditions are settled: remember what the
+## player came in with, so a retry can put them back exactly there.
+func snapshot_level_start() -> void:
+	_level_start = {
+		"health": health,
+		"grenades": grenades,
+		"shield": shield,
+		"ammo": ammo.duplicate(),
+		"weapon": weapon,
+		"weapons_seen": weapons_seen,
+	}
+
+
+## Try Again, and the retry after a death: put the player back as they entered the
+## level. Everything found during the failed attempt is gone, so supplies cannot be
+## farmed by collecting them and dying (GDD 9.3).
+func restore_level_start() -> void:
+	if _level_start.is_empty():
+		return
+	health = float(_level_start["health"])
+	grenades = int(_level_start["grenades"])
+	shield = float(_level_start["shield"])
+	ammo = (_level_start["ammo"] as Dictionary).duplicate()
+	weapon = int(_level_start["weapon"])
+	weapons_seen = bool(_level_start["weapons_seen"])
+
+
+## Starting the game over from the main menu: nothing from the last run carries.
+func new_game() -> void:
+	score = 0
+	health = max_health
+	grenades = 0
+	shield = 0.0
+	ammo = {Weapon.AUTO_AIM: 0, Weapon.FLAMETHROWER: 0, Weapon.RIFLE: 0}
+	weapon = Weapon.STANDARD
+	weapons_seen = false
+	companion = {}
+	companion_at_level_start = {}
+	_level_start = {}
+	_dead = false
+	score_changed.emit(score)
+	health_changed.emit(health, max_health)
+	grenades_changed.emit(grenades)
+	shield_changed.emit(shield)
+	weapon_changed.emit(weapon, "switch")
 
 
 func _emit_stats() -> void:

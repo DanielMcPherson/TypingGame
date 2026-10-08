@@ -10,11 +10,20 @@ func _ready() -> void:
 	field.name = "FlowField"
 	add_child(field)
 	Music.play(int(get_meta("music", 1)))
-	# A level may start the player below full health (the tutorial, so its heart matters).
+	# A level may set its own starting health (the tutorial, so its heart matters);
+	# otherwise the health carried from the last level stands, never below the floor
+	# (GDD 9.3). The snapshot is taken after this, so a retry reproduces it exactly.
 	var start_health := float(get_meta("start_health", GameState.max_health))
 	if start_health < GameState.max_health:
 		GameState.health = start_health
-		GameState.health_changed.emit(GameState.health, GameState.max_health)
+	else:
+		GameState.apply_health_floor()
+	GameState.health_changed.emit(GameState.health, GameState.max_health)
+	GameState.snapshot_level_start()
+	# A shield carried in from the last level, or put back by a retry, needs its
+	# bubble raising again; the fraction is read now because building one sets it.
+	if GameState.shield > 0.0:
+		call_deferred("_restore_shield", GameState.shield)
 	if bool(get_meta("alarm", false)):
 		var alarm := Alarm.new()
 		alarm.name = "Alarm"
@@ -24,6 +33,12 @@ func _ready() -> void:
 	GameState.companion_at_level_start = GameState.companion.duplicate()
 	if not GameState.companion.is_empty():
 		call_deferred("_spawn_companion")
+
+
+func _restore_shield(fraction: float) -> void:
+	var player := get_node_or_null("Player")
+	if player and player.has_method("restore_shield"):
+		player.restore_shield(fraction)
 
 
 func _spawn_companion() -> void:

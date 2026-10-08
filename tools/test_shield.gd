@@ -159,3 +159,34 @@ func _build_steps() -> void:
 			_expect(shields.size() == 1, "one bubble only (%d)" % shields.size())
 			_expect(is_equal_approx(_shield().size, 1.0), "second pickup refilled it")
 			return true, 30)
+
+	_step("a carried bubble comes back at the strength it had (GDD 9.3)", func():
+			var sh = _shield()
+			if sh:
+				sh.queue_free()
+			_gs.set_shield(0.0),
+		func():
+			if _shield() != null:
+				return false
+			# what a level does with a shield carried in from the last one
+			_player.restore_shield(0.62)
+			var sh = _shield()
+			_expect(sh != null, "a bubble was raised")
+			if sh == null:
+				return true
+			_expect(is_equal_approx(sh.fraction(), 0.62),
+				"raised at the fraction it was carrying, not full (%.3f)" % sh.fraction())
+			_expect(is_equal_approx(_gs.shield, 0.62), "and the HUD agrees (%.3f)" % _gs.shield)
+			_expect(sh.size > sh.min_size, "above the pop threshold (size %.3f)" % sh.size)
+			# a shield too weak to have survived is not resurrected
+			sh.queue_free()
+			_gs.set_shield(0.0)
+			return true, 30)
+
+	_step("nothing is raised for a shield the player did not have", Callable(),
+		func():
+			if _shield() != null:
+				return false
+			_player.restore_shield(0.0)
+			_expect(_shield() == null, "no bubble from a zero fraction")
+			return true, 30)

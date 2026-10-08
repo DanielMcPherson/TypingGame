@@ -38,8 +38,11 @@ func note_level(path: String) -> void:
 		current_level = i
 
 
+## Try Again, and the retry after a death: the player goes back in exactly as they
+## came out of the airlock last time (GDD 9.3).
 func restart_level() -> void:
 	GameState.companion = GameState.companion_at_level_start.duplicate()
+	GameState.restore_level_start()
 	start_level(current_level)
 
 
@@ -52,10 +55,11 @@ func next_level() -> void:
 		start_level(current_level + 1)
 
 
+## Leaving for the menu ends the run: health, ammo, grenades and the shield all
+## carry between levels, so none of it may survive into the next game.
 func main_menu() -> void:
 	_ending = false
-	GameState.companion = {}
-	GameState.companion_at_level_start = {}
+	GameState.new_game()
 	_go(MAIN_MENU)
 
 

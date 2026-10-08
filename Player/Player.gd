@@ -193,6 +193,14 @@ func add_shield() -> void:
 	add_child(_shield)
 
 
+## Put back a bubble the player was already carrying, at the strength it had.
+func restore_shield(fraction: float) -> void:
+	if fraction <= 0.0:
+		return
+	add_shield()
+	_shield.set_fraction(fraction)
+
+
 func has_shield() -> bool:
 	return _shield != null and is_instance_valid(_shield)
 
