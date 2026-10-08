@@ -21,6 +21,18 @@ to stand. A half-typed word is physically smaller and easier to slip past. A wor
 left alone is a body in a doorway. Levels are built so that neither typing nor
 movement alone is enough.
 
+The principle the whole design returns to:
+
+> **Typing changes the space around you, and movement determines which typing
+> problems matter.**
+
+A player begins by treating enemies as a list of words to erase. By the end they
+are deciding what *not* to type: clearing only enough of a group to open a route,
+managing what is behind them as well as ahead, dodging a volley while continuing
+another word, timing a gap in moving traffic, protecting a companion, judging
+whether loot is worth the danger, and creeping through a sleeping hive without
+waking it.
+
 | | |
 |---|---|
 | **Content scope** | Tutorial + 12 levels + playable credits scene |
@@ -65,9 +77,26 @@ them would mean hiding it behind a mechanic the player is trying to get past.
 
 > *Open: the middle of the story. One beat per zone transition is the minimum.*
 
+The two channels do different jobs. Station messages carry practical information
+and objectives. The words carry personality, and the fact that the infestation
+knows the player is there.
+
+Word phrases escalate with the environment. Through the early station levels
+there are none: words are simply enemies. The first phrase appears as the alien
+takeover begins, short enough to be uncanny rather than explanatory — GO BACK,
+LEAVE, NOT HERE — and the intended reaction is *wait, did those words just say
+something?* Inside alien territory it becomes unmistakable: TURN BACK, WE SEE
+YOU, YOU ARE ALONE. By the final act it is direct and desperate: STOP, NO, DO NOT
+DO THIS, YOU WILL DIE TOO. The final boss speaks in whole fragments.
+
+The words are never the ones who tell the player to destroy the station. That
+instruction comes from the people still alive elsewhere; the infestation only
+ever argues against it.
+
 > *Open: whether the words are sentient and speaking deliberately, or whether the
-> phrases are incidental. The organic hive zone implies an origin and the final
-> boss implies speech; the answer should reconcile both.*
+> phrases are incidental. The escalation above leans toward deliberate, at least
+> by the late game, but the organic hive implies an origin that should be
+> reconciled with it.*
 
 ## Ending
 
@@ -216,6 +245,26 @@ passwords.
 All enemies are words — text rendered directly on screen with no character
 sprite. They move toward the player and damage them on contact.
 
+The roster below is enough to make the game, but it is not closed. Two tests
+govern anything added to it. A new enemy must create a different movement,
+targeting or spatial decision, rather than simply carrying more health or moving
+faster. And the player must be able to understand the important thing about it
+after watching it for a few seconds, with no explanation. The strongest direction
+for this game is not new typing rules but **new ways words occupy and take space
+while the player is typing**.
+
+Each existing enemy makes one clear statement:
+
+| | |
+|---|---|
+| Chaser | Move, or I reach you. |
+| Guard | You do not pass here without dealing with me. |
+| Blocker | This space is not reliably yours. |
+| Mini boss | Attacking me creates more problems. |
+| Shooter | Do not stand where I can shoot you. |
+| Sleeping word | Nothing happens until you disturb me. |
+| Crossing word | I am going somewhere, and it is not toward you. |
+
 ## 5.1 Movement and behaviour
 
 Words navigate around walls to reach the player, using a shared understanding of
@@ -254,27 +303,43 @@ when all its letters are removed.
 
 ## 5.4 Blocker word
 
-A word that never tries to reach the player. It closes to a short distance and
-then works to stay in their way.
+A word that is not trying to reach the player. It is trying to be in the way.
 
-When the player is still it circles them — loosely and a little unpredictably,
-rather than on a clean orbit. When the player moves it breaks off and cuts across
-their line of travel, heading for the space in front of them instead of the space
-they are in. It anticipates rather than pursues.
+It holds a **ring** at a preferred distance from the player, and the only
+question it ever asks is where on that ring it wants to be. The answer is
+wherever the player is heading.
+
+- Standing still, the player gives it no preferred point, so it drifts slowly
+  around them. That reads as circling without ever being a clean orbit.
+- Moving, the player gives it one, so it slides around the arc and settles into
+  the path ahead of them.
+- Too far away, it closes until the ring is re-established.
+- Already touching the player, it is doing its job and has no reason to charge.
+
+One rule produces both behaviours, and two blockers travelling opposite ways
+around the ring make movement awkward without either one ever attacking.
 
 In every other respect it is a standard word. It damages on contact, it destroys
-itself against the player after sustained contact, it is typed the same way and
-it dies the same way. Only its movement is different.
+itself against the player after sustained contact, and it is typed and killed
+like anything else. Only its movement differs.
 
-Blockers are fast. Getting in front of a moving player is the entire role, and a
-blocker too slow to cut anyone off cannot do its job.
+Alone it is close to harmless. Its danger comes from company: a chaser drives the
+player backwards while a blocker sweeps the obvious escape lane, or a shooter
+fires at where the player stands while a blocker occupies the space they would
+normally dodge into.
 
-Its purpose is to close the oldest hole in the design. A player who is good at
-feinting can slip a room full of chasing words, because a chaser always steers at
-where the player is and can therefore always be led somewhere else. A blocker
-cannot be led — being where the player is *not* is its entire job. In a room
-holding both, dodging stops being free: the chasers punish standing still, the
-blockers punish running, and the player has to actually remove something.
+Two things govern how it feels. It must be **fast**, because a blocker slower
+than the player simply trails them, and it is best used where geometry does half
+the work — corridors, doorways, around obstacles — since in open ground it can
+always be walked around. And its **text should be short to medium**: a long
+blocker in a doorway is a wall the player cannot remove in time, while a short one
+is a decision. Word length is the real balance dial, more than any movement
+constant.
+
+What it protects is the counterplay. Against a chaser the player keeps moving;
+against a blocker moving away does not help, so they either kill it or change
+direction sharply. It punishes crossing a level without fighting, while still
+rewarding small feints.
 
 ## 5.5 Mini boss word
 
@@ -315,13 +380,21 @@ loose letters are chasing them and which are being fired at them.
 
 ## 5.7 Sleeping words
 
-Words that are present but dormant, and wake at noise rather than at proximity —
-a shot fired nearby, a word dying, a grenade. They are drawn dimmer than active
-words so the player can read the situation.
+Words that float dormant in place and wake at disturbance rather than at
+proximity — a shot fired nearby, a word dying, a grenade, being touched. They are
+drawn dimmer than active words so the player can read the situation.
+
+Crucially, **an awake word blundering into a sleeper wakes it too**, so mistakes
+spread. One careless shot wakes a word, which chases the player, which crashes
+into its neighbours on the way, and the disturbance travels outward. Fighting
+carelessly in a hive can become unsurvivable in a few seconds.
 
 They invert the usual pressure. Nothing forces the player to engage, and the
-tension is entirely in deciding what to disturb. A grenade among sleeping words
-is a catastrophe the player chose.
+tension is entirely in deciding what to disturb. The skill is restraint: choose
+which words genuinely block the route, kill those accurately, kill them fast
+enough that they do not reach their neighbours first, and take the smallest
+opening that works. A grenade among sleeping words is a catastrophe the player
+chose.
 
 ## 5.8 Crossing and falling words
 
@@ -332,25 +405,54 @@ room from top to bottom; some are locked to one axis.
 They turn a room from a fight to be finished into a space to be crossed, and they
 arrive in ragged packs rather than even waves so the rhythm cannot be memorised.
 
+Two room shapes use them. In one, words fall in columns from the top of the
+screen, and the player has to open a gap *before* it reaches them — shooting high
+up the screen, reading the motion, and stepping through when the hole arrives. In
+the other, words cross left and right in alternating rows, and the player reads
+the lanes and times a route between them.
+
+Neither is a minigame, because the rest of the game follows the player in.
+Chasers from the previous room barge through the organised traffic and break the
+pattern, which is what keeps these rooms part of the same game.
+
+No explanation is offered or needed. The player sees that these words are going
+somewhere, and the useful implication is that the infestation has business of its
+own: *you are not the centre of this thing.*
+
 > *Open: the provoke rule. If the player hits a passing word without killing it,
 > does it turn on them? It makes crossing traffic genuinely dangerous to poke at,
 > but it may punish ambiguous-prefix typing unfairly.*
 
 ## 5.9 Final boss
 
-An oversized word that must be typed several times. Each time it is fully typed
-it retreats and spawns a wave of standard and mini boss words, becoming
-untargetable until the wave is destroyed. Waves grow with each retreat.
+An oversized word, and not an ordinary word with a large health bar. It fights in
+a cycle of three states.
 
-The boss appears in three acts. He first blocks the way to the self-destruct
-console and has to be beaten back before the player can reach it. Once he has
-taken enough damage he flees. He returns at the shuttle bay to stop the player
-leaving, with the self-destruct timer running throughout.
+**Vulnerable.** It displays a readable English word and can be typed. The words
+come from a curated pool of ominous terms rather than the general list — what the
+boss says matters.
 
-In the approach to the boss, ordinary word enemies arrive in groups that spell
-out phrases: *what are you doing*, *stop fighting me*, *you will destroy us all*,
-*stand still and accept your fate*. These are normal targetable enemies. The
-player types the boss's dialogue in order to destroy it.
+**Spawning.** Typing it makes it shed subordinates: mini bosses, shooter words,
+ordinary words.
+
+**Shielded.** It becomes untargetable behind a glowing shield, and its text turns
+to shifting alien script that cannot be typed at all. Only destroying everything
+it spawned brings it back: the shield fractures, the alien writing resolves into
+English again, and a new word appears.
+
+Each completed cycle leaves the boss physically smaller and its shield more
+broken, so progress is visible without a health bar.
+
+Across the level it appears in three acts. It first blocks the way to the
+self-destruct console and must be beaten back. Once it has taken enough damage it
+flees. It returns at the shuttle bay to stop the player leaving, with the
+countdown running throughout.
+
+In the approach, ordinary word enemies arrive in groups spelling phrases, and the
+boss itself speaks in whole fragments. **The last thing the player types in the
+main game is the boss's final word.** There is no door code afterwards and no
+further enemy: the boss dies, the way opens, and the player runs for the
+shuttle.
 
 ------------------------------------------------------------------------
 
@@ -362,9 +464,16 @@ first clear statement of what is loose on this station and what it does to
 people, and it means that by the time the player finds someone alive they already
 know what the alternative looks like.
 
-A second crewmate is found around the midpoint of the game, in a quiet level
-where finding anyone alive is a surprise. He is rescued by clearing the words
-around him, and from then on he follows the player.
+A second crewmate is found well before the midpoint, so that a player who looks
+after him can travel with him for most of the game. He is rescued by clearing the
+words around him, and from then on he follows.
+
+Early on he reads as a straightforward gain: the player can head for the
+objective and trust him to pick off some of what follows. That relationship
+inverts as density climbs. By the later levels he cannot keep up with the
+pressure and becomes something to protect, and keeping him alive through the Long
+Hallway in particular should be hard. He is never the balancing target — the game
+is tuned to be beaten without him.
 
 A rescued crewmate is a second typist. He picks the nearest word he is allowed to
 take, types it at a human pace with pauses and hesitations, and never makes a
@@ -412,6 +521,22 @@ step, since the player's actual typing speed cannot be changed. Ammo is the
 throttle, and the scarcity of it is the real difficulty curve. Every weapon
 arrives as a teaser — a taste with too few shots to lean on — and the player
 spends the rest of the game deciding whether this room is worth the ammo.
+
+None of them is a single unlock to be rationed across the whole game. Ammunition
+for all three turns up repeatedly, in loot rooms and as rare drops from dying
+words. The progression question is not *when does the player get this* but **when
+does the game start expecting them to spend it wisely** — and the player should
+grow comfortable enough with auto-aim to use it freely, then learn what it feels
+like to wish they had saved more.
+
+They arrive in order of how much each changes the act of typing, least first: the
+flamethrower still types normally and only changes what to aim at, the rifle
+changes what a single keystroke is worth, and auto-aim removes typing accuracy
+altogether.
+
+> *Open: which levels the rifle and auto-aim first appear in. The flamethrower is
+> settled at Level 3; the other two are flexible, as long as the order holds and
+> each has room to be understood before it is needed.*
 
 ## 7.1 Standard gun
 
@@ -581,6 +706,12 @@ make narrow, a blocker is the thing that makes running across it expensive.
 Optional content is honest about being optional. A room that is not dangerous to
 skip is a room the player is allowed to skip.
 
+**Loot rooms become a recurring language**, and the same room means different
+things at different points in the game. Early they are simply a bonus. In the
+middle they are a risk weighed against a reward. Late they are ominous: by the
+Long Hallway, an unusually generous pile of supplies should make the player think
+*what is about to happen to me?*
+
 ## 9.2 Pacing
 
 Typing is physical in a way that shooting is not. Nobody sustains eighty words a
@@ -597,6 +728,33 @@ something genuinely unsettling before anything else is asked of them.
 
 The hardest level is not the last one. The player earns their way off the station
 with it, then gets to breathe, and then the ending happens.
+
+The shape is a wave rather than a staircase. Levels 1 to 3 climb gently. Level 4
+lets the player enjoy feeling capable. Level 5 changes what they understand the
+game to be asking. Level 6 backs off. Levels 7 to 9 climb again by different
+routes. Level 10 is the raw combat peak. Level 11 goes quiet. Level 12 rises
+again through urgency and stakes rather than by exceeding Level 10's density.
+
+Levels are deliberately unequal in length:
+
+| Level | Length | Intensity | Job |
+|---|---|---|---|
+| Tutorial | 5-7 min | Very low | Teach the verbs |
+| 1 | 6-8 min | Low to medium | First outbreak |
+| 2 | 8-10 min | Medium | Spatial pressure, guards |
+| 3 | 8-10 min | Medium, with a spike | Medbay, first special weapon |
+| 4 | 9-11 min | Medium, empowering | Confidence, the companion, the valve |
+| 5 | 10-12 min | Medium to high | Break the clear-every-room assumption |
+| 6 | 7-9 min | Low to medium | Breather, tactical variation |
+| 7 | 10-12 min | High | Shooter words |
+| 8 | 9-11 min | Medium to high | Alien transition, first phrases |
+| 9 | 8-10 min | High but strange | Crossing and falling traffic |
+| 10 | 15-20 min | Peak combat | The Long Hallway |
+| 11 | 8-12 min | Low but tense | The hive, and the revelation |
+| 12 | 15-20 min | Climactic | Self-destruct, escape, boss |
+
+These are proportions, not targets. Only playtesting with new players settles the
+real numbers.
 
 ## 9.3 Dying and restarting
 
@@ -660,56 +818,85 @@ like any level; it is not artificially unlosable.
 
 ## 9.5 The twelve levels
 
+What each level is *for*. Layouts, room counts and placements are deliberately
+not fixed here: several designs can serve the same purpose, and the pipeline is
+cheap enough to try more than one and keep the best.
+
 **The station**
 
-1. **Sci-Lab.** The player is working at the far edge of the station when the
-   words reach their section. Teaches typing, targeting and abandoning a word.
-   This is where the first crewmate dies.
-2. **Crew Deck.** The first level where rooms are already full when the player
-   walks in, and the first swarm of loose single letters, in the bay before the
-   airlock.
-3. **Medbay.** The player steps out of the previous level's airlock and a swarm
-   is waiting the moment the far door opens — a spike in the first five seconds,
-   before they have settled. It opens out into a long quiet ward and builds again
-   toward the exit. The flamethrower is here.
-4. **Labs.** Where the route first forks. One way on is clear, the other runs
-   through a badly infested lab holding the auto-aim pickup. Getting back out
-   costs most of the twenty shots, which is the lesson.
+1. **Outbreak.** The player is working in a remote section while the infestation
+   has already gutted the rest of the station. The idea is: *the words are only
+   now reaching you.* The first of them physically come in through a door. After
+   that nothing materialises in the open — words are already in the rooms, with
+   slow reinforcement arriving through vents. Everything here can be killed, and
+   the player should discover on their own that it need not be. The crewmate who
+   cannot be saved dies in front of them. No special weapons yet.
+2. **Spatial pressure.** Words whose job is not simply to chase. Guards hold
+   doorways and chokepoints, so walking past is no longer free, and they buy time
+   for chasers to catch up. Grenades become a normal resource rather than a
+   tutorial demonstration. Still broadly clearable.
+3. **Medbay and labs.** The first strong visual change — clinical white, not yet
+   alien. The first special weapon arrives, and the flamethrower is the natural
+   one: the player still types normally, so it changes target choice and
+   positioning rather than replacing typing itself.
+4. **Confidence, the companion, and the valve.** The rescuable crewmate is found
+   here, early enough to travel with for most of the game, and this level should
+   feel like a gain rather than a burden. It also holds the valve: a door stands
+   open with words pouring through it, and the console beside it does not unlock
+   anything — it *shuts the door*. Working that out is the empowering beat the
+   level is built around, and it sets up the next one.
 
 **Going deeper**
 
-5. **Engineering.** A door stands open and words are pouring through it, and the
-   console beside it does not unlock anything — it *shuts the door*. Until the
-   player reaches it and types, the pressure does not stop. This is the first
-   level that cannot be outrun. Beyond it waits a mini boss that already got
-   through.
-6. **Deep decks.** Dim service corridors, mostly empty, with words holding posts
-   that wake only when approached. Sparse and tense rather than busy, which makes
-   it the right place to find a survivor. The rifle is here.
-7. **Reactor.** Words that shoot back. The level ends at a console in the middle
-   of a room with nowhere good to stand.
+5. **The rules change.** The conceptual midpoint. A room where the words simply
+   do not stop. The player tries to clear it, watches it fail to converge, and
+   learns that this encounter cannot be finished. Then the second lesson: running
+   blindly does not work either, because survivors follow them into the next
+   room. What works is clearing enough to move, managing the pursuit, making
+   space around the final console, and fighting out through the door they just
+   opened. After this, the game can assume the player knows that typing buys
+   temporary safety rather than victory. The valve they solved last level is
+   conspicuously absent.
+6. **Breathing room.** Shorter and quieter. Room to enjoy a growing skill, spend
+   time with the companion, and use the special weapons without a set-piece. It
+   needs a new idea, not a new mechanic — a different use of what already exists.
+7. **Shooter words.** Words that fire letters back, aimed where the player was
+   standing, so volleys are dodgeable. The letters can be typed out of the air,
+   and clearing a whole volley pays a bonus. The level ends at a console in a room
+   with nowhere good to stand. A later room can be dominated by shooters: a
+   typing bullet-hell as the level's main event.
 
 **The infestation**
 
-8. **Alien growth.** The station begins turning into something else, and the
-   environment itself starts reading as hostile. The shield is here.
-9. **Crossing.** Traffic moves through the rooms on its own business, words fall
-   from above, and packs arrive ragged. A level to get across rather than a fight
-   to finish.
-10. **The Long Hallway.** The hardest level in the game and the reason to have
-    hoarded anything. A cache at the mouth, a moment to choose a loadout, then
-    the longest unbroken stretch of typing anywhere — down the hall, around the
-    corner, back up the far side, with a mini boss on the console at the end. The
-    art shifts from station to organic along its length, so the player can see
-    where they are going before they get there.
+8. **Alien transition.** The station gives way to alien growth, and the first
+   phrases appear just before or during the change, so the art and the language
+   turn together. Short and uncanny — GO BACK, LEAVE — not exposition. This level
+   can also foreshadow words that move with no interest in the player.
+9. **Word traffic.** Falling columns and crossing rows. The player opens gaps
+   ahead of where they need them and times a route through, while chasers from
+   the previous room barge in and disrupt the pattern. The last major spatial
+   idea before the Long Hallway.
+10. **The Long Hallway.** The mechanical climax, and the reason to have hoarded
+    anything. It opens manageably and offers an obvious route to a generous loot
+    room — and taking the loot triggers the trap, with words arriving ahead and
+    behind down a narrow corridor. A panicking player can burn everything they
+    just gained getting back out, which is the warning. The real route is the
+    branch they ignored: a brief calm, then the hallway itself, far more words
+    than anyone could type, with nooks and obstacles for temporary shelter and
+    more supplies along the way. It turns into a second, more open hallway with
+    survivors pursuing from below and fresh words arriving from above, and ends
+    with three mini bosses in front of the door console. Saving a grenade for the
+    moment after the code is typed is a reasonable plan. Keeping the companion
+    alive through this should be genuinely hard, and is not the balancing target.
 
 **The organic ship**
 
-11. **Arrival.** Quiet, and meant to be unsettling rather than dangerous. The
-    words here are asleep. Almost nothing is forced, and the tension is entirely
-    in what the player chooses to wake. This is where the station tells them the
-    only way to end this is to destroy it, and that they will have to reach the
-    core.
+11. **The hive.** This level must not try to exceed the Long Hallway; the
+    contrast is the point. The music turns slow and eerie, there are enough
+    active words to prevent relaxation, and the dominant feeling is *something
+    worse is coming.* The player reaches a hive of sleeping words and learns
+    restraint, with tempting loot placed away from the safe route. Somewhere in
+    the quiet, the station tells them it cannot be saved and must be destroyed.
 12. **The core.** Described below.
 
 ## 9.6 The final level and the self-destruct
@@ -726,7 +913,15 @@ with the player still aboard.
 
 **Failing anywhere in the second half returns the player to the moment they
 engaged the self-destruct, not to the start of the level.** Dying with thirty
-seconds left should cost the escape, not the twenty minutes before it.
+seconds left should cost the escape, not the twenty minutes before it. The
+checkpoint restores health, ammo, grenades, the companion's state and the full
+countdown, exactly as a level start does.
+
+The escape should feel different from the Long Hallway rather than larger. That
+level is maximum sustained combat; this one is familiar combat under a clock.
+This is also what the whole game's hoarding was for: the question of whether to
+spend a grenade disappears the moment the countdown starts, because there is no
+later any more.
 
 ## 9.7 Credits scene
 
@@ -873,14 +1068,19 @@ They need no separate pipeline.
 
 # 15. Current State
 
-Playable today: the tutorial and the first two levels. All the core mechanics
-described above exist except blocker words, sleeping words, crossing and falling
-words, the time freeze, the self-destruct timer, the final boss and difficulty
-settings. The crewmate exists as a rescuable companion and needs revising to
-match section 6.
+Playable today: the tutorial and the first two levels, which predate the level
+roles in 9.5 and do not match them yet.
 
-The twelve levels are planned but not built; `levels/design/progression.md` is
-the working surface for them.
+All the core mechanics described above exist except blocker words, sleeping
+words, crossing and falling words, the valve console, the time freeze, the
+self-destruct timer and its checkpoint, the final boss, word phrases, station
+messages and difficulty settings. The crewmate exists as a rescuable companion
+and needs revising to match section 6: the first one should die, and the
+rescuable one belongs in Level 4.
+
+`Godot_Typing_Game_Level_Progression_Notes_v2.md` holds the longer-form thinking
+these twelve levels were derived from, including the five-act structure behind
+section 9.2.
 
 ------------------------------------------------------------------------
 
