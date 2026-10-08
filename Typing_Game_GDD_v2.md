@@ -132,8 +132,13 @@ full word without pressing ESC first, and the locked word keeps its progress
 throughout — answering a projectile is not abandoning it.
 
 When a key matches both the next letter of the locked word and an incoming
-projectile, the projectile takes it, following the rule that single letters win.
-The player presses the same key again to carry on with the word.
+projectile, it does both at once: the projectile dies and the word advances on the
+same keystroke. Answering a volley costs the player neither their word nor a
+keypress. A key that fits several incoming letters kills all of them, exactly as
+typing a word kills every copy of that word on screen.
+
+A volley letter will not start a word the player was not already typing, though.
+That key was pressed to defend, not to choose a target.
 
 This applies to the letters a shooter word fires and to nothing else. An ordinary
 single-letter word enemy is still a word the player chose not to fight, and
@@ -293,8 +298,12 @@ of a short word at the player one after another, then pauses and moves on.
 
 Each letter in flight is itself a one-letter word: it can be typed out of the air
 like anything else, it hurts once and is gone if it lands, and it dies against
-walls. Destroying an entire volley pays a large score bonus and often drops
-health.
+walls. They can be answered in any order. Destroying an entire volley pays a large
+score bonus and often drops health.
+
+A volley never repeats a letter. One key kills every incoming copy it fits, so a
+word like 'dodge' would lose both of its Ds to the first keystroke — surprising
+the player at exactly the moment they are least able to absorb it.
 
 Shooter words change how the player moves, because standing still in the open to
 type now costs health. Their letters can always be typed, whatever else the

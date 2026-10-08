@@ -66,12 +66,37 @@ func _on_timer() -> void:
 func _begin_volley() -> void:
 	state = State.SHOOTING
 	word.set("hold", true)
-	_letters_left = WordList.pick(WordList.Bucket.SHORT, "", _rng)
+	_letters_left = _pick_volley_word()
 	volley_size = _letters_left.length()
 	_alive = []
 	_shot_by_player = 0
 	_speed = _rng.randf_range(speed_min, speed_max)
 	_fire_next_letter()
+
+
+## A volley never repeats a letter. Typing one key kills every projectile it fits,
+## so firing "dodge" would lose both Ds to the first keystroke -- which is exactly
+## the moment the player is under pressure and least able to absorb a surprise.
+func _pick_volley_word() -> String:
+	for _attempt in 8:
+		var w := WordList.pick(WordList.Bucket.SHORT, "", _rng)
+		if _has_unique_letters(w):
+			return w
+	# Nothing clean came up: fall back to the unique letters of the last pick, in order.
+	var seen := ""
+	for c in WordList.pick(WordList.Bucket.SHORT, "", _rng):
+		if not seen.contains(c):
+			seen += c
+	return seen
+
+
+static func _has_unique_letters(w: String) -> bool:
+	var seen := ""
+	for c in w:
+		if seen.contains(c):
+			return false
+		seen += c
+	return true
 
 
 func _fire_next_letter() -> void:

@@ -114,6 +114,10 @@ func _build_steps() -> void:
 				return false
 			# volley done (paused): all letters out
 			_expect(ls.size() == _gun.volley_size and _gun.volley_size >= 2, "%d letters flying, one per letter of the volley word (%d)" % [ls.size(), _gun.volley_size])
+			var seen := ""
+			for l in ls:
+				_expect(not seen.contains(l.original), "volley letter '%s' is not a repeat: one key kills every copy" % l.original)
+				seen += l.original
 			for l in ls:
 				_expect(l.original.length() == 1, "letter '%s' is one character" % l.original)
 				_expect(l.motion.x < 0.0, "letter '%s' flies toward the player" % l.original)
@@ -205,7 +209,7 @@ func _build_steps() -> void:
 			_expect(_target_word.remaining() == "les", "waffles advanced (remaining '%s')" % _target_word.remaining())
 			return true, 30)
 
-	_step("when a letter fits both, the incoming one takes it", func():
+	_step("a key that fits both kills the letter AND advances the word", func():
 			for l in _letters():
 				l.queue_free(),
 		func():
@@ -216,16 +220,56 @@ func _build_steps() -> void:
 			lb.global_position = _player.global_position + Vector2(200, 0)
 			lb.fire("l", Vector2.LEFT, 0.0)   # 'l' is also waffles' next letter
 			_expect(_shooter.type_letter("l"), "'l' fired")
-			_expect(lb.remaining().is_empty(), "the incoming letter took it, not the word")
-			_expect(_target_word.remaining() == "les", "waffles did not advance (remaining '%s')" % _target_word.remaining())
+			_expect(lb.remaining().is_empty(), "the incoming letter was shot")
+			_expect(_target_word.remaining() == "es", "and waffles advanced on the same key (remaining '%s')" % _target_word.remaining())
 			return true, 30)
 
-	_step("auto-aim and the rifle stay on the engaged word", func():
+	_step("every incoming copy of the letter dies on one key", func():
 			for l in _letters():
 				l.queue_free(),
 		func():
 			if _frames < 3:
 				return false
+			var pair: Array[Node2D] = []
+			for i in 2:
+				var lb: Node2D = (load("res://words/LetterBullet.tscn") as PackedScene).instantiate()
+				_scene.get_node("Words").add_child(lb)
+				lb.global_position = _player.global_position + Vector2(180 + i * 40, 0)
+				lb.fire("z", Vector2.LEFT, 0.0)
+				pair.append(lb)
+			_expect(_shooter.type_letter("z"), "'z' fired")
+			for lb in pair:
+				_expect(lb.remaining().is_empty(), "both incoming Zs were shot, as two identical words would be")
+			return true, 30)
+
+	_step("a volley letter never starts a word the player was not typing", func():
+			for l in _letters():
+				l.queue_free()
+			_shooter.release_all(RELEASE_ESC),
+		func():
+			if _frames < 3:
+				return false
+			var lb: Node2D = (load("res://words/LetterBullet.tscn") as PackedScene).instantiate()
+			_scene.get_node("Words").add_child(lb)
+			lb.global_position = _player.global_position + Vector2(120, 0)
+			lb.fire("w", Vector2.LEFT, 0.0)   # 'w' also starts waffles, which is not engaged
+			_expect(_shooter.type_letter("w"), "'w' fired")
+			_expect(lb.remaining().is_empty(), "the incoming letter was shot")
+			_expect(not _shooter.targets.has(_target_word),
+				"waffles was not claimed: that key was pressed to defend, not to pick a target")
+			return true, 30)
+
+	_step("auto-aim and the rifle stay on the engaged word", func():
+			for l in _letters():
+				l.queue_free()
+			_shooter.release_all(RELEASE_ESC)
+			_target_word.restore_instantly(),
+		func():
+			if _frames < 3:
+				return false
+			for l in "waff":  # engage waffles again from a known state
+				_expect(_shooter.type_letter(l), "re-typed '%s'" % l)
+			_expect(_target_word.remaining() == "les", "waffles engaged (remaining '%s')" % _target_word.remaining())
 			var lb: Node2D = (load("res://words/LetterBullet.tscn") as PackedScene).instantiate()
 			_scene.get_node("Words").add_child(lb)
 			lb.global_position = _player.global_position + Vector2(60, 0)  # nearer than waffles

@@ -189,30 +189,43 @@ func type_burst(letter: String) -> int:
 	return 1
 
 
+## A single-letter word beats longer candidates, so a swarm of loose letters can
+## always be answered (GDD 4.1).
+func _prefer_singles(takers: Array[Node]) -> Array[Node]:
+	var singles: Array[Node] = []
+	for w in takers:
+		if w.original.length() == 1:
+			singles.append(w)
+	return singles if not singles.is_empty() else takers
+
+
 ## Offer a letter. Returns true if at least one bullet was fired.
 func type_letter(letter: String) -> bool:
 	var cands := typing_candidates()
-	var takers := _takers(letter, cands)
-	var has_single := false
-	for w in takers:
-		if w.original.length() == 1:
-			has_single = true
-	if has_single:
-		var singles: Array[Node] = []
-		for w in takers:
-			if w.original.length() == 1:
-				singles.append(w)
-		takers = singles
+	var volley: Array[Node] = []
+	var words: Array[Node] = []
+	for w in _takers(letter, cands):
+		if w.get("kind") == "letter":
+			volley.append(w)
+		else:
+			words.append(w)
+	var takers: Array[Node] = []
+	var answered_volley := not volley.is_empty()
+	if not answered_volley:
+		takers = _prefer_singles(words)
+	else:
+		# An incoming letter never competes with the word in progress: one key kills
+		# every projectile it fits AND advances the word the player was already
+		# typing, so answering a volley costs neither the word nor a keystroke
+		# (GDD 4.1). It will not start a NEW word, though -- that key was pressed to
+		# defend, not to pick a target.
+		takers = volley.duplicate()
+		for w in words:
+			if targets.has(w):
+				takers.append(w)
 	if takers.is_empty():
 		_misfire(letter)
 		return false
-	# A shooter word's letter is always one character, so the single-letter rule
-	# above has already narrowed to it when one took the key.
-	var answered_volley := false
-	for w in takers:
-		if w.get("kind") == "letter":
-			answered_volley = true
-			break
 	var first := true
 	for w in takers:
 		var bullet := _spawn_bullet(w, letter)
