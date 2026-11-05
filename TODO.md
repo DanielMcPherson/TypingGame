@@ -60,7 +60,55 @@ named. Reorder freely; keep this file the single list.
 21. Open bug: a short word seen standing beside Power's barrels in Level 2, not
     reproduced (tools/chase_probe.gd); needs the exact text and whether it was moving.
 
+## 7. Other languages
+Promoted out of Stretch 2026-11-05: worth planning properly, but it blocks nothing above
+it and should not be started before the levels exist. The game is a typing game, so this
+is a deeper change than ordinary UI localisation.
+
+22. Word lists per language. The gating work is licensing, not sourcing: every asset has
+    to allow commercial use, so each candidate needs reading before it is used. Hunspell /
+    LibreOffice spelling dictionaries are the obvious source and their licences vary by
+    language; OpenSubtitles and Wiktionary frequency lists are CC BY-SA, which needs a
+    decision about share-alike on embedded data; Leipzig Corpora is CC BY-NC and is out.
+    A list also has to be ordered by frequency or `WordList._weighted` has nothing to
+    weight, and bucket thresholds are language-specific (German compounds make "long"
+    mean something else).
+23. Typability: the word must be typed the way that language is actually typed.
+    - `Shooter.letter_from_event` accepts only `KEY_A`-`KEY_Z` and reads the keycode, not
+      the character. It has to read `unicode` instead, or no layout but US works.
+    - `WordList.pick` builds single-letter words from `char(97..122)`, so letter swarms
+      and shooter volleys stay Latin whatever list is loaded. The alphabet belongs in the
+      list.
+    - Diacritics: decide whether `é` must be typed as `é` or whether `e` matches it. It is
+      one key on AZERTY and a dead-key pair on US, so requiring the exact character makes a
+      word list playable only on the right keyboard. Accepting the base letter is
+      layout-proof but widens ambiguous-prefix matching, which is a real rule change.
+    - Dead keys compose one character from two keystrokes, against the core one-key-one-
+      bullet rule. Either they resolve before the game sees them, or that language needs a
+      different answer.
+    - Case folding must be invariant: Turkish lowercases `I` to `ı`.
+    - Scope: Latin, Cyrillic and Greek are one keystroke per character and plausible. CJK
+      needs an IME composing many keystrokes into one character and breaks the core rule.
+      Out of scope, and saying so now is cheaper than discovering it later.
+    - Font coverage per script, or missing glyphs render as boxes. Chakra Petch, Russo One
+      and Kenney Future all need checking, and a fallback face is likely.
+24. Incomplete and user-supplied lists must degrade, never hang. The prototype's freeze
+    (a mini boss shedding a word for a letter with no entry) is already guarded by
+    `WordList.pick_starting_with`, which falls back to the ANY bucket and finally to the
+    letter itself; keep that as the contract and test it. Beyond that, validate a list when
+    it loads and report what is wrong in readable terms: minimum words per bucket, and at
+    least one word per starting letter per bucket. Note `pick`'s `avoid_starts` rule drops
+    avoidance below a third of the bucket, which a small list will hit constantly.
+25. Moddability: word lists as data the player can drop in (`user://wordlists/`) and choose
+    in Options. A list carries its words, its alphabet, its bucket thresholds, a display
+    name and its licence notice. Shipped lists need a profanity decision; the prototype
+    offered "sexy" as a mini boss, so the current SCOWL list is evidently unfiltered.
+    What players supply is their own business.
+26. UI text (menus, HUD, prompts, tutorial prompt strings in the level files, the licences
+    screen) is ordinary localisation and separate from all of the above. Cheap by
+    comparison, and worth keeping separate so neither waits on the other.
+
 ## Stretch (GDD 12)
 - Drone/turret: the crewmate's automatic typist on a placed or following body with ammo.
 - Difficulty settings, accuracy bonuses, achievements, station map, random generation,
-  internationalization, browser play.
+  browser play.
