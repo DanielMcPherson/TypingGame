@@ -80,6 +80,14 @@ func room_exited(room: Area2D) -> void:
 	_rooms.erase(room)
 
 
+## Jump straight to the player's view (a checkpoint restore moved them), once the
+## rooms have noticed where they are.
+func snap_to(_pos: Vector2) -> void:
+	await get_tree().physics_frame
+	await get_tree().physics_frame
+	global_position = _desired_position()
+
+
 func shake(duration: float, magnitude: float) -> void:
 	_shake_time = duration
 	_shake_duration = duration

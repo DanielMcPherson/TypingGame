@@ -30,6 +30,16 @@ const PULSE_COLORS := [Color.WHITE, Color(0.75, 1.0, 0.75), Color(0.8, 0.85, 1.0
 ## is small, so it only becomes readable up close, as in the prototype; set false to
 ## show dashes until the panel is active.
 @export var show_code_before_use := true
+## Trigger (level-file form, e.g. `fled(Core.1)`) before which the console is dead:
+## dark, "LOCKED", deaf to typing. Empty = live from the start. The final boss guards
+## the self-destruct console this way (GDD 9.6).
+@export var locked_until := ""
+## "open" (the default): the code opens the linked door. "close": the linked door
+## stands open from the start and the code shuts it -- the valve console of Level 4,
+## which stops words pouring through a bulkhead. Words caught in the doorway die.
+@export var mode := "open"
+
+var locked := false
 
 var typed := ""
 var accepting := false
@@ -67,6 +77,47 @@ func _ready() -> void:
 	area.body_exited.connect(_on_body_exited)
 	prompt.text = code
 	_build_glow()
+	if mode == "close" and _door and not _door.get("is_open") and _door.has_method("open"):
+		_door.call_deferred("open")  # a hand-placed valve whose door was not built open
+	if not locked_until.is_empty():
+		locked = true
+		var director := get_tree().get_first_node_in_group("encounter_director")
+		var event := EncounterDirector.event_for(locked_until, "")
+		if director:
+			director.event_fired.connect(func(e): if e == event: unlock_console())
+		else:
+			call_deferred("_connect_lock", event)
+	deactivate()
+
+
+func _connect_lock(event: String) -> void:
+	var director := get_tree().get_first_node_in_group("encounter_director")
+	if director:
+		director.event_fired.connect(func(e): if e == event: unlock_console())
+
+
+## The lock's event has happened: the console comes alive (and takes a player
+## already standing on its plate).
+func unlock_console() -> void:
+	if not locked:
+		return
+	locked = false
+	_start_idle()
+	_refresh()
+	if _player != null:
+		activate()
+
+
+## Put the console in its used state without anyone typing (checkpoint restore).
+func force_open() -> void:
+	locked = false
+	opened = true
+	accepting = false
+	if _door:
+		if mode == "close" and _door.has_method("close"):
+			_door.close()
+		elif _door.has_method("open"):
+			_door.open()
 	deactivate()
 
 
@@ -98,6 +149,10 @@ func _build_glow() -> void:
 
 
 func _start_idle() -> void:
+	if locked:
+		if _glow:
+			_glow.modulate.a = 0.1
+		return
 	if _idle_tween:
 		_idle_tween.kill()
 	_idle_tween = create_tween().set_loops()
@@ -117,7 +172,7 @@ func _stop_idle() -> void:
 
 
 func activate() -> void:
-	if opened:
+	if opened or locked:
 		return
 	accepting = true
 	typed = ""
@@ -174,12 +229,26 @@ func _unlock() -> void:
 	Sfx.play(RIGHT_SFX, -4.0)
 	GameState.add_score(SCORE_DOOR)
 	GameState.record_word()
-	screen_input.text = "OPEN"
-	if _door and _door.has_method("open"):
+	screen_input.text = "SHUT" if mode == "close" else "OPEN"
+	if mode == "close":
+		_shut_door()
+	elif _door and _door.has_method("open"):
 		_door.open()
 	unlocked.emit(self)
 	get_tree().call_group("encounter_director", "fire_event", "opened:%s" % name)
 	get_tree().create_timer(1.2).timeout.connect(deactivate)
+
+
+## Valve: close the linked door, and anything standing in its doorway is crushed.
+func _shut_door() -> void:
+	if _door == null or not _door.has_method("close"):
+		return
+	_door.close()
+	var r: Rect2 = _door.doorway_rect().grow(8.0)
+	r.position += (_door as Node2D).global_position
+	for w in get_tree().get_nodes_in_group("words"):
+		if is_instance_valid(w) and w.has_method("rect") and r.intersects(w.rect()) and not w.get("_dying"):
+			w.die(null)
 
 
 func _wrong() -> void:
@@ -230,7 +299,11 @@ func _refresh() -> void:
 	if accepting and not opened:
 		cursor = "_" if _cursor_on else " "
 	input_label.text = typed + cursor
-	screen_input.text = "OPEN" if opened else typed
+	if locked:
+		screen_code.text = "LOCKED"
+		screen_input.text = ""
+		return
+	screen_input.text = ("SHUT" if mode == "close" else "OPEN") if opened else typed
 	var reveal := accepting or opened or show_code_before_use
 	screen_code.text = code if reveal else "-".repeat(code.length())
 

@@ -40,6 +40,11 @@ const RESCUE_SFX := preload("res://assets/sfx/powerup.wav")
 @export var hesitation_chance := 0.17
 ## Start already following (a crewmate met in the open).
 @export var rescued := false
+## The crewmate who cannot be saved (GDD 6, Level 1): never rescued, and dies
+## `doom_after` seconds after the player first sees him, whatever the player does.
+@export var doomed := false
+@export var doom_after := 2.5
+var _doom_clock := -1.0
 
 var alive := true
 var target: Node = null
@@ -90,7 +95,9 @@ func _physics_process(delta: float) -> void:
 			sprite.modulate = TINT
 	var player := get_tree().get_first_node_in_group("player") as Node2D
 	var move := Vector2.ZERO
-	if player:
+	if doomed:
+		_doom(delta)
+	if player and not doomed:
 		var to := player.global_position - global_position
 		var d := to.length()
 		if not rescued and d <= rescue_range and _can_see(player.global_position) and not is_besieged():
@@ -124,6 +131,20 @@ func _physics_process(delta: float) -> void:
 	move_and_slide()
 	health_bar.global_position = global_position + Vector2(-24.0, -44.0)
 	health_bar.rotation = 0.0
+
+
+func _doom(delta: float) -> void:
+	if _doom_clock < 0.0:
+		var vp := get_viewport()
+		var view: Rect2 = vp.get_canvas_transform().affine_inverse() * vp.get_visible_rect()
+		if view.grow(-48.0).has_point(global_position):
+			_doom_clock = 0.0
+		return
+	_doom_clock += delta
+	# He is losing: his health runs down over the time he has left.
+	take_damage(health * clampf(delta / maxf(doom_after - _doom_clock, 0.05), 0.0, 1.0))
+	if _doom_clock >= doom_after:
+		take_damage(health + 1.0)
 
 
 func is_besieged() -> bool:

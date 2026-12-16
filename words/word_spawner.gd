@@ -124,6 +124,19 @@ func _apply_behaviour(w: Word, spec: Dictionary, extra: Dictionary) -> void:
 			m.radius = tiles * TILE if tiles > 0.0 else 192.0
 			m.aggro_distance = aggro
 			w.set_mover(m)
+		"blocker":
+			var m := BlockerMover.new()
+			m.ring = str(spec.get("ring", "3")).to_float() * TILE
+			w.set_mover(m)
+		"cross":
+			var m := CrossMover.new()
+			match str(spec.get("dir", "down")):
+				"up": m.direction = Vector2.UP
+				"left": m.direction = Vector2.LEFT
+				"right": m.direction = Vector2.RIGHT
+				_: m.direction = Vector2.DOWN
+			m.provoke = str(spec.get("provoke", "true")).to_lower() in ["true", "1", "yes"]
+			w.set_mover(m)
 		"patrol":
 			var m := PatrolMover.new()
 			m.aggro_distance = aggro

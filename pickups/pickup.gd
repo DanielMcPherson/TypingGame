@@ -4,7 +4,7 @@ extends Area2D
 ## heals every crewmate travelling with the player by the same amount), raises the
 ## encounter event "pickup:<node name>", and disappears.
 
-enum Kind { HEART, GRENADE, AUTO_AIM, FLAMETHROWER, RIFLE, SHIELD }
+enum Kind { HEART, GRENADE, AUTO_AIM, FLAMETHROWER, RIFLE, SHIELD, TIME_FREEZE }
 
 @export var kind: Kind = Kind.HEART
 ## Health restored (heart), grenades added (grenade) or shots added (auto-aim).
@@ -51,10 +51,28 @@ func _ready() -> void:
 		Kind.SHIELD:
 			sprite.texture = shield_texture
 			sprite.scale = Vector2.ONE * shield_scale
+		Kind.TIME_FREEZE:
+			sprite.texture = null
+			_draw_clock()
 	body_entered.connect(_on_body_entered)
 	var tween := create_tween().set_loops()
 	tween.tween_property(sprite, "position:y", -6.0, 0.6).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
 	tween.tween_property(sprite, "position:y", 0.0, 0.6).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
+
+
+## Time freeze has no prototype art: an ice-blue clock face drawn in code.
+func _draw_clock() -> void:
+	var face := Line2D.new()
+	face.width = 5.0
+	face.default_color = Color(0.6, 0.9, 1.0)
+	for i in 33:
+		face.add_point(Vector2.RIGHT.rotated(TAU * i / 32.0) * 22.0)
+	sprite.add_child(face)
+	var hands := Line2D.new()
+	hands.width = 5.0
+	hands.default_color = Color(0.85, 0.97, 1.0)
+	hands.points = PackedVector2Array([Vector2(0, -14), Vector2.ZERO, Vector2(10, 4)])
+	sprite.add_child(hands)
 
 
 func _on_body_entered(body: Node2D) -> void:
@@ -82,6 +100,9 @@ func _on_body_entered(body: Node2D) -> void:
 		Kind.SHIELD:
 			if body.has_method("add_shield"):
 				body.add_shield()
+			Sfx.play(GRENADE_SFX)
+		Kind.TIME_FREEZE:
+			TimeFreeze.start(get_tree(), amount)
 			Sfx.play(GRENADE_SFX)
 	get_tree().call_group("encounter_director", "fire_event", "pickup:%s" % name)
 	set_deferred("monitoring", false)

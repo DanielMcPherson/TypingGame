@@ -18,6 +18,9 @@ var transitions_enabled := true
 ## "complete" or "failed"; read by the results screen.
 var last_outcome := ""
 var _ending := false
+## The final level's checkpoint (GDD 9.6), taken by SelfDestruct when the player
+## engages it: {level, position, events, state, companion}. Empty when there is none.
+var checkpoint: Dictionary = {}
 
 
 func _ready() -> void:
@@ -26,6 +29,8 @@ func _ready() -> void:
 
 func start_level(index: int) -> void:
 	current_level = clampi(index, 0, LEVELS.size() - 1)
+	if not checkpoint.is_empty() and checkpoint.get("level", "") != LEVELS[current_level]:
+		checkpoint = {}
 	_ending = false
 	_go(LEVELS[current_level])
 
@@ -41,6 +46,13 @@ func note_level(path: String) -> void:
 ## Try Again, and the retry after a death: the player goes back in exactly as they
 ## came out of the airlock last time (GDD 9.3).
 func restart_level() -> void:
+	if not checkpoint.is_empty() and checkpoint.get("level", "") == LEVELS[current_level]:
+		# Back to the moment the self-destruct was engaged, not the level start.
+		GameState.companion = (checkpoint.get("companion", {}) as Dictionary).duplicate()
+		GameState.restore_from(checkpoint.get("state", {}))
+		_ending = false
+		_go(LEVELS[current_level])
+		return
 	GameState.companion = GameState.companion_at_level_start.duplicate()
 	GameState.restore_level_start()
 	start_level(current_level)
@@ -59,6 +71,7 @@ func next_level() -> void:
 ## carry between levels, so none of it may survive into the next game.
 func main_menu() -> void:
 	_ending = false
+	checkpoint = {}
 	GameState.new_game()
 	_go(MAIN_MENU)
 
@@ -69,6 +82,7 @@ func level_complete() -> void:
 		return
 	_ending = true
 	last_outcome = "complete"
+	checkpoint = {}
 	GameState.companion = _living_companion()
 	level_completed.emit()
 	_go(RESULTS)

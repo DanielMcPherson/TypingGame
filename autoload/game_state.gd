@@ -221,6 +221,26 @@ func restore_level_start() -> void:
 	weapons_seen = bool(_level_start["weapons_seen"])
 
 
+## Everything a checkpoint restores (GDD 9.6): the same set as a level start, plus
+## the score, so a retry from the checkpoint does not double-count the first half.
+func capture() -> Dictionary:
+	return {
+		"health": health, "grenades": grenades, "shield": shield,
+		"ammo": ammo.duplicate(), "weapon": weapon, "weapons_seen": weapons_seen,
+		"score": score,
+	}
+
+
+func restore_from(state: Dictionary) -> void:
+	health = float(state.get("health", health))
+	grenades = int(state.get("grenades", grenades))
+	shield = float(state.get("shield", shield))
+	ammo = (state.get("ammo", ammo) as Dictionary).duplicate()
+	weapon = int(state.get("weapon", weapon))
+	weapons_seen = bool(state.get("weapons_seen", weapons_seen))
+	score = int(state.get("score", score))
+
+
 ## Starting the game over from the main menu: nothing from the last run carries.
 func new_game() -> void:
 	score = 0

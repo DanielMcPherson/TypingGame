@@ -79,7 +79,7 @@ func _physics_process(delta: float) -> void:
 		if _hurt_cooldown == 0.0:
 			animated_sprite_2d.modulate = Color.WHITE
 	var direction := Vector2.ZERO
-	if _controls_enabled:
+	if _controls_enabled and not Word.is_frozen():  # time freeze holds the player too (GDD 7.8)
 		direction = Input.get_vector("move_left", "move_right", "move_up", "move_down").normalized()
 	var aim := _nearest_target()
 	if _weapon_tips.has(GameState.Weapon.RIFLE) and _weapon_tips[GameState.Weapon.RIFLE].visible:

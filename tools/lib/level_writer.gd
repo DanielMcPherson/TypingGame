@@ -8,6 +8,7 @@ const LevelFile := preload("res://tools/lib/level_file.gd")
 const ENTITY_CHARS := {
 	"player": "P", "exit": "E", "door": "D", "doorlock": "c",
 	"heart": "h", "grenade": "g", "autoaim": "a", "flamethrower": "f", "rifle": "r", "shield": "s", "trigger": "t", "npc": "n",
+	"freeze": "z",
 }
 
 
@@ -19,7 +20,7 @@ static func write(level, walls: Dictionary, bounds: Rect2i, header: PackedString
 		out.append("")
 
 	out.append("[meta]")
-	for key in ["name", "seed", "wall_margin", "void_is_solid", "camera_zoom", "start_health", "music", "alarm", "alarm_off", "catalog", "tileset", "props_catalog", "kits", "features"]:
+	for key in ["name", "seed", "wall_margin", "void_is_solid", "camera_zoom", "start_health", "music", "alarm", "alarm_off", "self_destruct", "countdown", "catalog", "tileset", "props_catalog", "kits", "features"]:
 		if key == "start_health" and is_equal_approx(float(level.meta.get(key, 100.0)), 100.0):
 			continue
 		if key in ["alarm", "alarm_off"] and not bool(level.meta.get("alarm", false)):

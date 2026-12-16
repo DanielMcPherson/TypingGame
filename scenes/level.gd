@@ -33,6 +33,13 @@ func _ready() -> void:
 	GameState.companion_at_level_start = GameState.companion.duplicate()
 	if not GameState.companion.is_empty():
 		call_deferred("_spawn_companion")
+	# The final level's countdown (GDD 9.6); it also restores the checkpoint on a retry.
+	if has_meta("self_destruct"):
+		var sd := SelfDestruct.new()
+		sd.name = "SelfDestruct"
+		sd.trigger = str(get_meta("self_destruct"))
+		sd.countdown = float(get_meta("countdown", 240.0))
+		add_child.call_deferred(sd)
 
 
 func _restore_shield(fraction: float) -> void:

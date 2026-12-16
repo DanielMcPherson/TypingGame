@@ -98,6 +98,21 @@ var _touching: Array[Node2D] = []
 ## wakes them, or they are hit). They look like any other word: the player never
 ## sees a word standing inactive; if it is in view, it is moving.
 var dormant := false
+## Sleeping words (GDD 5.7): dormant and drawn dim, and they do NOT wake on sight,
+## only when disturbed -- hit, touched, a shot landing or a word dying nearby, or an
+## awake word blundering into them. Disturbance spreads.
+var sleeping := false
+const SLEEP_TINT := Color(0.55, 0.6, 0.7, 0.55)
+## A word dying wakes sleepers this close; a letter landing, this close.
+const DISTURB_DEATH := 230.0
+const DISTURB_SHOT := 150.0
+## Time freeze (GDD 7.8): until this tick (msec) every word, letter and the player
+## stand still; typing still works.
+static var frozen_until := 0
+
+
+static func is_frozen() -> bool:
+	return Time.get_ticks_msec() < frozen_until
 ## Vent words start inside the wall, drawn beneath the wall tiles, and slide out into
 ## the room before they become solid and targetable.
 var emerging := false
@@ -347,6 +362,8 @@ func reserve_letter(shooter: Node, bullet: Node) -> void:
 func apply_hit(bullet: Node) -> void:
 	if dormant:
 		wake()
+	if bullet is Node2D:
+		Word.disturb(get_tree(), (bullet as Node2D).global_position, DISTURB_SHOT)
 	in_flight.erase(bullet)
 	if _dying or display.is_empty():
 		return
@@ -491,6 +508,7 @@ func die(killer: Node, exploded := false) -> void:
 	explode_timer.stop()
 	regrow_timer.stop()
 	destroyed.emit(self, killer)
+	Word.disturb(get_tree(), global_position, DISTURB_DEATH)
 	if not exploded:
 		_drop_loot()
 	var clip: Array = DEATH_SFX[randi() % DEATH_SFX.size()]
@@ -534,7 +552,25 @@ func set_dormant(value: bool) -> void:
 
 
 func wake() -> void:
+	if sleeping:
+		sleeping = false
+		var t := create_tween()
+		t.tween_property(label, "modulate", Color.WHITE, 0.2)
 	set_dormant(false)
+
+
+func sleep() -> void:
+	sleeping = true
+	set_dormant(true)
+	hurtbox.set_deferred("monitoring", true)  # a touch wakes it
+	label.modulate = SLEEP_TINT
+
+
+## Wake every sleeping word within `radius` of `pos`.
+static func disturb(tree: SceneTree, pos: Vector2, radius: float) -> void:
+	for w in tree.get_nodes_in_group("words"):
+		if is_instance_valid(w) and w.get("sleeping") and (w as Node2D).global_position.distance_to(pos) <= radius:
+			w.wake()
 
 
 ## Appear from a wall recess at `from` (a vent cell), sliding to `target` on the floor.
@@ -567,11 +603,14 @@ func _physics_process(delta: float) -> void:
 			_finish_emerge()
 		return
 	if dormant:
-		if is_on_screen():
+		if is_on_screen() and not sleeping:
 			wake()
 		else:
 			velocity = Vector2.ZERO
 			return
+	if Word.is_frozen():
+		velocity = Vector2.ZERO
+		return
 	if _grace_left > 0.0:
 		_grace_left -= delta
 	if claimed_by != null and not is_on_screen() and _grace_left <= 0.0:
@@ -592,6 +631,11 @@ func _physics_process(delta: float) -> void:
 	velocity = desired + _knockback
 	_knockback = _knockback.lerp(Vector2.ZERO, 1.0 - exp(-knockback_decay * delta))
 	move_and_slide()
+	# An awake word blundering into a sleeper wakes it.
+	for i in get_slide_collision_count():
+		var other := get_slide_collision(i).get_collider()
+		if other is Word and other.sleeping:
+			other.wake()
 	if desired.length() > 1.0 and get_real_velocity().length() < desired.length() * 0.2:
 		_stuck_time += delta
 		_wedged_total += delta
@@ -621,6 +665,8 @@ func _physics_process(delta: float) -> void:
 
 
 func _on_hurtbox_body_entered(body: Node2D) -> void:
+	if sleeping and (body.is_in_group("player") or body.is_in_group("npc")):
+		wake()
 	if (body.is_in_group("player") or body.is_in_group("npc")) and not _touching.has(body):
 		_touching.append(body)
 		if explode_timer.is_stopped() and kind != "miniboss" and kind != "boss":

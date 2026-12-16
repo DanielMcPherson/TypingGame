@@ -30,6 +30,8 @@ func fire(letter: String, direction: Vector2, fly_speed: float) -> void:
 func _physics_process(delta: float) -> void:
 	if _dying:
 		return
+	if Word.is_frozen():
+		return
 	_flown += delta
 	if _flown > lifetime:
 		die(null)

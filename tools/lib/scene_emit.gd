@@ -31,6 +31,10 @@ func build(level, walls: Dictionary, classified, catalog, tileset: TileSet, leve
 	if bool(level.meta.get("alarm", false)):
 		root.set_meta("alarm", true)
 		root.set_meta("alarm_off", str(level.meta.get("alarm_off", "panel:*")))
+	# Final level (GDD 9.6): the trigger that engages the self-destruct, and its clock.
+	if str(level.meta.get("self_destruct", "")) != "":
+		root.set_meta("self_destruct", str(level.meta.self_destruct))
+		root.set_meta("countdown", float(str(level.meta.get("countdown", "240"))))
 	root.set_script(load(LEVEL_SCRIPT))
 
 	var floors_layer := _layer("Floors", tileset, 0)
@@ -252,6 +256,10 @@ func build(level, walls: Dictionary, classified, catalog, tileset: TileSet, leve
 		for k in e.props:
 			if k == "code":
 				panel.set(k, e.props[k])
+			elif k == "locked" or k == "locked_until":
+				panel.set("locked_until", str(e.props[k]))
+			elif k == "mode":
+				panel.set("mode", str(e.props[k]))
 			elif k == "show_code_before_use":
 				panel.set(k, str(e.props[k]).to_lower() in ["true", "1", "yes"])
 		panels_node.add_child(panel)
@@ -259,8 +267,19 @@ func build(level, walls: Dictionary, classified, catalog, tileset: TileSet, leve
 		for d in door_nodes:
 			if best == null or d.position.distance_to(panel.position) < best.position.distance_to(panel.position):
 				best = d
+		# `door=Door3` links a console to a named door instead of the nearest.
+		if e.props.has("door"):
+			best = null
+			for d in door_nodes:
+				if String(d.name) == str(e.props["door"]):
+					best = d
+			if best == null:
+				warnings.append("panel %s: no door named %s" % [panel.name, e.props["door"]])
 		if best:
 			panel.set("door_path", NodePath("../../Doors/" + String(best.name)))
+			# A valve console's door stands open until the code shuts it.
+			if str(e.props.get("mode", "open")) == "close":
+				best.set("start_open", true)
 		else:
 			warnings.append("panel %s has no door to unlock" % panel.name)
 
@@ -274,7 +293,7 @@ func build(level, walls: Dictionary, classified, catalog, tileset: TileSet, leve
 			continue
 		if e.type == "exit" and airlocked_exits.has(e.cell):
 			continue
-		if e.type in ["heart", "grenade", "autoaim", "flamethrower", "rifle", "shield"]:
+		if e.type in ["heart", "grenade", "autoaim", "flamethrower", "rifle", "shield", "freeze"]:
 			var pk: Node2D = pickup_scene.instantiate()
 			pk.name = _pickup_name(e, room_nodes, pickup_counts)
 			match e.type:
@@ -296,6 +315,9 @@ func build(level, walls: Dictionary, classified, catalog, tileset: TileSet, leve
 				"shield":  # `s`: a shield bubble (refills an existing one)
 					pk.set("kind", 5)
 					pk.set("amount", 1.0)
+				"freeze":  # `z`: time freeze, `seconds=` on its entity line (GDD 7.8)
+					pk.set("kind", 6)
+					pk.set("amount", float(e.props.get("seconds", 5)))
 			pk.position = _center(e.cell)
 			pickups.add_child(pk)
 			continue
@@ -330,6 +352,10 @@ func build(level, walls: Dictionary, classified, catalog, tileset: TileSet, leve
 						v.set(k, float(e.props[k]))
 					"rescued":
 						v.set("rescued", str(e.props[k]).to_lower() in ["true", "1", "yes"])
+					"doomed":
+						v.set("doomed", str(e.props[k]).to_lower() in ["true", "1", "yes"])
+					"doom_after":
+						v.set("doom_after", float(e.props[k]))
 			npcs.add_child(v)
 
 	_own(root, root)
@@ -449,7 +475,7 @@ func _pickup_name(e: Dictionary, room_nodes: Dictionary, counts: Dictionary) -> 
 		if (room_nodes[name].rect as Rect2i).has_point(e.cell):
 			room_name = String(name)
 			break
-	var kind: String = "AutoAim" if e.type == "autoaim" else String(e.type).capitalize()
+	var kind: String = "AutoAim" if e.type == "autoaim" else ("TimeFreeze" if e.type == "freeze" else String(e.type).capitalize())
 	var key := "%s_%s" % [room_name, kind] if not room_name.is_empty() else kind
 	counts[key] = int(counts.get(key, 0)) + 1
 	return "%s%d" % [key, counts[key]]

@@ -145,7 +145,10 @@ func _build_steps() -> void:
 			for w in _brood():
 				_expect(w.group == "Core.1", "minion belongs to the boss's group")
 			_expect(_boss.original == "decay", "next word already chosen: '%s'" % _boss.original)
-			_expect(not _shooter.type_letter("d"), "a 'd' finds nothing to hit while the shield is up")
+			_shooter.type_letter("d")
+			_expect(_boss.claimed_by == null and _boss.in_flight.is_empty(), "a 'd' never goes to the shielded boss")
+			if _shooter.has_method("release_all"):
+				_shooter.release_all(0)
 			return true, 600)
 
 	_step("the shield holds while any minion lives", func():
