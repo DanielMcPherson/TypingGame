@@ -11,6 +11,8 @@ const LEVELS: Array[String] = [
 	"res://levels/tutorial.tscn",
 	"res://levels/level1.tscn",
 	"res://levels/level2.tscn",
+	# Drafts from docs/LEVEL_PLAN.md (claude/levels-and-boss); the gaps are levels not built yet.
+	"res://levels/level12.tscn",
 ]
 
 var current_level := 0

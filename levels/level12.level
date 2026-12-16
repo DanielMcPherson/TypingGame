@@ -1,0 +1,92 @@
+# Level 12 (The Core): the end of the game, inside the organic ship. Draft built from
+# docs/LEVEL_PLAN.md "12. The core"; GDD 5.9 (final boss) and 9.6 (self-destruct).
+# Approach: a gullet where the words left in the way spell STOP NO DO NOT, read from left
+# to right as the player walks into them -> Core: the boss sits between the player and the
+# Detonator console, which stays locked while it lives. Two words and it breaks off and
+# runs for the membrane in the far corner (fled(Core.1)); the console unlocks. Opening the
+# console arms the ship (self_destruct, 4:00 that never pauses; the checkpoint is taken
+# here) and opens the shaft door; the first brood pours out of the walls -> Escape: the
+# shaft and the long run, streams the whole way, hearts and a grenade to spend -> Shuttle
+# Bay: the boss is back between the player and the shuttle airlock, smaller, three more
+# words; its last word is the last thing typed in the game -> airlock, shuttle, credits.
+# There is no later any more: the pickups are generous because they should all be used.
+
+[meta]
+name = Level12
+seed = 20261216
+wall_margin = 16
+void_is_solid = true
+camera_zoom = 1.0
+music = 2
+catalog = res://tiles/catalogs/organic_01.json
+tileset = res://tiles/organic_01_tileset.tres
+self_destruct = opened(Detonator)
+countdown = 240
+
+[rooms]
+K = Core sign="DECK 00"
+L = ShuttleBay
+Approach = 2 8 28 3 camera=follow nofill
+EscapeShaft = 54 18 3 11 camera=follow nofill
+EscapeRun = 54 29 40 5 camera=follow nofill
+
+[grid]
+# . floor   P player  E exit  D door  c computer  h heart  g grenade  a auto-aim ammo  f flamethrower ammo  r rifle ammo  s shield  z time freeze  t trigger  n NPC crewmate
+# 1-9 spawn group  H/V/G hazard/vent/grate floor  v vent in a wall (words come out below)  A.. room corners
+# Everything that is not floor is wall; the # outline is only a drawing aid.
+
+
+                              K#############################
+                              #.s.................r......9.#
+                              #...2........................#
+                              #............................#
+                              #............................#
+ ##############################............................#
+ #......h..................................................#
+ #..P.......1...1...1...1...................1..............#
+ #.........................................................#
+ ##############################............................#
+                              #.....................2......#
+                              #.....2......................#
+                              #............................#
+                              #.g.......h.....a..........c.#
+                              ########################...##K
+                                                     #DDD#
+                                                     #...#
+                                                     #...#
+                                                     #...#
+                                                     #...#
+                                                     #.1.#
+                                                     #...#
+                                                     #...#                                    L#############################
+                                                     #...#                                    #............................#
+                                                     #...#                                    #...h...................s....#
+                                                     #...#                                    #............................#
+                                                     #...######################################............................#
+                                                     #........1...............1.........h..................................##################
+                                                     #.....................................................................D...D............#
+                                                     #......h.....2.......g.......2.......1.....................1..........D.E.D............#
+                                                     #.....................................................................D...D............#
+                                                     #................1...............1....................................##################
+                                                     ##########################################............................#
+                                                                                              #............................#
+                                                                                              #...g........................#
+                                                                                              #............................#
+                                                                                              #############################L
+[end]
+
+[entities]
+Doorlock name=Detonator locked=fled(Core.1)
+
+[spawns]
+Approach.1 = grunt speed=slow staged=true phrase=stop_no_do_not trigger=start
+Core.1 = boss cycles=5 flee_after=2 flee=9 say=hunger/unmade/everything/remember/silence staged=true trigger=enter
+# The flee markers (group 9) only say where it runs; nothing spawns there.
+Core.9 = grunt trigger=never
+Core.2 = fast_short speed=fast count=3 trigger=self_destruct
+EscapeShaft.1 = fast_short speed=slow staged=true trigger=enter
+ShuttleBay.1 = boss cycles=5 start=2 say=hunger/unmade/everything/remember/silence staged=true trigger=enter
+
+[streams]
+EscapeRun.1 = fast_short every=2.5 max=4 jitter=0.5 speed=mixed
+EscapeRun.2 = grunt every=4 max=2 jitter=0.4 length=medium
