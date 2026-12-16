@@ -107,6 +107,8 @@ func _process(delta: float) -> void:
 			continue
 		if st.total > 0 and spawned.get(st.key, 0) >= st.total:
 			continue
+		if not st.stop.is_empty() and fired_events.has(st.stop):
+			continue
 		st.clock += delta
 		if st.clock < st.every:
 			continue
@@ -168,6 +170,8 @@ func _make_stream(room: Node, raw: Dictionary) -> Dictionary:
 		"total": int(str(options.get("total", "0"))),
 		# Ragged packs (GDD 5.8): each gap is `every` give or take this fraction.
 		"jitter": clampf(str(options.get("jitter", "0")).to_float(), 0.0, 0.95),
+		# A stream can be turned off for good (`stop=opened(Valve)`, GDD 9.4's valve).
+		"stop": event_for(str(options.get("stop")), room.name) if options.has("stop") else "",
 		"clock": 0.0,
 	}
 
