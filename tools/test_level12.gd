@@ -8,6 +8,9 @@ extends SceneTree
 ## (No compile-time references to game classes; see test_shooting.gd.)
 
 const CELL := 64.0
+## The level opens on a copy of the previous level's last room, which moved the draft
+## right by this many cells (tools/py/opening.py).
+const SHIFT := Vector2(66, 0)
 const PATH := "res://levels/level12.tscn"
 
 var _scene: Node
@@ -70,7 +73,7 @@ func _words_in(key: String) -> Array:
 
 
 func _cell(x: int, y: int) -> Vector2:
-	return Vector2(x + 0.5, y + 0.5) * CELL
+	return (Vector2(x + 0.5, y + 0.5) + SHIFT) * CELL
 
 
 func _move_player(pos: Vector2) -> void:

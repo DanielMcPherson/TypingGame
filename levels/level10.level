@@ -1,0 +1,139 @@
+# Level 10 (The Long Hallway): draft from docs/LEVEL_PLAN.md "10. The Long Hallway". 15-20 minutes.
+# Opens on a copy of Level 9's Concourse and airlock, both doors shut above the player.
+# Down to the Split. The obvious way is right, along a lit passage, to the Loot Room: five
+# hearts, 40 auto-aim shots, three grenades. Taking any of it (looted(Loot)) starts streams
+# ahead, out of the Loot Room's far wall, and behind, in the passage back to the Split.
+# The quiet way is down from the Split: the First Hallway, 60 wide, with nooks and crates,
+# words streaming from the far end the whole way, a heart and ammo along it. Then the Second
+# Hallway, upward: survivors follow from below and new words come from above. At the top,
+# the Gate: three mini bosses in front of a console with a long code. Then the airlock
+# (meant as the organic gate; per-room tilesets are TODO 2).
+# Remember: I could have spent it all in the loot room.
+
+[meta]
+name = Level10
+seed = 20261010
+wall_margin = 16
+void_is_solid = true
+camera_zoom = 1.0
+music = 2
+catalog = res://tiles/catalogs/alien_01.json
+tileset = res://tiles/alien_01_tileset.tres
+
+[rooms]
+B = Split sign="AREA 10"
+C = Loot
+F = FirstHallway camera=lockv
+I = SecondHallway camera=lockh
+J = Gate
+EntryDuct = 22 31 3 4 camera=follow nofill
+Passage = 32 39 21 3 camera=follow nofill
+QuietDuct = 22 46 3 9 camera=follow nofill
+Link = 76 60 2 3 camera=follow nofill
+GateDuct = 84 19 3 3 camera=follow nofill
+A = Concourse camera=lockh
+
+[grid]
+# . floor   P player  E exit  D door  c computer  h heart  g grenade  a auto-aim ammo  f flamethrower ammo  r rifle ammo  s shield  z time freeze  t trigger  n NPC crewmate
+# 1-9 spawn group  H/V/G hazard/vent/grate floor  v vent in a wall (words come out below)  A.. room corners
+# Everything that is not floor is wall; the # outline is only a drawing aid.
+  A#############################
+  #............................#
+  #............................#
+  #............................#
+  #............................#                                        J#############################
+  #............................#                                        #..............c.............#
+  #............................#                                        #............................#
+  #............................#                                        #............................#
+  #............................#                                        #............................#
+  #............................#                                        #.............1..............##################
+  #............................#                                        #............................D...D............#
+  #............................#                                        #......1..............1......D.E.D............#
+  #............................#                                        #............................D...D............#
+  #............................#                                        #............................##################
+  #............................#                                        #............................#
+  #............................#                                        #............................#
+  #............................#                                        #............................#
+  #............................#                                        #............................#
+  #............................#                                        ############...##############J
+  #............................#                                                   #...#
+  #............................#                                                   #...#
+  #............................#                                                   #...#
+  #............................#                                              I#####...########
+  ####################DDD######A                                              #.......2.......#
+                     #...#                                                    #...2.......2...#
+                     #...#                                                    #...............#
+                     #...#                                                    #...............#
+                     #DDD#                                                    #...............#
+                     #.P.#                                                    #...............#
+                     #...#                                                    #...............#
+                     #...#                                                    #...............#
+                     #...#                                                    #...............#
+                     #...#                                                    #...............#
+                     #...#                                                    #...............#
+                     #...#                                                    #...............#
+              B#######...#######                     C#############           #...............#
+              #................#                     #.........1..#           #...............#
+              #................#                     #..h..h.g....#           #...............#
+              #................#######################............#           #...............#
+              #...................................................#           #...............#
+              #...................1.1....................h.a.g....#           #...........1...#
+              #...................................................#           #...............#
+              #................#######################............#           #.h.............#
+              #................#                     #..h.h..g....#           #...............#
+              #................#                     #.........1..#           #...............#
+              ########...######B                     #############C           #...............#
+                     #...#                                                    #...............#
+                     #...#                                                    #...............#
+                     #...#                                                    #...............#
+                     #...#                                                    #...............#
+                     #...#                                                    #....1..........#
+                     #...#                                                    #...............#
+                     #...#       #####           #####         #####          #...............#
+                     #...#       #...#           #...#         #...#          #...............#
+                     #...#       #...#           #...#         #...#          #...............#
+              F#######...#########...#############...###########...#########  #...............#
+              #...................................2........................#  #...............#
+              #.........................................1...............2..#  #...............#
+              #...............1...................................a........#  #...............#
+              #............................................................####...............#
+              #..............................h................................................#
+              #...............................................................................#
+              #...........................1...................................................#
+              #.........................................................2..####...............#
+              #.......................2....................................#  ################I
+              ##############...#############...###########...##############F
+                           #...#           #...#         #...#
+                           #####           #####         #####
+[end]
+
+[entities]
+Doorlock name=Gate code_length=long
+Autoaim1 shots=40
+Autoaim2 shots=30
+
+[props]
+Split: rack 0 0 h=3
+Loot: arms_row 0 0
+FirstHallway: crate_block 6 0
+FirstHallway: crate_row 12 8 w=3
+FirstHallway: crate_block 26 0
+FirstHallway: crate_row 34 8 w=4
+FirstHallway: crate_block 46 7
+FirstHallway: barrels 54 0
+SecondHallway: crate_block 0 10
+SecondHallway: crate_block 13 24
+Gate: rack 0 0 h=3
+Gate: rack 27 0 h=3
+
+[spawns]
+FirstHallway.1 = grunt length=medium staged=true trigger=enter
+SecondHallway.1 = grunt staged=true trigger=enter
+Gate.1 = miniboss staged=true trigger=enter
+
+[streams]
+# The loot room's trap: ahead and behind, once anything in it has been taken.
+Loot.1 = fast_short every=1.2 max=6 jitter=0.4 start=looted(Loot)
+Passage.1 = grunt every=1.6 max=5 jitter=0.4 start=looted(Loot)
+FirstHallway.2 = grunt every=2 max=7 jitter=0.4
+SecondHallway.2 = grunt every=2.2 max=6 jitter=0.4

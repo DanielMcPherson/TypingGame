@@ -4,6 +4,9 @@ extends SceneTree
 ## holds two hearts; Isolation's mini boss waits for the player.
 ## godot --headless --path . --script res://tools/test_level3.gd
 const CELL := 64.0
+## The level opens on a copy of the previous level's last room, which moved the draft
+## right by this many cells (tools/py/opening.py).
+const SHIFT := Vector2(26, 0)
 
 var _scene: Node
 var _player: Node2D

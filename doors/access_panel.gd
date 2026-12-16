@@ -23,8 +23,11 @@ const PULSE_COLORS := [Color.WHITE, Color(0.75, 1.0, 0.75), Color(0.8, 0.85, 1.0
 
 ## Door this panel unlocks (set by the level builder).
 @export var door_path: NodePath
-## Fixed code; empty picks a medium word from the word list.
+## Fixed code; empty picks a word from the word list, of `code_length`.
 @export var code := ""
+## "medium" (the default) or "long": a long code makes the player buy room to type it
+## (the Pump Hall and the Long Hallway consoles, GDD 9.2).
+@export var code_length := "medium"
 @export var reset_delay := 0.9
 ## Show the code on the console screen before the player steps up. The screen text
 ## is small, so it only becomes readable up close, as in the prototype; set false to
@@ -71,7 +74,8 @@ func _ready() -> void:
 	if code.is_empty():
 		var rng := RandomNumberGenerator.new()
 		rng.randomize()
-		code = WordList.pick(WordList.Bucket.MEDIUM, "", rng)
+		var bucket := WordList.Bucket.LONG if code_length == "long" else WordList.Bucket.MEDIUM
+		code = WordList.pick(bucket, "", rng)
 	_door = get_node_or_null(door_path)
 	area.body_entered.connect(_on_body_entered)
 	area.body_exited.connect(_on_body_exited)

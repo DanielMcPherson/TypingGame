@@ -5,6 +5,9 @@ extends SceneTree
 ## godot --headless --path . --script res://tools/test_level9.gd
 
 const CELL := 64.0
+## The level opens on a copy of the previous level's last room, which moved the draft
+## right by this many cells (tools/py/opening.py).
+const SHIFT := Vector2(40, 0)
 
 var _scene: Node
 var _player: Node2D
@@ -83,7 +86,7 @@ func _physics_process(_delta: float) -> bool:
 
 func _build_steps() -> void:
 	_step("the Shaft: words fall in their columns, ignore the player and leave at the bottom", func():
-			_move_player(Vector2(28.5, 21.5) * CELL),
+			_move_player((Vector2(28.5, 21.5) + SHIFT) * CELL),
 		func():
 			for w in _in("Shaft.1"):
 				if not _seen.has(w):
@@ -102,7 +105,7 @@ func _build_steps() -> void:
 			for w in _words():
 				w.queue_free()
 			_seen.clear()
-			_move_player(Vector2(71.5, 45.5) * CELL),
+			_move_player((Vector2(71.5, 45.5) + SHIFT) * CELL),
 		func():
 			if _frames < 360:
 				return false

@@ -1,0 +1,105 @@
+# Level 6 (Service Ducts): draft from docs/LEVEL_PLAN.md "6. Breathing room". Short.
+# Opens on a copy of Level 5's Control and airlock, both doors shut behind the player.
+# Duct -> Junction Box (one blocker, alone, so the player can watch it slide around them into
+# their path) -> Duct down -> Fan Room (a blocker with two slow chasers) -> Duct, with a side
+# duct up to the Locker (flamethrower fuel and rifle ammo: the companion level ends with a
+# stockpile) -> a time freeze lying in the duct -> Relay Room (eight staged words: the freeze
+# shows what it buys) -> Duct -> Hatch (console, two words) -> airlock.
+# At most a dozen words on screen at once, often three.
+# Remember: that word wasn't trying to hit me. It was trying to be in my way.
+
+[meta]
+name = Level6
+seed = 20260606
+wall_margin = 16
+void_is_solid = true
+camera_zoom = 1.0
+music = 1
+catalog = res://tiles/catalogs/scifi_01.json
+tileset = res://tiles/scifi_01_tileset.tres
+
+[rooms]
+B = JunctionBox sign="DECK 06"
+C = FanRoom
+F = Locker
+I = Relay sign="AREA 06"
+J = Hatch
+Duct1 = 30 15 10 3 camera=follow nofill
+Duct2 = 45 21 3 8 camera=follow nofill
+Duct3 = 52 33 24 3 camera=follow nofill
+LockerDuct = 58 22 3 11 camera=follow nofill
+Duct4 = 98 33 10 3 camera=follow nofill
+A = Control 
+
+[grid]
+# . floor   P player  E exit  D door  c computer  h heart  g grenade  a auto-aim ammo  f flamethrower ammo  r rifle ammo  s shield  z time freeze  t trigger  n NPC crewmate
+# 1-9 spawn group  H/V/G hazard/vent/grate floor  v vent in a wall (words come out below)  A.. room corners
+# Everything that is not floor is wall; the # outline is only a drawing aid.
+
+
+
+
+
+
+
+
+
+
+ A#####################                 B#############
+ #....................#                 #............#
+ #....................#                 #............#
+ #....................#                 #............#F###########
+ #....................###################............##..........#
+ #....................D...D......................1...##..f....r..#
+ #....................D...DP.........................##..........#
+ #....................D...D..........................##..........#
+ #....................###################............##..........#
+ #....................#                 #............##..........#
+ #....................#                 #####...#####B#..........#
+ #....................#                     #...#     ####...####F
+ #####################A                     #...#        #...#
+                                            #...#        #...#
+                                            #...#        #...#
+                                            #...#        #...#
+                                            #...#        #...#
+                                            #...#        #...#              I#####################
+                                            #...#        #...#              #....................#
+                                      C######...####     #...#              #.....1..........1...#          J#############
+                                      #............#     #...#              #...........1........#          #............#
+                                      #............#     #...#              #....................#          #.....1....c.#
+                                      #............#######...################....................############............##################
+                                      #..................................................................................D...D............#
+                                      #.....1..........................z..............1.....1............................D.E.D............#
+                                      #..................................................................................D...D............#
+                                      #............##########################....................############............##################
+                                      #..2......2..#                        #....................#          #.......1....#
+                                      #............#                        #..........1.........#          #............#
+                                      #############C                        #....1...........1...#          #############J
+                                                                            #....................#
+                                                                            #####################I
+[end]
+
+[entities]
+Doorlock name=Airlock
+
+[props]
+# The opening copy of the last level's last room, furnished as it was left.
+Control: workstation_{p} 2 0 w=4
+Control: cabinet_row 12 10 w=4
+JunctionBox: rack 0 0 h=3
+JunctionBox: cabinet_row 8 8 w=3
+FanRoom: generator_blue 0 0
+FanRoom: barrels 10 0
+Locker: cabinet_row 0 0 w=3
+Locker: arms_row 7 6
+Relay: workstation_{p} 2 0 w=4
+Relay: rack 19 0 h=3
+Relay: workstation_{p} 12 12 w=4
+Hatch: crate_row 0 8 w=3
+
+[spawns]
+JunctionBox.1 = blocker staged=true trigger=enter
+FanRoom.1 = blocker staged=true trigger=enter
+FanRoom.2 = grunt length=medium speed=slow staged=true trigger=enter
+Relay.1 = grunt length=medium staged=true trigger=enter
+Hatch.1 = grunt staged=true trigger=enter

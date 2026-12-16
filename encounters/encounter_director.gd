@@ -85,6 +85,9 @@ func fire_event(event: String) -> void:
 		return
 	fired_events[event] = true
 	event_fired.emit(event)
+	# Pickups are named Room_TypeN: taking any of a room's pickups also raises looted:Room.
+	if event.begins_with("pickup:") and event.contains("_"):
+		fire_event.call_deferred("looted:" + event.substr(7).get_slice("_", 0))
 	for rule in rules:
 		if not rule.fired and rule.event == event:
 			rule.fired = true
@@ -108,6 +111,8 @@ func _process(delta: float) -> void:
 		if st.total > 0 and spawned.get(st.key, 0) >= st.total:
 			continue
 		if not st.stop.is_empty() and fired_events.has(st.stop):
+			continue
+		if not st.start.is_empty() and not fired_events.has(st.start):
 			continue
 		st.clock += delta
 		if st.clock < st.every:
@@ -172,6 +177,8 @@ func _make_stream(room: Node, raw: Dictionary) -> Dictionary:
 		"jitter": clampf(str(options.get("jitter", "0")).to_float(), 0.0, 0.95),
 		# A stream can be turned off for good (`stop=opened(Valve)`, GDD 9.4's valve).
 		"stop": event_for(str(options.get("stop")), room.name) if options.has("stop") else "",
+		# ...and held back until an event (`start=looted(LootRoom)`, the Long Hallway's trap).
+		"start": event_for(str(options.get("start")), room.name) if options.has("start") else "",
 		"clock": 0.0,
 	}
 
@@ -204,7 +211,7 @@ static func event_for(trigger: String, room_name: String) -> String:
 		return t
 	if t == "enter" or t == "exit":
 		return "%s:%s" % [t, room_name]
-	var m := RegEx.create_from_string("^(hit|cleared|pickup|panel|opened|enter|exit|died|rescued|fled)\\((.+)\\)$").search(t)
+	var m := RegEx.create_from_string("^(hit|cleared|pickup|panel|opened|enter|exit|died|rescued|fled|looted)\\((.+)\\)$").search(t)
 	if m:
 		return "%s:%s" % [m.get_string(1), m.get_string(2).strip_edges()]
 	if t.contains(".t"):

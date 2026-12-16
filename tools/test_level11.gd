@@ -5,6 +5,9 @@ extends SceneTree
 ## godot --headless --path . --script res://tools/test_level11.gd
 
 const CELL := 64.0
+## The level opens on a copy of the previous level's last room, which moved the draft
+## right by this many cells (tools/py/opening.py).
+const SHIFT := Vector2(38, 0)
 
 var _scene: Node
 var _player: Node2D
@@ -95,11 +98,11 @@ func _build_steps() -> void:
 			_start_pos[_hive(9)[0]] = _hive(9)[0].global_position
 		return true, 30)
 
-	_step("the station's message shows in the Comms Node", func(): _move_player(Vector2(63.5, 11.5) * CELL),
+	_step("the station's message shows in the Comms Node", func(): _move_player((Vector2(63.5, 11.5) + SHIFT) * CELL),
 		func(): return _events.has("enter:Comms"), 60)
 
 	_step("entering the Hive sends one word patrolling the gap; the sleepers stay put", func():
-			_move_player(Vector2(78.5, 11.5) * CELL),
+			_move_player((Vector2(78.5, 11.5) + SHIFT) * CELL),
 		func():
 			if _frames < 180:
 				return false

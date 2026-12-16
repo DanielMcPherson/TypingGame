@@ -254,8 +254,8 @@ func build(level, walls: Dictionary, classified, catalog, tileset: TileSet, leve
 		panel.name = String(e.name).validate_node_name()
 		panel.position = _center(e.cell)
 		for k in e.props:
-			if k == "code":
-				panel.set(k, e.props[k])
+			if k == "code" or k == "code_length":
+				panel.set(k, str(e.props[k]))
 			elif k == "locked" or k == "locked_until":
 				panel.set("locked_until", str(e.props[k]))
 			elif k == "mode":

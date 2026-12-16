@@ -6,6 +6,9 @@ extends SceneTree
 ## godot --headless --path . --script res://tools/test_level4.gd
 
 const CELL := 64.0
+## The level opens on a copy of the previous level's last room, which moved the draft
+## right by this many cells (tools/py/opening.py).
+const SHIFT := Vector2(40, 0)
 
 var _scene: Node
 var _player: Node2D
@@ -101,16 +104,16 @@ func _build_steps() -> void:
 	_step("reaching him rescues him", func():
 			for w in _in("Quarantine.1"):
 				w.die(null)
-			_move_player(Vector2(37.5, 33.5) * CELL),
+			_move_player((Vector2(37.5, 33.5) + SHIFT) * CELL),
 		func(): return npc.call().rescued, 120)
 
 	_step("Valve Hall: words pour through the open bulkhead", func():
 			for w in _words():
 				if not String(w.group).begins_with("Laundry"):
 					w.queue_free()
-			_move_player(Vector2(126.5, 33.5) * CELL),
+			_move_player((Vector2(126.5, 33.5) + SHIFT) * CELL),
 		func():
-			_expect(_scene.get_node("Doors/Door4").is_open, "the bulkhead stands open")
+			_expect(_scene.get_node("Doors/Door6").is_open, "the bulkhead stands open")
 			return _in("ValveHall.2").size() >= 3, 600)
 
 	_step("the Valve console shuts the bulkhead and the flood stops", func():
@@ -120,7 +123,7 @@ func _build_steps() -> void:
 		func():
 			if _frames < 60:
 				return false
-			_expect(not _scene.get_node("Doors/Door4").is_open, "the bulkhead is shut")
+			_expect(not _scene.get_node("Doors/Door6").is_open, "the bulkhead is shut")
 			for w in _in("ValveHall.2"):
 				w.die(null)
 			_flood_count = _director.spawned.get("ValveHall.2", 0)
@@ -140,12 +143,12 @@ func _build_steps() -> void:
 
 	_step("Laundry: the rifle by the stair, two guards holding at the far end", func():
 			_expect(_scene.get_node("Pickups").get_children().any(func(p): return String(p.name).contains("Rifle")), "rifle ammo in the Laundry")
-			_move_player(Vector2(111.5, 15.0) * CELL),
+			_move_player((Vector2(111.5, 15.0) + SHIFT) * CELL),
 		func():
 			if _frames < 240:
 				return false
 			var gs := _in("Laundry.1")
 			_expect(gs.size() == 2, "two guards (%d)" % gs.size())
 			for w in gs:
-				_expect(w.global_position.x < 100 * CELL, "guard %s holds its ground at the far end" % w.original)
+				_expect(w.global_position.x < (100 + SHIFT.x) * CELL, "guard %s holds its ground at the far end" % w.original)
 			return true, 300)
