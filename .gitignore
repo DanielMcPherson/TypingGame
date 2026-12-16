@@ -9,3 +9,7 @@
 *~
 .DS_Store
 __pycache__/
+
+# Licensed Ovani audio and its Godot player stay out of this public repo (see autoload/music.gd)
+/music/
+/OvaniPlugin/

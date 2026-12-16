@@ -101,7 +101,13 @@ func _build_roll() -> void:
 	var heading_font := load("res://assets/fonts/kenney_future.ttf")
 	var line_font := load("res://assets/fonts/chakra_petch_medium.ttf")
 	var y := 0.0
-	for block in ROLL:
+	var roll := ROLL.duplicate(true)
+	if Music.layered():
+		# Ovani's layered placeholder songs are playing, not the prototype's tracks.
+		for block in roll:
+			if block[0] == "MUSIC":
+				block[1] = ["Music by Ovani Sound (ovanisound.com)"]
+	for block in roll:
 		# Built bottom-up, so a block's lines go in last first and its heading goes on top.
 		var lines: Array = block[1].duplicate()
 		lines.reverse()
