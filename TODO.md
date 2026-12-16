@@ -60,7 +60,7 @@ named. Reorder freely; keep this file the single list.
     `ui/Credits.tscn` (shuttle in open space; calm roll; the names attack, `godot` and
     `dithart` as mini bosses; endless until death, then THE END with the final score),
     also on the main menu; `ui/Licences.tscn` shows Godot's licence, SCOWL's notice and the
-    fonts' OFL. The shuttle is drawn by `tools/py`-style code (no outside art). (GDD 9.4)
+    fonts' OFL. The shuttle sprite is drawn by `tools/py/draw_shuttle.py` (no outside art). (GDD 9.4)
 18. Music: dynamic music is in (`autoload/music.gd`: Ovani layered songs through Ovani's
     player, intensity from the words on screen). The Ovani player and songs are kept out
     of this public repo; without them the prototype tracks play. Still to do: choose the
