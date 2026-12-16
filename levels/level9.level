@@ -1,0 +1,107 @@
+# Level 9 (Transit): draft from docs/LEVEL_PLAN.md "9. Word traffic"; GDD 5.8.
+# Platform -> The Shaft -> Junction -> The Concourse -> airlock.
+# The Shaft is tall (the camera follows vertically): five columns of words fall from the
+# top the whole time the player is inside, ignoring them on the way down. The player
+# crosses left to right near the bottom and has to shoot gaps open high up before the
+# words arrive. A time freeze waits at the entrance for anyone who wants to stop and look.
+# The Junction's three words are ordinary chasers; they follow the player down into
+# The Concourse, where four lanes of words cross the room in alternating directions,
+# and barge through them. A crossing word that is hit and not killed turns and chases
+# (the provoke rule), so poking at traffic is dangerous.
+# Remember: they're going somewhere, and it isn't toward me.
+
+[meta]
+name = Level9
+seed = 20260909
+wall_margin = 16
+void_is_solid = true
+camera_zoom = 1.0
+music = 2
+catalog = res://tiles/catalogs/alien_01.json
+tileset = res://tiles/alien_01_tileset.tres
+
+[rooms]
+A = Platform
+B = Shaft camera=lockh
+C = Concourse camera=lockh
+Link = 20 18 6 3 camera=follow nofill
+Junction = 56 18 16 3 camera=follow nofill
+JunctionDown = 69 21 3 3 camera=follow nofill
+
+[grid]
+# . floor   P player  E exit  D door  c computer  h heart  g grenade  a auto-aim ammo  f flamethrower ammo  r rifle ammo  s shield  z time freeze  t trigger  n NPC crewmate
+# 1-9 spawn group  H/V/G hazard/vent/grate floor  v vent in a wall (words come out below)  A.. room corners
+# Everything that is not floor is wall; the # outline is only a drawing aid.
+                          B#############################
+                          #...1....1....1....1....1....#
+                          #............................#
+                          #............................#
+                          #............................#
+                          #............................#
+                          #............................#
+                          #............................#
+                          #............................#
+                          #............................#
+                          #............................#
+                          #............................#
+                          #............................#
+                          #............................#
+ A###################     #............................#
+ #..................#     #............................#
+ #...............h..#     #.........................h..#
+ #..................#######............................##################
+ #...............................................................1......#
+ #..P........................................................1..........#
+ #.................................................................1....#
+ #..................#######............................##############...#
+ #..................#     #..z.........................#            #...#
+ #..................#     #............................#            #...#
+ ###################A     #..............a.............# C###########...###############
+                          #############################B #............................#
+                                                         #.........................g..#
+                                                         #............................#
+                                                         #............................#
+                                                         #...1........................#
+                                                         #............................#
+                                                         #............................#
+                                                         #............................#
+                                                         #........................2...#
+                                                         #............................#
+                                                         #............................#
+                                                         #............................#
+                                                         #...1........................#
+                                                         #............................#
+                                                         #............................#
+                                                         #............................#
+                                                         #........................2...#
+                                                         #............................#
+                                                         #............................#
+                                                         #............................#
+                                                         #..h.........................#
+                                                         #............................#
+                                                         ####################DDD######C
+                                                                            #...#
+                                                                            #.E.#
+                                                                            #...#
+                                                                            #DDD#
+                                                                            #...#
+                                                                            #...#
+                                                                            #...#
+                                                                            #...#
+                                                                            #...#
+                                                                            #...#
+                                                                            #...#
+                                                                            #...#
+                                                                            #...#
+                                                                            #...#
+                                                                            #####
+
+[end]
+
+[spawns]
+Junction.1 = grunt length=medium staged=true trigger=enter
+
+[streams]
+Shaft.1 = faller speed=fast every=0.8 max=8 jitter=0.4
+Concourse.1 = crosser dir=right every=1.6 max=6 jitter=0.4
+Concourse.2 = crosser dir=left every=1.6 max=6 jitter=0.4
