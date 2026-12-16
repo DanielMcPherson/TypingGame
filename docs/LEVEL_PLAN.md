@@ -3,8 +3,13 @@
 A concrete proposal for the twelve levels in GDD 9.5, written against the level
 progression notes. Each level gets a tileset, a room sequence, the one thing the
 player should remember, what is introduced, and what it needs from the code.
-Everything here is a suggestion to argue with; the `.level` drafts under
-`levels/drafts/` are one way to build each, cheap to throw away.
+Everything here is a suggestion to argue with. Five levels are drafted on the
+`claude/levels-and-boss` branch, one way to build each and cheap to throw away:
+`levels/level3`, `level4`, `level9`, `level11` and `level12` (`.level` and built
+`.tscn`), each with a headless test `tools/test_levelN.gd`. They are in
+`GameFlow.LEVELS` in order so the run can be played through; the missing levels
+(5-8, 10) are simply skipped for now. None of the drafts opens on a copy of the
+previous level's last room yet (TODO 3), and their furniture is a first pass.
 
 ## Where things are introduced
 
@@ -210,12 +215,15 @@ Remember: *there is no later any more. Spend everything.*
 
 ## What the code needs, in order of the levels
 
-| Needed by | Mechanic | State on this branch |
+All of these are on the `claude/levels-and-boss` branch, each with a headless test.
+
+| Needed by | Mechanic | Where |
 |---|---|---|
-| 1 | dying crewmate (NPC with `doomed=true`) | to do |
-| 4 | valve console (`console mode=close`) | to do |
-| 6 | blocker words, time freeze | see the branch log |
-| 8 | phrases (a spawn line that spells a phrase across its markers) | see the branch log |
-| 9 | crossing and falling words, provoke rule | see the branch log |
-| 11 | sleeping words, station message | see the branch log |
-| 12 | final boss, self-destruct timer and checkpoint | see the branch log |
+| 1 | dying crewmate (`Npc1 doomed=true doom_after=2.5`) | `npcs/npc.gd`; not placed in Level 1, which is yours |
+| 3 | a pickup that springs a pack (`trigger=pickup(Room_Flamethrower1)`) | existing; Level 3 draft |
+| 4 | valve console (`Doorlock2 name=Valve mode=close`), a stream that stops (`stop=opened(Valve)`) | `doors/access_panel.gd`, `encounters/encounter_director.gd`; Level 4 draft |
+| 6 | blocker words (`blocker`), time freeze pickup (`z`) | `words/movers/blocker_mover.gd`, `fx/time_freeze.gd`; `tools/test_mechanics.gd` |
+| 8 | phrases (`phrase=go_back` across a group's markers) | encounter director; Level 12 draft opens on one |
+| 9 | falling and crossing words (`faller`, `crosser`), ragged packs (`jitter=`), provoke rule | `words/movers/cross_mover.gd`; Level 9 draft |
+| 11 | sleeping words (`sleeping=true`), station message (a `[prompts]` pair for now) | `words/word.gd`; Level 11 draft |
+| 12 | final boss (`boss`), console locked until it flees (`locked=fled(Core.1)`), self-destruct timer and checkpoint (`self_destruct=` / `countdown=` in `[meta]`) | `words/boss_brain.gd`, `words/alien_script.gd`, `fx/self_destruct.gd`; Level 12 draft, `tools/test_boss.gd` |

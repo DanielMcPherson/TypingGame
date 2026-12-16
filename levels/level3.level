@@ -1,0 +1,94 @@
+# Level 3 (Triage): draft from docs/LEVEL_PLAN.md "3. Medbay and labs".
+# Triage (staged words lying among the beds) -> Ward corridor -> Pharmacy (two hearts, a
+# dead end up a side branch, optional) -> Specimen Lab (tanks along both walls) ->
+# Containment (the flamethrower on a bench) -> Isolation (the mini boss) -> airlock.
+# Taking the flamethrower pops eight short words out of the specimen tanks in one tight
+# bunch: the perfect first fireball, and the only prompt says "Type the one in the middle."
+# Isolation is the spike: a mini boss in a full-screen room with two pillars. Every letter
+# shot off it sheds a word, the room fills with clusters, and a player with fuel left
+# discovers what the weapon is for. Everything is still killable.
+# Remember: the fireball makes clusters a good thing.
+
+[meta]
+name = Level3
+seed = 20260303
+wall_margin = 16
+void_is_solid = true
+camera_zoom = 1.0
+music = 1
+catalog = res://tiles/catalogs/scifi_02.json
+tileset = res://tiles/scifi_02_tileset.tres
+
+[rooms]
+A = Triage palette=white sign="MED 03"
+B = Pharmacy palette=white
+C = SpecimenLab palette=white sign="AREA 05"
+F = Containment palette=white
+I = Isolation palette=white
+Ward = 31 16 19 3 camera=follow nofill
+Branch = 40 11 3 5 camera=follow nofill
+Link1 = 80 16 4 3 camera=follow nofill
+Link2 = 100 16 4 3 camera=follow nofill
+
+[grid]
+# . floor   P player  E exit  D door  c computer  h heart  g grenade  a auto-aim ammo  f flamethrower ammo  r rifle ammo  s shield  z time freeze  t trigger  n NPC crewmate
+# 1-9 spawn group  H/V/G hazard/vent/grate floor  v vent in a wall (words come out below)  A.. room corners
+# Everything that is not floor is wall; the # outline is only a drawing aid.
+
+
+                                    B###########
+                                    #..........#
+                                    #.h......h.#
+                                    #..........#
+                                    #..........#
+                                    #..........#
+                                    #..........#                                                        I#############################
+                                    #..........#                                                        #............................#
+ A#############################     ####...####B  C#############################                        #..f.........................#
+ #............................#        #...#      #............................#                        #.......##...................#
+ #............................#        #...#      #............................#    F###############    #.......##...................#
+ #..........1.....1.....1.....#        #...#      #............................#    #..............#    #............................##################
+ #............................#        #...#      #.......1.............1......#    #..............#    #............................D...D............#
+ #............................##########...########............................######...1.1.1.1....######..............1.............D.E.D............#
+ #............................................1..........................................1.1.1.1.....................................D...D............#
+ #..P.................................1.....................................................................................##.......##################
+ #..........................................................................................................................##.......#
+ #............................#####################............................######..............######............................#
+ #............................#                   #...............1............#    #......f.......#    #..h.........................#
+ #..........1.....1.....1.....#                   #........................1...#    #..............#    #............................#
+ #............................#                   #............................#    ###############F    #############################I
+ #............................#                   #............................#
+ #############################A                   #############################C
+
+[end]
+
+[props]
+Triage: bench_{p} 2 0 w=4
+Triage: bench_{p} 8 0 w=4
+Triage: lab_units 20 0
+Triage: bench_{p} 8 12 w=4
+Triage: bench_{p} 14 12 w=4
+Triage: plant_{p}_v 27 5 var=R01
+Pharmacy: cabinet_row 3 0 w=4
+Pharmacy: rack 9 2 h=3
+SpecimenLab: tank_row 2 0 w=6
+SpecimenLab: tank_row 12 0 w=6
+SpecimenLab: tank_row 2 12 w=6
+SpecimenLab: tank_row 18 12 w=6
+SpecimenLab: workstation_{p} 22 0 w=4
+Containment: tank_row 3 0 w=8
+Containment: bench_{p} 5 8 w=4
+Isolation: lab_units 0 0
+Isolation: rack 27 0 h=3
+Isolation: cabinet_row 20 12 w=4
+
+[prompts]
+# name = "text" show=<trigger> [hide=<trigger>] [at=x,y] [arrow=x,y[,up|down|left|right]]
+middle = "Type the one in the middle." show=pickup(Containment_Flamethrower1) hide=cleared(Containment.1) at=91,18
+
+[spawns]
+Triage.1 = grunt length=medium speed=slow staged=true trigger=enter
+Ward.1 = slow_long staged=true trigger=enter
+SpecimenLab.1 = grunt length=medium staged=true trigger=enter
+Containment.1 = fast_short speed=slow trigger=pickup(Containment_Flamethrower1)
+Isolation.1 = miniboss staged=true trigger=enter

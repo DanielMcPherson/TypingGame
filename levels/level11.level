@@ -66,8 +66,8 @@ station2 = "REACH THE CORE. DESTROY IT." show=enter(Comms) hide=exit(Comms) at=6
 Gut.1 = slow_long staged=true trigger=enter
 Hive.1 = grunt length=short sleeping=true
 Hive.2 = grunt length=short sleeping=true
-Hive.3 = grunt length=medium speed=slow sleeping=true
+Hive.3 = grunt length=short speed=slow sleeping=true
 Hive.4 = grunt length=short sleeping=true
 Hive.5 = grunt length=short speed=fast sleeping=true
-Hive.6 = grunt length=medium sleeping=true
+Hive.6 = grunt length=short sleeping=true
 Hive.9 = patrol count=1 speed=slow staged=true trigger=enter

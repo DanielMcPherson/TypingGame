@@ -30,11 +30,13 @@ named. Reorder freely; keep this file the single list.
 ## 3. Levels and their pieces
 6. Level 3 onward in the station/medbay zones; the Long Hallway needs longer console
    passwords and a mini boss guarding the console. (GDD 9.2)
-7. Crossing level pieces: through-traffic lane words (entry marker to exit marker,
-   despawn at the exit), ragged packs, and the provoke rule (decide: hit-not-finished
-   turns on the player). (GDD 9.2 Crossing level)
-8. Sleeping words: staged words that wake on noise (shot radius, death ring, grenade
-   room), with a dim sleeping style. (GDD 9.2 Sleeping words level)
+7. ~~Crossing level pieces~~ Done on `claude/levels-and-boss`: `faller` and `crosser`
+   types (a fixed line, leaving when they can go no further), `jitter=` on streams for
+   ragged packs, and the provoke rule (hit but not finished turns on the player).
+   Level 9 draft. (GDD 9.2 Crossing level)
+8. ~~Sleeping words~~ Done on `claude/levels-and-boss`: `sleeping=true`, dim and still,
+   woken by a bullet passing close, a death nearby, or a touch. Level 11 draft.
+   (GDD 9.2 Sleeping words level)
 9. Guard-post respawn spawn rule, only if a level wants it. (GDD 9.2 guards note)
 10. Patrol mover: use the flow field and the nearest of player/crewmate like other words.
 
@@ -45,9 +47,13 @@ named. Reorder freely; keep this file the single list.
 13. Station messages: the device that delivers story text (door locks carry none). (GDD 2 Open)
 
 ## 5. Remaining in-scope systems
-14. Time freeze powerup. (GDD 7.8)
-15. Self-destruct timer and HUD readout; the final level. (GDD 9.3, 11)
-16. Final boss. (GDD 5.6; the prototype has only a sketch)
+14. ~~Time freeze powerup~~ Done on `claude/levels-and-boss`: grid char `z`. (GDD 7.8)
+15. ~~Self-destruct timer and HUD readout; the final level~~ Done on
+    `claude/levels-and-boss`: `[meta] self_destruct=` and `countdown=`, the checkpoint
+    on engagement, and the Level 12 draft. (GDD 9.3, 11)
+16. ~~Final boss~~ Done on `claude/levels-and-boss`: the `boss` type
+    (`words/boss_brain.gd`): word, minions, shield that breaks as it weakens, alien
+    script while shielded, flees and returns. (GDD 5.9)
 17. Credits scene (calm scroll, the turn, credits attack in the shuttle, endless) and a
     Licences screen showing Godot's and SCOWL's notices; LICENSES folder in the export.
     (GDD 9.4, CREDITS.md)
