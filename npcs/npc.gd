@@ -181,7 +181,7 @@ func _pick_target() -> Node:
 	var best: Node = null
 	var best_d := engage_range
 	for w in get_tree().get_nodes_in_group("words"):
-		if not is_instance_valid(w) or w.is_queued_for_deletion() or w.get("dormant") or w.get("kind") == "miniboss":
+		if not is_instance_valid(w) or w.is_queued_for_deletion() or w.get("dormant") or w.get("kind") in ["miniboss", "boss"]:
 			continue
 		if not w.can_be_claimed_by(shooter) or w.peek_next(shooter).is_empty() or not _can_hit(w):
 			continue

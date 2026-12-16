@@ -31,7 +31,7 @@ func spawn_typed(global_pos: Vector2, spec: Dictionary, extra: Dictionary = {}) 
 	while recent_starts.size() > RECENT:
 		recent_starts.pop_front()
 	var kind := str(spec.get("kind", "standard"))
-	if kind not in ["standard", "miniboss", "shooter"]:
+	if kind not in ["standard", "miniboss", "shooter", "boss"]:
 		push_warning("WordSpawner: kind '%s' not implemented yet, spawning a standard word" % kind)
 	var w: Word = word_scene.instantiate()
 	var parent := get_tree().get_first_node_in_group("words_layer")
@@ -46,6 +46,9 @@ func spawn_typed(global_pos: Vector2, spec: Dictionary, extra: Dictionary = {}) 
 		w.make_miniboss(str(spec.get("offspring", "fast_short")))
 	elif kind == "shooter":
 		w.make_shooter()
+	elif kind == "boss":
+		w.make_boss(spec)
+		return w
 	_apply_behaviour(w, spec, extra)
 	return w
 
