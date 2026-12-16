@@ -502,6 +502,15 @@ draft has a headless test `tools/test_levelN.gd`, and `tools/test_mechanics.gd` 
   not finished, one turns on the player (`provoke=false` to turn that off).
 - **Blockers** (GDD 5.4): `blocker` holds a ring `ring=3` tiles from the player, ahead
   of where the player is heading.
+- **Level openings**: every level from 3 on starts on a copy of the previous level's
+  last room. `python3 tools/py/opening.py extract levels/levelN.level [--letter A]`
+  prints the copy (walls, floor, both airlock doors, three hall cells) to paste into
+  the next level's grid; `python3 tools/py/opening.py check` compares every copy in
+  `GameFlow.LEVELS` with its original.
+- **Long console codes**: `Doorlock name=Gate code_length=long` picks a long word
+  (`code=` still sets one outright).
+- **Streams that start late**: `start=looted(Loot)` holds a stream until the event;
+  `looted(Room)` fires when any pickup in that room is taken.
 - **Time freeze**: grid char `z` (`seconds=` on its entity line, default 5).
 - **Dying crewmate**: `Npc1 doomed=true doom_after=2.5`: it fades once on screen and
   dies, never rescued.

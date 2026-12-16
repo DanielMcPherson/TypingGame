@@ -3,13 +3,15 @@
 A concrete proposal for the twelve levels in GDD 9.5, written against the level
 progression notes. Each level gets a tileset, a room sequence, the one thing the
 player should remember, what is introduced, and what it needs from the code.
-Everything here is a suggestion to argue with. Five levels are drafted on the
-`claude/levels-and-boss` branch, one way to build each and cheap to throw away:
-`levels/level3`, `level4`, `level9`, `level11` and `level12` (`.level` and built
-`.tscn`), each with a headless test `tools/test_levelN.gd`. They are in
-`GameFlow.LEVELS` in order so the run can be played through; the missing levels
-(5-8, 10) are simply skipped for now. None of the drafts opens on a copy of the
-previous level's last room yet (TODO 3), and their furniture is a first pass.
+Everything here is a suggestion to argue with. All twelve levels are drafted on the
+`claude/levels-and-boss` branch (Levels 1 and 2 are Daniel's; 3 to 12 are drafts, one
+way to build each and cheap to throw away): `levels/levelN.level` and the built
+`.tscn`, each with a headless test `tools/test_levelN.gd`. They are in
+`GameFlow.LEVELS` in order, so the run plays through to the end credits
+(`ui/Credits.tscn`). Every level from 3 on opens on a copy of the previous level's last
+room and airlock, made by `tools/py/opening.py extract` and checked by
+`python3 tools/py/opening.py check` (Level 2's copy of Level 1's Cargo bay sits one row
+lower than Level 1's own; left as it is). Their furniture is a first pass.
 
 ## Where things are introduced
 
