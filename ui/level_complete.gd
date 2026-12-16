@@ -10,6 +10,9 @@ extends CanvasLayer
 
 func _ready() -> void:
 	Music.play(0)
+	if GameFlow.last_outcome == "credits":
+		_the_end()
+		return
 	var failed: bool = GameFlow.last_outcome == "failed"
 	title.text = "GAME OVER" if failed else "LEVEL COMPLETE"
 	var accuracy := 100
@@ -22,3 +25,14 @@ func _ready() -> void:
 	next.pressed.connect(GameFlow.next_level)
 	quit.pressed.connect(GameFlow.main_menu)
 	again.grab_focus()
+
+
+## The end of the game: the credits' endless wave got the player. The whole run's score.
+func _the_end() -> void:
+	title.text = "THE END"
+	stats.text = "Final Score: %d\nWords Typed in the Credits: %d" % [GameState.score, GameState.words]
+	again.text = "Fly Again"
+	next.visible = false
+	again.pressed.connect(GameFlow.restart_level)
+	quit.pressed.connect(GameFlow.main_menu)
+	quit.grab_focus()

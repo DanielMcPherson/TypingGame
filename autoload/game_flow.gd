@@ -7,6 +7,9 @@ signal level_failed
 
 const MAIN_MENU := "res://ui/MainMenu.tscn"
 const RESULTS := "res://ui/LevelComplete.tscn"
+## End credits (GDD 9.4): played instead of the results screen after the last level.
+const CREDITS := "res://ui/Credits.tscn"
+const LICENCES := "res://ui/Licences.tscn"
 const LEVELS: Array[String] = [
 	"res://levels/tutorial.tscn",
 	"res://levels/level1.tscn",
@@ -30,6 +33,8 @@ var transitions_enabled := true
 ## "complete" or "failed"; read by the results screen.
 var last_outcome := ""
 var _ending := false
+## True while the end credits run: a death there is the end of the game, not a failure.
+var in_credits := false
 ## The final level's checkpoint (GDD 9.6), taken by SelfDestruct when the player
 ## engages it: {level, position, events, state, companion}. Empty when there is none.
 var checkpoint: Dictionary = {}
@@ -40,6 +45,7 @@ func _ready() -> void:
 
 
 func start_level(index: int) -> void:
+	in_credits = false
 	current_level = clampi(index, 0, LEVELS.size() - 1)
 	if not checkpoint.is_empty() and checkpoint.get("level", "") != LEVELS[current_level]:
 		checkpoint = {}
@@ -58,6 +64,10 @@ func note_level(path: String) -> void:
 ## Try Again, and the retry after a death: the player goes back in exactly as they
 ## came out of the airlock last time (GDD 9.3).
 func restart_level() -> void:
+	if in_credits:
+		GameState.health = GameState.max_health
+		play_credits()
+		return
 	if not checkpoint.is_empty() and checkpoint.get("level", "") == LEVELS[current_level]:
 		# Back to the moment the self-destruct was engaged, not the level start.
 		GameState.companion = (checkpoint.get("companion", {}) as Dictionary).duplicate()
@@ -83,6 +93,7 @@ func next_level() -> void:
 ## carry between levels, so none of it may survive into the next game.
 func main_menu() -> void:
 	_ending = false
+	in_credits = false
 	checkpoint = {}
 	GameState.new_game()
 	_go(MAIN_MENU)
@@ -97,7 +108,7 @@ func level_complete() -> void:
 	checkpoint = {}
 	GameState.companion = _living_companion()
 	level_completed.emit()
-	_go(RESULTS)
+	_go(RESULTS if has_next_level() else CREDITS)
 
 
 ## The rescued crewmate that made it through this level, to carry into the next.
@@ -112,9 +123,25 @@ func _on_player_died() -> void:
 	if _ending:
 		return
 	_ending = true
-	last_outcome = "failed"
+	last_outcome = "credits" if in_credits else "failed"
 	level_failed.emit()
 	_go(RESULTS)
+
+
+## The credits on their own, from the main menu or "Fly Again" on the end screen.
+func play_credits() -> void:
+	_ending = false
+	_go(CREDITS)
+
+
+## The credits scene reports itself when it starts, however it was reached.
+func enter_credits() -> void:
+	in_credits = true
+	_ending = false
+
+
+func show_licences() -> void:
+	_go(LICENCES)
 
 
 func _go(path: String) -> void:
