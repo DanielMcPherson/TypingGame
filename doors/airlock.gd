@@ -18,6 +18,10 @@ signal completed
 @export var beat_after_seal := 0.2
 ## Complete anyway this long after the far door opens.
 @export var walkout_timeout := 4.0
+## Trigger (level-file form, e.g. `cleared(ShuttleBay.1)`) that opens the near door by
+## itself, for an exit with no console: the end of the game, where the boss's last word
+## is the last thing typed. Empty = the near door waits for its console as usual.
+@export var open_on := ""
 
 var _near: Node2D
 var _far: Node2D
@@ -41,6 +45,14 @@ func _ready() -> void:
 		_axis = d.normalized()
 	body_entered.connect(func(b): if b.is_in_group("player"): _player = b)
 	body_exited.connect(func(b): if b == _player and not _sealing: _player = null)
+	if not open_on.is_empty():
+		call_deferred("_connect_open_on", EncounterDirector.event_for(open_on, ""))
+
+
+func _connect_open_on(event: String) -> void:
+	var director := get_tree().get_first_node_in_group("encounter_director")
+	if director:
+		director.event_fired.connect(func(e): if e == event and _near and not _near.get("is_open"): _near.open())
 
 
 ## Distance the player has travelled from the near door toward the far door.

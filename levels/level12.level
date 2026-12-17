@@ -79,6 +79,8 @@ EscapeRun = 120 29 40 5 camera=follow nofill
 
 [entities]
 Doorlock name=Detonator locked=fled(Core.1)
+# No console at the shuttle airlock: the boss's last word opens it.
+Exit open_on=cleared(ShuttleBay.1)
 
 [spawns]
 Approach.1 = grunt speed=slow staged=true phrase=stop_no_do_not trigger=start

@@ -243,6 +243,11 @@ func _build_steps() -> void:
 		_expect(not _events.has("fled:ShuttleBay.1"), "it died rather than fled")
 		return true, 3600)
 
+	_step("the boss's last word opens the shuttle airlock: no console to type at", Callable(), func():
+		var airlock := _scene.get_node("Doors/Airlock")
+		var near := airlock.get_node(airlock.get("near_door_path"))
+		return bool(near.get("is_open")), 120)
+
 	_step("at zero the ship goes up and takes the player with it", func():
 			_cull()
 			_sd().time_left = 0.2,

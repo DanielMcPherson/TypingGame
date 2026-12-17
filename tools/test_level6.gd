@@ -144,7 +144,7 @@ func _build_steps() -> void:
 			if _frames < 20:
 				return false
 			_expect(_in("FanRoom.1").size() == 1, "one blocker")
-			_expect(_in("FanRoom.2").size() == 2, "two chasers")
+			_expect(_in("FanRoom.2").size() == 4, "four chasers")
 			return true, 60)
 
 	_step("a time freeze in front of eight staged words; fuel and rifle in the Locker", Callable(), func():

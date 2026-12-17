@@ -91,7 +91,7 @@ func _build_steps() -> void:
 	_step("Triage: the staged words lie among the beds", Callable(), func():
 		if _frames < 10:
 			return false
-		_expect(_in("Triage.1").size() == 6, "six words in Triage (%d)" % _in("Triage.1").size())
+		_expect(_in("Triage.1").size() == 10, "ten words in Triage (%d)" % _in("Triage.1").size())
 		_expect(_scene.get_node("Pickups").get_children().filter(func(p): return String(p.name).begins_with("Pharmacy_Heart")).size() == 2, "two hearts in the Pharmacy")
 		return true, 30)
 

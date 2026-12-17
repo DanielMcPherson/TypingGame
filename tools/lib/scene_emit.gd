@@ -242,6 +242,8 @@ func build(level, walls: Dictionary, classified, catalog, tileset: TileSet, leve
 		doors_node.add_child(airlock)
 		airlock.set("near_door_path", NodePath("../" + String(near_door.name)))
 		airlock.set("far_door_path", NodePath("../" + String(far_door.name)))
+		if e.props.has("open_on"):
+			airlock.set("open_on", str(e.props["open_on"]))
 		airlocked_exits[e.cell] = true
 
 	# Access panels: c markers, each linked to the nearest door.
