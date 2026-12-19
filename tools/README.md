@@ -550,3 +550,9 @@ Bullets aim at the frontmost displayed letter that has a clear line from the
 shooter (`Word.aim_point`: three physics rays, centre and 6 px to either side, so a
 grazing corner does not count as clear), so a word half hidden behind a wall is hit
 on its visible part; the front letter is still the one removed.
+
+## Automated player
+
+`tools/autoplay.gd` plays levels with an automated player (`tools/autoplay/bot.gd`) at a
+chosen typing speed and reports finishes, deaths and the damage taken in each room. See
+`docs/AUTOPLAY.md`. `tools/test_exits.gd` checks that every level has a working exit.

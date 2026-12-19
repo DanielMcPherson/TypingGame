@@ -27,7 +27,7 @@ lower than Level 1's own; left as it is). Their furniture is a first pass.
 | 7 Observation | shooter words, shield pickup | shield before the last room |
 | 8 Breach | first phrases, alien art, traffic glimpsed | |
 | 9 Transit | falling columns, crossing rows | |
-| 10 Long Hallway | three mini bosses at once | the big loot room (a trap) |
+| 10 Long Hallway | two mini bosses at once | the big loot room (a trap) |
 | 11 Hive | sleeping words, station message | loot deep in the hive |
 | 12 Core | final boss, self-destruct timer, checkpoint | everything carries |
 
@@ -115,7 +115,7 @@ Intake corridor -> Filter Room (auto-aim 20, a little supply room on the side) -
 **Pump Hall** -> Pipe Gallery -> Control -> airlock.
 
 - **Pump Hall** is 48 wide, scrolling (lockv). Four wall vents along the top
-  stream words forever (every 1.2 s, max 10, no total). Its exit door is shut and
+  stream words forever (every 2.2 s, max 6, no total). Its exit door is shut and
   the console for it is at the far end. There is no valve: the player who solved
   Level 4 looks for one and finds open pipes.
 - The console code here is long (a long word) so the player has to buy space to
@@ -146,7 +146,7 @@ shooters among chasers) -> Telescope Room (shield bubble on a plinth) ->
 **Dome** -> airlock.
 
 - The first shooter is alone so the player can watch it stop, aim and fire.
-- The **Dome** is the typing bullet-hell: six shooters around the edge, a few
+- The **Dome** is the typing bullet-hell: four shooters around the edge, a few
   chasers, and the console in the middle of the room with no cover near it. The
   shield bubble from the Telescope Room is the intended answer, and a player who
   burned it earlier has to dodge.
@@ -189,7 +189,7 @@ Entry -> split -> the obvious right-hand passage -> **Loot Room** (5 hearts,
 back to the split -> the upward branch (quiet) -> **First Hallway** (60 wide,
 nooks and crates, constant streams, a heart and ammo along it) -> **Second
 Hallway** (upward, more open, survivors following from below, new words from
-above) -> **three mini bosses** in front of the console -> organic gate.
+above) -> **two mini bosses** (medium words) in front of the console -> organic gate.
 
 Remember: *I could have spent it all in the loot room.*
 

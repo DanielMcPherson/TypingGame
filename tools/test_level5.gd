@@ -128,11 +128,11 @@ func _build_steps() -> void:
 			_move_player(_room_center("PumpHall")),
 		func(): return _in("PumpHall.2").size() >= 6, 900)
 
-	_step("it never runs dry: kill them all and more come, never more than ten at once", func():
+	_step("it never runs dry: kill them all and more come, never more than six at once", func():
 			for w in _in("PumpHall.2"):
 				w.queue_free(),
 		func():
-			_expect(_in("PumpHall.2").size() <= 10, "at most ten from the vents")
+			_expect(_in("PumpHall.2").size() <= 6, "at most six from the vents")
 			return _in("PumpHall.2").size() >= 4 and _frames > 60, 900)
 
 	_step("the Pump console's code is long, and it opens the way on", func():

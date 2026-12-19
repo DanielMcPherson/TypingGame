@@ -1,7 +1,7 @@
 extends SceneTree
 ## Headless checks on Level 7 (observation deck): it opens on Level 6's Hatch; the Gallery's
 ## first shooter stands alone; the Lounge mixes two shooters with chasers; the shield waits
-## in the Telescope Room; the Dome rings six shooters round a console in the open, which
+## in the Telescope Room; the Dome rings four shooters round a console in the open, which
 ## opens the exit airlock; no single-letter words anywhere.
 ## godot --headless --path . --script res://tools/test_level7.gd
 const CELL := 64.0
@@ -127,9 +127,9 @@ func _build_steps() -> void:
 		_expect(_pickup("Telescope_Shield1") != null, "the shield waits in the Telescope Room")
 		return true, 30)
 
-	_step("the Dome: six shooters round a console in the open", Callable(), func():
+	_step("the Dome: four shooters round a console in the open", Callable(), func():
 		var ws := _in("Dome.1")
-		_expect(ws.size() == 6 and ws.all(func(w): return w.kind == "shooter"), "six shooters in the Dome (%d)" % ws.size())
+		_expect(ws.size() == 4 and ws.all(func(w): return w.kind == "shooter"), "four shooters in the Dome (%d)" % ws.size())
 		var p := _panel("Airlock")
 		var c := _room_center("Dome")
 		_expect(p.global_position.distance_to(c) < 2 * CELL, "the console stands in the middle of the Dome")

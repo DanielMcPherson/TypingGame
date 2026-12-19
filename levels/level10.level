@@ -6,7 +6,7 @@
 # The quiet way is down from the Split: the First Hallway, 60 wide, with nooks and crates,
 # words streaming from the far end the whole way, a heart and ammo along it. Then the Second
 # Hallway, upward: survivors follow from below and new words come from above. At the top,
-# the Gate: three mini bosses in front of a console with a long code. Then the airlock
+# the Gate: two mini bosses in front of a console with a long code. Then the airlock
 # (meant as the organic gate; per-room tilesets are TODO 2).
 # Remember: I could have spent it all in the loot room.
 
@@ -46,7 +46,7 @@ A = Concourse camera=lockh
   #............................#                                        #............................#
   #............................#                                        #............................#
   #............................#                                        #............................#
-  #............................#                                        #.............1..............##################
+  #............................#                                        #............................##################
   #............................#                                        #............................D...D............#
   #............................#                                        #......1..............1......D.E.D............#
   #............................#                                        #............................D...D............#
@@ -81,7 +81,7 @@ A = Concourse camera=lockh
               #...................................................#           #...............#
               #..1.............#######################............#           #.h.............#
               #................#                     #..h.h..g....#           #...............#
-              #................#                     #.........1..#           #.....1.........#
+              #................#                     #.........1..#           #...............#
               ########...######B                     #############C           #...............#
                      #...#                                                    #...............#
                      #...#                                                    #...............#
@@ -89,18 +89,18 @@ A = Concourse camera=lockh
                      #...#                                                    #...............#
                      #...#                                                    #....1..........#
                      #...#                                                    #...............#
-                     #...#       #####           #####         #####          #....1..........#
+                     #...#       #####           #####         #####          #...............#
                      #...#       #...#           #...#         #...#          #...............#
                      #...#       #...#           #...#         #...#          #...............#
               F#######...#########...#############...###########...#########  #...............#
               #...................................2........................#  #...............#
-              #..........1..............................1...............2..#  #...............#
+              #.........................................1...............2..#  #...............#
               #...............1...................................a........#  #...............#
               #............................................................####...............#
               #..............................h................................................#
               #...............................................................................#
-              #...........................1..........................................1........#
-              #................................1.................1......2..####...............#
+              #...........................1...................................................#
+              #.........................................................2..####...............#
               #.......................2....................................#  ################I
               ##############...#############...###########...##############F
                            #...#           #...#         #...#
@@ -129,12 +129,14 @@ Gate: rack 27 0 h=3
 [spawns]
 FirstHallway.1 = grunt length=medium staged=true trigger=enter
 SecondHallway.1 = grunt staged=true trigger=enter
-Gate.1 = miniboss staged=true trigger=enter
+Gate.1 = miniboss length=medium offspring=brood staged=true trigger=enter
 Split.1 = grunt length=medium staged=true trigger=enter
 
 [streams]
 # The loot room's trap: ahead and behind, once anything in it has been taken.
-Loot.1 = fast_short every=1.2 max=6 jitter=0.4 start=looted(Loot)
-Passage.1 = grunt every=1.6 max=5 jitter=0.4 start=looted(Loot)
-FirstHallway.2 = grunt every=2 max=7 jitter=0.4
-SecondHallway.2 = grunt every=2.2 max=6 jitter=0.4
+Loot.1 = fast_short every=1.2 max=6 jitter=0.4 start=looted(Loot) stop=enter(SecondHallway)
+Passage.1 = grunt every=1.6 max=5 jitter=0.4 start=looted(Loot) stop=enter(SecondHallway)
+# Each hallway stream stops when the player is through to the next part, so the Gate
+# is the mini bosses and the console, not everything that followed.
+FirstHallway.2 = grunt every=3 max=5 jitter=0.4 stop=enter(SecondHallway)
+SecondHallway.2 = grunt every=3.2 max=5 jitter=0.4 stop=enter(Gate)

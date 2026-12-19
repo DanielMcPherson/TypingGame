@@ -84,13 +84,13 @@ Exit open_on=cleared(ShuttleBay.1)
 
 [spawns]
 Approach.1 = grunt speed=slow staged=true phrase=stop_no_do_not trigger=start
-Core.1 = boss cycles=5 flee_after=2 flee=9 say=hunger/unmade/everything/remember/silence staged=true trigger=enter
+Core.1 = boss cycles=5 flee_after=2 flee=9 say=hunger/unmade/everything/remember/silence minions=grunt*2+fast_short/grunt*2+fast_short*2+shooter/grunt*2+fast_short*2/grunt*2+fast_short*2+shooter/grunt*3+fast_short*2+shooter staged=true trigger=enter
 # The flee markers (group 9) only say where it runs; nothing spawns there.
 Core.9 = grunt trigger=never
 Core.2 = fast_short speed=fast count=3 trigger=self_destruct
 EscapeShaft.1 = fast_short speed=slow staged=true trigger=enter
-ShuttleBay.1 = boss cycles=5 start=2 say=hunger/unmade/everything/remember/silence staged=true trigger=enter
+ShuttleBay.1 = boss cycles=5 start=2 say=hunger/unmade/everything/remember/silence minions=grunt*2+fast_short/grunt*2+fast_short*2+shooter/grunt*2+fast_short*2/grunt*2+fast_short*2+shooter/grunt*3+fast_short*2+shooter staged=true trigger=enter
 
 [streams]
-EscapeRun.1 = fast_short every=2.5 max=4 jitter=0.5 speed=mixed
+EscapeRun.1 = fast_short every=3 max=3 jitter=0.5 speed=mixed
 EscapeRun.2 = grunt every=4 max=2 jitter=0.4 length=medium
