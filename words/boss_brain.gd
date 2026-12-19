@@ -239,12 +239,64 @@ func _spawn_minions(i: int) -> void:
 		var spot := word.global_position + Vector2(dir.x * reach.x, dir.y * reach.y)
 		if spawner.has_method("_is_free") and not spawner._is_free(word, spot, m.body_width(), 40.0):
 			spot = word.global_position + Vector2(0.0, reach.y * signf(dir.y if dir.y != 0.0 else 1.0))
+		spot = _floor_spot(spot, Vector2(m.body_width() * 0.5 + 4.0, 28.0))
 		m.global_position = spot
 		m.home = spot
-		m.launch(dir, MINION_LAUNCH)
+		m.launch(_launch_dir(spot, dir, player), MINION_LAUNCH)
 		minions.append(m)
 		m.tree_exiting.connect(_on_minion_gone.bind(m))
 	word.get_tree().call_group("level_camera", "shake", 0.3, 6.0)
+
+
+## A spot on the floor for a minion: `spot` when it is on walkable floor that the boss
+## can see, else the nearest such cell within six cells, else the boss's own position.
+## A boss against a wall would otherwise launch part of its brood into the void beyond
+## it, where nobody can reach or see it and the shield never breaks.
+func _floor_spot(spot: Vector2, half: Vector2) -> Vector2:
+	var field := FlowField.find(word)
+	if field == null or field.walkable.is_empty():
+		return spot
+	var from := word.global_position
+	var body := word.rect().grow_individual(half.x, half.y, half.x, half.y)
+	var fits := func(p: Vector2) -> bool:
+		return field.walkable.has(FlowField.cell_of(p)) and not body.has_point(p) and field.has_line_of_sight(from, p)
+	if fits.call(spot):
+		return spot
+	var c := FlowField.cell_of(spot)
+	var best := from
+	var best_d := INF
+	for r in range(1, 9):
+		for dy in range(-r, r + 1):
+			for dx in range(-r, r + 1):
+				if maxi(absi(dx), absi(dy)) != r:
+					continue
+				var p := (Vector2(c + Vector2i(dx, dy)) + Vector2.ONE * 0.5) * FlowField.CELL
+				var d := p.distance_to(spot)
+				if d < best_d and fits.call(p):
+					best_d = d
+					best = p
+		if best_d < INF:
+			break
+	return best
+
+
+## The launch direction for a minion at `spot`: `dir`, unless that throws it into a
+## wall, then straight back, then toward the player.
+func _launch_dir(spot: Vector2, dir: Vector2, player: Node2D) -> Vector2:
+	var field := FlowField.find(word)
+	if field == null or field.walkable.is_empty():
+		return dir
+	var options := [dir, -dir]
+	if player:
+		options.append((player.global_position - spot).normalized())
+	for d in options:
+		var ok := true
+		for k in [1.0, 2.0]:
+			if not field.walkable.has(FlowField.cell_of(spot + d * FlowField.CELL * k)):
+				ok = false
+		if ok:
+			return d
+	return Vector2.ZERO
 
 
 ## Minion types for cycle `i`: from the `minions` plan, else a schedule that grows
@@ -326,6 +378,26 @@ func _find_flee_target() -> Vector2:
 
 var _brood_check := 0.0
 var _clear_for := 0.0
+## Minion -> seconds it has spent off the walkable floor.
+var _lost := {}
+
+
+## A minion that has been off the floor for two seconds (pushed or launched into the
+## void, out of reach and out of sight) dies, so it cannot hold the shield up forever.
+func _cull_lost_brood() -> void:
+	var field := FlowField.find(word)
+	if field == null or field.walkable.is_empty():
+		return
+	for m in minions.duplicate():
+		if not is_instance_valid(m) or m.is_queued_for_deletion():
+			continue
+		if field.walkable.has(FlowField.cell_of(m.global_position)):
+			_lost.erase(m)
+			continue
+		_lost[m] = float(_lost.get(m, 0.0)) + 0.2
+		if _lost[m] >= 2.0:
+			_lost.erase(m)
+			m.die(null)
 
 
 func _physics_process(delta: float) -> void:
@@ -335,6 +407,7 @@ func _physics_process(delta: float) -> void:
 		_brood_check -= delta
 		if _brood_check <= 0.0:
 			_brood_check = 0.2
+			_cull_lost_brood()
 			_clear_for = _clear_for + 0.2 if not brood_alive() else 0.0
 			if _clear_for >= 0.6:
 				_clear_for = 0.0

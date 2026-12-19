@@ -159,6 +159,7 @@ func _build_steps() -> void:
 		var texts := ws.map(func(w): return w.original)
 		_expect(texts == ["stop", "no", "do", "not"], "phrase reads stop no do not, got %s" % [texts])
 		_expect(_panel().locked, "the Detonator is locked while the boss lives")
+		_expect(str(_panel().locked_hint) == "Drive it off", "the locked Detonator says what it waits for")
 		_expect(_sd() != null and not _sd().running, "the self-destruct is waiting, not running")
 		_expect(_words_in("Core.9").is_empty(), "nothing spawns on the flee markers")
 		return true, 30)

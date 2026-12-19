@@ -37,6 +37,9 @@ const PULSE_COLORS := [Color.WHITE, Color(0.75, 1.0, 0.75), Color(0.8, 0.85, 1.0
 ## dark, "LOCKED", deaf to typing. Empty = live from the start. The final boss guards
 ## the self-destruct console this way (GDD 9.6).
 @export var locked_until := ""
+## Shown on the console's readout while it is locked and the player stands at it, so a
+## dead console says what it is waiting for (Level 12: the creature guards it).
+@export var locked_hint := ""
 ## "open" (the default): the code opens the linked door. "close": the linked door
 ## stands open from the start and the code shuts it -- the valve console of Level 4,
 ## which stops words pouring through a bulkhead. Words caught in the doorway die.
@@ -178,6 +181,7 @@ func _stop_idle() -> void:
 func activate() -> void:
 	if opened or locked:
 		return
+	prompt.text = code
 	accepting = true
 	typed = ""
 	ui.visible = true
@@ -354,6 +358,13 @@ func _on_body_entered(body: Node2D) -> void:
 	if body.is_in_group("player") and not opened:
 		_player = body
 		activate()
+		if locked and not locked_hint.is_empty():
+			prompt.text = locked_hint
+			input_label.text = ""
+			right_answer.visible = false
+			wrong_answer.visible = false
+			ui.global_position = _readout_position()
+			ui.visible = true
 
 
 func _on_body_exited(body: Node2D) -> void:

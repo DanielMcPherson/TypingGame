@@ -161,6 +161,13 @@ func _physics_process(delta: float) -> void:
 				"panel" if panel else ("push" if _push_left > 0.0 else ("fight" if fighting else "walk")),
 				str(_target.get("display")) if is_instance_valid(_target) else "-", str(_cell(_goal)) if _goal != Vector2.INF else "-", note])
 			for w in get_tree().get_nodes_in_group("words"):
+				var bb: Node = w.get("boss_brain")
+				if bb != null:
+					var ms := []
+					for m in bb.get("minions"):
+						if is_instance_valid(m):
+							ms.append("%s@%s%s" % [m.get("display"), str(_cell((m as Node2D).global_position)), "" if m.is_on_screen() else "(off)"])
+					print("   boss %s phase=%d at %s minions=%s brood=%s" % [w.get("original"), int(bb.get("phase")), str(_cell((w as Node2D).global_position)), str(ms), str(bb.brood_alive())])
 				var dw: float = (w as Node2D).global_position.distance_to(player.global_position) / CELL
 				if dw < 3.0:
 					print("   w %s kind=%s d=%.1f sleep=%s dorm=%s emerg=%s shield=%s screen=%s" % [w.get("display"), w.get("kind"), dw, w.get("sleeping"), w.get("dormant"), w.get("emerging"), w.get("shielded"), w.is_on_screen()])

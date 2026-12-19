@@ -262,6 +262,8 @@ func build(level, walls: Dictionary, classified, catalog, tileset: TileSet, leve
 				panel.set("locked_until", str(e.props[k]))
 			elif k == "mode":
 				panel.set("mode", str(e.props[k]))
+			elif k == "hint":
+				panel.set("locked_hint", str(e.props[k]))
 			elif k == "show_code_before_use":
 				panel.set(k, str(e.props[k]).to_lower() in ["true", "1", "yes"])
 		panels_node.add_child(panel)
