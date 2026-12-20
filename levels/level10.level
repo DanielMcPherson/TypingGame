@@ -6,7 +6,7 @@
 # The quiet way is down from the Split: the First Hallway, 60 wide, with nooks and crates,
 # words streaming from the far end the whole way, a heart and ammo along it. Then the Second
 # Hallway, upward: survivors follow from below and new words come from above. At the top,
-# the Gate: two mini bosses in front of a console with a long code. Then the airlock
+# the Gate: three mini bosses in front of the console. Then the airlock
 # (meant as the organic gate; per-room tilesets are TODO 2).
 # Remember: I could have spent it all in the loot room.
 
@@ -45,14 +45,14 @@ A = Concourse camera=lockh
   #............................#                                        #..............c.............#
   #............................#                                        #............................#
   #............................#                                        #............................#
-  #............................#                                        #............................#
-  #............................#                                        #............................##################
+  #............................#                                        #..........................8.#
+  #............................#                                        #.............1..........8...##################
   #............................#                                        #............................D...D............#
   #............................#                                        #......1..............1......D.E.D............#
   #............................#                                        #............................D...D............#
   #............................#                                        #............................##################
   #............................#                                        #............................#
-  #............................#                                        #............................#
+  #............................#                                        #.......................8....#
   #............................#                                        #............................#
   #............................#                                        #............................#
   #............................#                                        ############...##############J
@@ -98,7 +98,7 @@ A = Concourse camera=lockh
               #...............1...................................a........#  #...............#
               #............................................................####...............#
               #..............................h................................................#
-              #...............................................................................#
+              #..........9....................................................................#
               #...........................1...................................................#
               #.........................................................2..####...............#
               #.......................2....................................#  ################I
@@ -108,7 +108,7 @@ A = Concourse camera=lockh
 [end]
 
 [entities]
-Doorlock name=Gate code_length=long
+Doorlock name=Gate
 Autoaim1 shots=40
 Autoaim2 shots=30
 
@@ -129,8 +129,9 @@ Gate: rack 27 0 h=3
 [spawns]
 FirstHallway.1 = grunt length=medium staged=true trigger=enter
 SecondHallway.1 = grunt staged=true trigger=enter
-Gate.1 = miniboss length=medium offspring=brood staged=true trigger=enter
+Gate.1 = miniboss length=short offspring=brood staged=true trigger=enter
 Split.1 = grunt length=medium staged=true trigger=enter
+FirstHallway.9 = miniboss length=short offspring=brood staged=true trigger=enter
 
 [streams]
 # The loot room's trap: ahead and behind, once anything in it has been taken.
@@ -140,3 +141,6 @@ Passage.1 = grunt every=1.6 max=5 jitter=0.4 start=looted(Loot) stop=enter(Secon
 # is the mini bosses and the console, not everything that followed.
 FirstHallway.2 = grunt every=3 max=5 jitter=0.4 stop=enter(SecondHallway)
 SecondHallway.2 = grunt every=3.2 max=5 jitter=0.4 stop=enter(Gate)
+# The ending: words keep coming in the last room and pour in once the airlock opens,
+# so the player fights through to the airlock rather than clearing the room.
+Gate.8 = fast_short every=1.8 max=4 jitter=0.3 start=opened(Gate)

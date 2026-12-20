@@ -2,7 +2,7 @@ extends SceneTree
 ## Headless checks on Level 10 (the Long Hallway): it opens on Level 9's Concourse; the
 ## Loot Room is quiet until something in it is taken, then words stream ahead (out of its
 ## far end) and behind (in the passage back); the First and Second Hallways stream; the Gate
-## holds two mini bosses in front of a console with a long code.
+## holds three mini bosses in front of its console.
 ## godot --headless --path . --script res://tools/test_level10.gd
 const CELL := 64.0
 
@@ -117,12 +117,12 @@ func _opening_step(room: String) -> void:
 func _build_steps() -> void:
 	_opening_step("Concourse")
 
-	_step("the Gate: two mini bosses before a console with a long code", Callable(), func():
+	_step("the Gate: three mini bosses before the console", Callable(), func():
 		if _frames < 10:
 			return false
 		var ws := _in("Gate.1")
-		_expect(ws.size() == 2 and ws.all(func(w): return w.kind == "miniboss"), "two mini bosses (%d)" % ws.size())
-		_expect(str(_panel("Gate").code).length() >= 10, "a long code (%s)" % _panel("Gate").code)
+		_expect(ws.size() == 3 and ws.all(func(w): return w.kind == "miniboss"), "three mini bosses (%d)" % ws.size())
+		_expect(not str(_panel("Gate").code).is_empty(), "a code (%s)" % _panel("Gate").code)
 		return true, 30)
 
 	_step("the Loot Room is quiet while nothing is taken", func():

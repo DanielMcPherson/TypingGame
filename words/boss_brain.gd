@@ -23,6 +23,10 @@ extends Node
 ##   flee        spawn group (digit) in its room whose markers it flees to
 ##   say         the words it speaks, one per cycle, joined by "/" (else from POOL)
 ##   minions     per cycle, joined by "/": "+"-joined "type*N" (else a default schedule)
+##   speak       per cycle, joined by "/": a sentence it speaks when that word is typed,
+##               words joined by "_" ("you_will_die_too"); the words come out as part
+##               of the brood, in a row that reads left to right (GDD 5.9: "the boss
+##               itself speaks in whole fragments")
 ##   leash       tiles it will stray from home toward the player (default 5)
 ##   shoot_from  first cycle at which it fires letters at the player (default 2)
 
@@ -54,6 +58,7 @@ var flee_after := 0
 var flee_group := 0
 var say: PackedStringArray = []
 var minion_plan: PackedStringArray = []
+var speech: PackedStringArray = []
 var leash := 320.0
 var shoot_from := 2
 var minions: Array[Node] = []
@@ -79,6 +84,8 @@ func configure(spec: Dictionary) -> void:
 	say = s.split("/", false) if not s.is_empty() else PackedStringArray()
 	var m := str(spec.get("minions", ""))
 	minion_plan = m.split("/", true) if not m.is_empty() else PackedStringArray()
+	var sp := str(spec.get("speak", ""))
+	speech = sp.split("/", true) if not sp.is_empty() else PackedStringArray()
 
 
 ## Called once the word is in the tree (Word.make_boss).
@@ -223,6 +230,7 @@ func _spawn_minions(i: int) -> void:
 	if spawner == null:
 		_break_shield.call_deferred()
 		return
+	var placed: Array = []
 	var list := minion_list(i)
 	var n := list.size()
 	var player := FlowField.prey_for(word)
@@ -239,27 +247,70 @@ func _spawn_minions(i: int) -> void:
 		var spot := word.global_position + Vector2(dir.x * reach.x, dir.y * reach.y)
 		if spawner.has_method("_is_free") and not spawner._is_free(word, spot, m.body_width(), 40.0):
 			spot = word.global_position + Vector2(0.0, reach.y * signf(dir.y if dir.y != 0.0 else 1.0))
-		spot = _floor_spot(spot, Vector2(m.body_width() * 0.5 + 4.0, 28.0))
+		var mhalf := Vector2(m.body_width() * 0.5 + 4.0, 28.0)
+		spot = _floor_spot(spot, mhalf, placed)
+		placed.append(Rect2(spot - mhalf, mhalf * 2.0))
 		m.global_position = spot
 		m.home = spot
 		m.launch(_launch_dir(spot, dir, player), MINION_LAUNCH)
 		minions.append(m)
 		m.tree_exiting.connect(_on_minion_gone.bind(m))
+	_speak(i, spawner, player, placed)
 	word.get_tree().call_group("level_camera", "shake", 0.3, 6.0)
+
+
+## The sentence for cycle `i`, if any: its words in a row between the boss and the
+## player, reading left to right, slow, part of the brood like any minion.
+func _speak(i: int, spawner: Node, player: Node2D, placed: Array) -> void:
+	if i >= speech.size() or speech[i].strip_edges().is_empty():
+		return
+	var texts := speech[i].strip_edges().to_lower().split("_", false)
+	var spec := WordTypes.resolve("grunt")
+	spec["speed"] = "slow"
+	var ws: Array[Word] = []
+	var total := 0.0
+	for t in texts:
+		var w: Word = spawner.spawn_typed(word.global_position, spec, {"group": word.group, "word": t})
+		ws.append(w)
+		total += w.body_width() + 24.0
+	var toward := Vector2.DOWN
+	if player:
+		toward = (player.global_position - word.global_position).normalized()
+	var centre := word.global_position + toward * (word.rect().size.y * 0.5 + 110.0)
+	var x := centre.x - total * 0.5
+	for w in ws:
+		var half := w.body_width() * 0.5
+		var whalf := Vector2(half + 4.0, 28.0)
+		var spot := _floor_spot(Vector2(x + half, centre.y), whalf, placed)
+		placed.append(Rect2(spot - whalf, whalf * 2.0))
+		w.global_position = spot
+		w.home = spot
+		x += w.body_width() + 24.0
+		minions.append(w)
+		w.tree_exiting.connect(_on_minion_gone.bind(w))
 
 
 ## A spot on the floor for a minion: `spot` when it is on walkable floor that the boss
 ## can see, else the nearest such cell within six cells, else the boss's own position.
 ## A boss against a wall would otherwise launch part of its brood into the void beyond
 ## it, where nobody can reach or see it and the shield never breaks.
-func _floor_spot(spot: Vector2, half: Vector2) -> Vector2:
+func _floor_spot(spot: Vector2, half: Vector2, placed: Array = []) -> Vector2:
 	var field := FlowField.find(word)
 	if field == null or field.walkable.is_empty():
 		return spot
 	var from := word.global_position
 	var body := word.rect().grow_individual(half.x, half.y, half.x, half.y)
 	var fits := func(p: Vector2) -> bool:
-		return field.walkable.has(FlowField.cell_of(p)) and not body.has_point(p) and field.has_line_of_sight(from, p)
+		if not field.walkable.has(FlowField.cell_of(p)) or body.has_point(p) or not field.has_line_of_sight(from, p):
+			return false
+		# Both ends of the word on the floor, and clear of the brood already placed.
+		if not field.walkable.has(FlowField.cell_of(p + Vector2(half.x - 4.0, 0))) or not field.walkable.has(FlowField.cell_of(p - Vector2(half.x - 4.0, 0))):
+			return false
+		var r := Rect2(p - half, half * 2.0)
+		for q in placed:
+			if r.intersects(q):
+				return false
+		return true
 	if fits.call(spot):
 		return spot
 	var c := FlowField.cell_of(spot)

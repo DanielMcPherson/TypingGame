@@ -65,6 +65,11 @@ var _path: Array[Vector2i] = []
 var _replan := 0.0
 var _goal := Vector2.INF
 var _hold := false  # at the goal but waiting (a locked console, an event door)
+## The way to the airlock is open, or only its own console is left: run for it.
+var _endgame := false
+var _dash := false
+## Awake words within twelve cells when the airlock sealed: how hot the ending was.
+var left_at_seal := -1
 var _stand := 0.0
 var _push_left := 0.0
 var _last_pos := Vector2.ZERO
@@ -76,6 +81,8 @@ var _retreat_left := 0.0
 var _retreat := Vector2.ZERO
 var retreats := 0
 var _no_retreat := 0.0
+var _esc_clock := 0.0
+var escapes := 0
 var _retreat_from := -1.0
 
 
@@ -90,6 +97,16 @@ func setup(lvl: Node) -> void:
 	player = lvl.get_node("Player")
 	field = lvl.get_node_or_null("FlowField")
 	_last_pos = player.global_position
+	var doors := lvl.get_node_or_null("Doors")
+	if doors:
+		for a in doors.get_children():
+			if a is Area2D and a.has_signal("sealed"):
+				a.sealed.connect(func():
+					var n := 0
+					for w in get_tree().get_nodes_in_group("words"):
+						if _awake(w) and (w as Node2D).global_position.distance_to(player.global_position) < 12.0 * CELL:
+							n += 1
+					left_at_seal = n)
 	var director := lvl.get_node_or_null("EncounterDirector")
 	if director:
 		director.event_fired.connect(func(e: String): if e.begins_with("enter:"): _room = e.substr(6))
@@ -115,13 +132,17 @@ func _physics_process(delta: float) -> void:
 	max_close = maxi(max_close, close.size())
 	_maybe_grenade(close)
 	var fighting := panel == null and (not close.is_empty() or _typing_in_progress())
+	if _dash and _nearest(close) > 1.2 * CELL:
+		fighting = false  # the airlock is open: run for it
 	var walk := Vector2.ZERO
 	if panel != null:
 		_stand = 0.0
 	elif fighting and _push_left <= 0.0:
 		_stand += delta
 		stand_time_total += delta
-		if _stand > push_after and not _hold and _nearest(close) > 3.0 * CELL:
+		var wait := push_after * (0.5 if _endgame else 1.0)
+		var room := (1.6 if _endgame else 3.0) * CELL
+		if _stand > wait and not _hold and _nearest(close) > room:
 			_push_left = push_time
 			_stand = 0.0
 			pushes += 1
@@ -186,6 +207,7 @@ func _interval() -> float:
 
 func _type(delta: float, panel: Node) -> void:
 	_key_clock -= delta
+	_esc_clock -= delta
 	if _key_clock > 0.0:
 		return
 	var letter := ""
@@ -210,6 +232,15 @@ func _type(delta: float, panel: Node) -> void:
 			_key_clock = _interval()
 			return
 		var current := _current_word(shooter)
+		if false and current != null and _esc_clock <= 0.0 and current.get("kind") == "miniboss" and current.remaining().length() >= 3:
+			# Part-way through a long word (a mini boss shedding words) with something
+			# about to touch: let it go (ESC) and deal with what is close.
+			for w in _close_words():
+				if w != current and _awake(w) and _dist(w) < 1.8 * CELL and not w.peek_next(shooter).is_empty():
+					_press_esc()
+					_esc_clock = 1.5
+					_key_clock = reaction * 0.5
+					return
 		if current == null:
 			var w := _choose(shooter)
 			if w == null:
@@ -257,6 +288,18 @@ func _incoming_letter(shooter: Node) -> Node:
 				best_d = d
 				best = w
 	return best
+
+
+func _press_esc() -> void:
+	var ev := InputEventKey.new()
+	ev.keycode = KEY_ESCAPE
+	ev.physical_keycode = KEY_ESCAPE
+	ev.pressed = true
+	Input.parse_input_event(ev)
+	var up := ev.duplicate() as InputEventKey
+	up.pressed = false
+	_release_queue.append(up)
+	escapes += 1
 
 
 func _typing_in_progress() -> bool:
@@ -469,6 +512,8 @@ func _plan() -> void:
 	var start := _cell(player.global_position)
 	var goal := far.global_position + axis * CELL * 1.5
 	_hold = false
+	_endgame = false
+	_dash = false
 	note = ""
 	var shut := _shut_doors()
 	var door_at := {}
@@ -477,7 +522,12 @@ func _plan() -> void:
 			door_at[c] = d
 	if far.get("is_open"):
 		_set_path(start, goal, door_at)
+		_endgame = true
+		_dash = true
 		return
+	if near.get("is_open") and player.global_position.distance_to(near.global_position) < 14.0 * CELL:
+		_endgame = true
+		_dash = true
 	var pk := _wanted_pickup()
 	if pk != null:
 		# A pickup in plain sight: go and get it, as a player does.
@@ -504,6 +554,8 @@ func _plan() -> void:
 			_goal = target if target != far.global_position else far.global_position - axis * 0.0
 			return
 		var panel := _panel_for(blocker)
+		if blocker == near and player.global_position.distance_to(near.global_position) < 14.0 * CELL:
+			_endgame = true
 		if panel == null or panel.get("opened") or panel.get("locked"):
 			# Wait in front of it and fight: it opens on an event (a boss, a locked console).
 			note = "waiting at %s" % blocker.name if panel == null else "waiting for %s" % panel.name

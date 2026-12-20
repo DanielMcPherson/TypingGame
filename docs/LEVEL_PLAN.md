@@ -27,7 +27,7 @@ lower than Level 1's own; left as it is). Their furniture is a first pass.
 | 7 Observation | shooter words, shield pickup | shield before the last room |
 | 8 Breach | first phrases, alien art, traffic glimpsed | |
 | 9 Transit | falling columns, crossing rows | |
-| 10 Long Hallway | two mini bosses at once | the big loot room (a trap) |
+| 10 Long Hallway | three mini bosses at once | the big loot room (a trap) |
 | 11 Hive | sleeping words, station message | loot deep in the hive |
 | 12 Core | final boss, self-destruct timer, checkpoint | everything carries |
 
@@ -115,7 +115,7 @@ Intake corridor -> Filter Room (auto-aim 20, a little supply room on the side) -
 **Pump Hall** -> Pipe Gallery -> Control -> airlock.
 
 - **Pump Hall** is 48 wide, scrolling (lockv). Four wall vents along the top
-  stream words forever (every 2.2 s, max 6, no total). Its exit door is shut and
+  stream words forever (every 2.5 s, max 5, no total). Its exit door is shut and
   the console for it is at the far end. There is no valve: the player who solved
   Level 4 looks for one and finds open pipes.
 - The console code here is long (a long word) so the player has to buy space to
@@ -189,7 +189,7 @@ Entry -> split -> the obvious right-hand passage -> **Loot Room** (5 hearts,
 back to the split -> the upward branch (quiet) -> **First Hallway** (60 wide,
 nooks and crates, constant streams, a heart and ammo along it) -> **Second
 Hallway** (upward, more open, survivors following from below, new words from
-above) -> **two mini bosses** (medium words) in front of the console -> organic gate.
+above) -> **three mini bosses** (medium words, a walking brood) in front of the console -> organic gate.
 
 Remember: *I could have spent it all in the loot room.*
 
@@ -229,3 +229,15 @@ All of these are on the `claude/levels-and-boss` branch, each with a headless te
 | 9 | falling and crossing words (`faller`, `crosser`), ragged packs (`jitter=`), provoke rule | `words/movers/cross_mover.gd`; Level 9 draft |
 | 11 | sleeping words (`sleeping=true`), station message (a `[prompts]` pair for now) | `words/word.gd`; Level 11 draft |
 | 12 | final boss (`boss`), console locked until it flees (`locked=fled(Core.1)`), self-destruct timer and checkpoint (`self_destruct=` / `countdown=` in `[meta]`) | `words/boss_brain.gd`, `words/alien_script.gd`, `fx/self_destruct.gd`; Level 12 draft, `tools/test_boss.gd` |
+
+## Endings and mini bosses (December 20)
+
+Daniel's playtest: the levels ended in calm, with every word typed and time to open the
+lock at leisure. They now end under fire, as GDD 9.1 asks ("can the player ignore it?"):
+the last room streams words while the player is in it, and a burst comes out near the
+airlock the moment its console opens, so the player fights through to the airlock and
+the doors sealing behind them are the relief. Mini bosses appear throughout from Level 4
+on (see docs/AUTOPLAY.md for where), and the final boss speaks in sentences and sheds
+mini bosses again. The difficulty follows the wave in GDD 9.2, checked with the
+automated player.
+

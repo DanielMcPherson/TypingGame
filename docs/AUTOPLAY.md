@@ -51,53 +51,70 @@ It does not dodge cleverly, use the rifle or flamethrower on purpose, or play fo
 score, so it is weaker than a good player at the same speed. Read its numbers as a
 comparison between levels, not as what a person will feel.
 
-## Results (December 19, 2026)
+## Results (December 20, 2026)
 
-`mode=fresh`, four runs per speed, accuracy 0.96. Finished runs out
-of runs, and median damage taken (100 is a death).
+`mode=fresh`, four runs per speed, accuracy 0.96. Finished runs out of runs, and
+median damage taken (100 is a death). The target is the wave in the design (GDD 9.2):
+1 to 3 climb gently, 4 empowering, 5 harder, 6 a breather, 7 to 9 climb again, 10 the
+peak, 11 quiet but tense, 12 climactic but below 10.
 
-| level | 35 wpm | 50 wpm | 65 wpm | where the damage comes from |
-|---|---|---|---|---|
-| 1 | 4/4, 0 | 4/4, 0 | 4/4, 0 | |
-| 2 | 4/4, 22 | 4/4, 4 | 4/4, 48 | Junction, Power |
-| 3 | 4/4, 21 | 4/4, 40 | 4/4, 0 | Specimen Lab, Triage |
-| 4 | 3/4, 55 | 4/4, 26 | 4/4, 0 | Valve Hall |
-| 5 | 0/4 | 4/4, 41 | 4/4, 0 | Pump Hall |
-| 6 | 4/4, 4 | 4/4, 0 | 4/4, 0 | |
-| 7 | 2/4 | 4/4, 38 | 4/4, 19 | Lounge, Dome |
-| 8 | 4/4, 25 | 4/4, 0 | 4/4, 0 | |
-| 9 | 4/4, 8 | 4/4, 0 | 4/4, 0 | |
-| 10 | 0/4 | 4/4, 56 | 3/4, 20 | Gate, both hallways |
-| 11 | 4/4, 1 | 4/4, 1 | 4/4, 1 | |
-| 12 | 3/4, 62 | 4/4, 12 | 4/4, 0 | Shuttle Bay |
+| level | 35 wpm | 50 wpm | 65 wpm |
+|---|---|---|---|
+| 1 | 4/4, 0 | 4/4, 0 | 4/4, 0 |
+| 2 | 2/4, 63 | 2/4, 62 | 3/4, 85 |
+| 3 | 4/4, 21 | 4/4, 10 | 4/4, 0 |
+| 4 | 3/4, 18 | 4/4, 0 | 4/4, 13 |
+| 5 | 1/4, 100 | 3/4, 38 | 4/4, 1 |
+| 6 | 3/4, 26 | 3/4, 11 | 4/4, 0 |
+| 7 | 3/4, 63 | 4/4, 20 | 4/4, 46 |
+| 8 | 3/4, 60 | 4/4, 16 | 3/4, 28 |
+| 9 | 4/4, 88 | 4/4, 39 | 4/4, 0 |
+| 10 | 0/4, 70 | 3/4, 87 | 4/4, 35 |
+| 11 | 4/4, 1 | 4/4, 1 | 4/4, 1 |
+| 12 | 3/4, 77 | 4/4, 65 | 3/4, 31 |
 
 Damage varies a lot from run to run, because the words and their arrival differ each
-time; a single run says little.
+time; a single run says little. At 35 wpm Levels 5 and 10 are out of reach, as a slow
+typist would find them; at 50 wpm Level 10 is the only one that kills more often than
+Level 2 does.
 
-### What changed because of it
+The automated player handles mini bosses worse than a person does (it keeps typing the
+mini boss while its brood closes in), so rooms with mini bosses read harder here than
+they will play.
+
+### Endings and mini bosses (December 19 and 20)
+
+- Every level from 3 to 11 ends under fire: a stream in the last room starts when the
+  player walks in (`<Room>.9 ... start=enter(Room)`), and a faster burst of short words
+  comes out near the airlock the moment its console opens (`<Room>.8 ...
+  start=opened(Airlock)`; the Gate's console in Level 10, the first keystroke at the
+  console in the Hive is not used, so the sleepers are not woken early). The streams
+  only run while the player is in that room, so stepping into the airlock is the
+  relief. The rates climb with the level and back off for 6 and 11; Level 7's Dome has
+  only the burst, because its four shooters are already the event.
+- Mini bosses throughout from Level 4: one each in 4 (Commissary), 5 (Filter), 6
+  (Relay), 7 (Telescope Room), 9 (Platform) and 11 (Gut), two in 8 (Docking Ring,
+  Crossing), four in 10 (one in the First Hallway and the Gate's three, as in the
+  GDD), with Level 2's and Level 3's mini bosses before them. Most shed `brood` words
+  that walk, and the early ones have short words.
+- The final boss speaks: each word typed sends out a sentence as part of its brood,
+  in a row that reads left to right (`speak=do_not_do_this/stop/you_will_die_too/
+  you_are_alone/no`), and its later broods hold mini bosses again (`lesser`, a mini
+  boss with medium words and a walking brood).
+- Level 10's Gate console has an ordinary code now, not a long one, since it has its
+  three mini bosses back.
+- The automated player runs for the airlock once it is open and close by, and its
+  report counts the words still close when the airlock seals (`left`).
+
+### Earlier tuning (December 19)
 
 - Level 5, Pump Hall: the vents poured faster (every 1.2 s, up to 10) than a 50 wpm
-  player can type, so the only way through was to run, and the automated player died
-  every time. Now every 2.2 s, up to 6.
-- Level 7: the Dome has four shooters, not six; the extra slow words added on
-  December 17 are gone and the Dome's chasers are back to three.
-- Level 10: the hallway streams stop once the player is through to the next part, and
-  the Gate holds two mini bosses with medium words whose brood walks (`brood`, a new
-  word type) instead of three with long words and a fast brood. Before, no run at any
-  speed got through the Gate.
-- Level 12: the final boss's brood is set per cycle (`minions=` on both spawn lines),
-  lighter than the default schedule, and the escape run streams a little slower.
-- Level 3: the four extra words added to Isolation on December 17 are gone, so the mini
-  boss is the spike again.
+  player can type. Now every 2.5 s, up to 5.
+- Level 7: the Dome has four shooters, not six.
+- Level 10: the hallway streams stop once the player is through to the next part.
+- Level 12: the final boss's brood is set per cycle (`minions=`), and the escape run
+  streams a little slower.
 
-### What it shows about the curve
-
-At 50 wpm every level is finishable. The damage does not climb steadily, though:
-Levels 6, 8, 9 and 11 cost almost nothing (their new mechanics, blockers, phrases,
-traffic and sleepers, are about avoiding words, which the automated player does well),
-and Level 12, the finale, costs less than Level 10.
-
-Two whole playthroughs in `mode=campaign` at 45 wpm (seeds 91 and 92) finished all
-twelve levels without a single death, lowest health 34. Carried grenades, ammo and
-weapons make a run through the game noticeably easier than each level on its own, so
-later levels can afford to be harder than the fresh numbers suggest.
+Two whole playthroughs in `mode=campaign` at 45 wpm (before the endings were added)
+finished all twelve levels without a death: carried grenades, ammo and weapons make a
+run through the game easier than each level on its own.

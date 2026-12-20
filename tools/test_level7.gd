@@ -123,7 +123,7 @@ func _build_steps() -> void:
 		var ws := _words().filter(func(w): return String(w.group).begins_with("Gallery"))
 		_expect(ws.size() == 1 and ws[0].kind == "shooter", "one shooter in the Gallery")
 		_expect(_in("Lounge.1").filter(func(w): return w.kind == "shooter").size() == 2, "two shooters in the Lounge")
-		_expect(_in("Lounge.2").size() == 7, "seven chasers in the Lounge")
+		_expect(_in("Lounge.2").size() == 4, "four chasers in the Lounge")
 		_expect(_pickup("Telescope_Shield1") != null, "the shield waits in the Telescope Room")
 		return true, 30)
 
