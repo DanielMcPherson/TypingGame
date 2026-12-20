@@ -100,6 +100,7 @@ func _build_steps() -> void:
 			_expect(String(_boss.label.label_settings.font.resource_path).contains("russo_one"), "Russo One font, got %s" % _boss.label.label_settings.font.resource_path)
 			_expect(_boss.label.label_settings.font_size == 48, "48 px, got %d" % _boss.label.label_settings.font_size)
 			var grunt = _spawner.spawn_at(Vector2(900, 700), 2, 0.0)
+			grunt.retext("bench", -1, false)  # a fixed length, so the comparison does not hang on the word drawn
 			_expect(_boss.body_width() > grunt.body_width() * 1.3, "boss body %.0f wider than a grunt's %.0f" % [_boss.body_width(), grunt.body_width()])
 			_expect(_boss.body_width() < 900.0, "boss body still a sane size (%.0f)" % _boss.body_width())
 			grunt.queue_free()

@@ -1,0 +1,119 @@
+# Level 5 (Pump Station): draft from docs/LEVEL_PLAN.md "5. The rules change".
+# Opens on a copy of Level 4's Laundry and airlock, both doors shut behind the player.
+# Intake corridor -> Filter Room (auto-aim, 20 shots, lying on the way through; a little
+# supply room up the side) -> Pump Hall -> Pipe Gallery -> Control -> airlock.
+# The Pump Hall is 48 wide (the camera follows sideways). Four vents along its top wall pour
+# words in for as long as the player is in the hall: there is no total and no valve. Its
+# exit door is shut, and the console for it is at the far end with a LONG code, so the
+# player has to buy room to type it. A player who solved Level 4 looks for a valve and
+# finds open pipes.
+# The Pipe Gallery is a narrow L: whatever survived the hall follows the player into it.
+# Control is the last room: a console, two guards, and the pursuers arriving behind.
+# Remember: you can't clear this. Make a path and get out.
+
+[meta]
+name = Level5
+seed = 20260505
+wall_margin = 16
+void_is_solid = true
+camera_zoom = 1.0
+music = 2
+catalog = res://tiles/catalogs/scifi_01.json
+tileset = res://tiles/scifi_01_tileset.tres
+
+[rooms]
+B = Filter sign="AREA 05"
+C = Supply
+F = PumpHall camera=lockv sign="DECK 05"
+I = Control
+Intake = 56 18 12 3 camera=follow nofill
+Link1 = 98 18 4 3 camera=follow nofill
+PipeGallery = 152 18 12 3 camera=follow nofill
+PipeDown = 161 21 3 10 camera=follow nofill
+PipeRun = 161 31 15 3 camera=follow nofill
+A = Laundry camera=lockv
+
+[grid]
+# . floor   P player  E exit  D door  c computer  h heart  g grenade  a auto-aim ammo  f flamethrower ammo  r rifle ammo  s shield  z time freeze  t trigger  n NPC crewmate
+# 1-9 spawn group  H/V/G hazard/vent/grate floor  v vent in a wall (words come out below)  A.. room corners
+# Everything that is not floor is wall; the # outline is only a drawing aid.
+
+
+                                                                            C#############
+                                                                            #............#
+                                                                            #..h......g..#
+                                                                            #.......1....#
+                                                                            #.....1......#
+                                                                            #.......1....#
+                                                                            #............#
+                                                                            #............#
+                                                                            #####...#####C
+                                                                                #...#                          ###         ###         ###       ###
+ A###############################################                   B############...##############    F#########v###########v###########v#########v#####
+ #..............................................#                   #............................#    #.........2...........2...........2.........2....#
+ #..............................................#                   #.....1......................#    #................................................#
+ #..............................................#                   #.....................1......#    #......1.........................................#
+ #..............................................#                   #............................#    #........................................1.......#
+ #..............................................#####################..1....1.......a............######.............................1..................##############
+ #..............................................D...D..................................................................................................D............#
+ #..............................................D...DP..................1.....................2........................................................D............#
+ #..............................................D...D.....................................2.............................1..............................D............#
+ #..............................................#####################...................9........######................................................##########...#
+ #..............................................#                   #............................#    #...............1................................#        #...#
+ #..............................................#                   #.....2.........1.......1....#    #.......................................1........#        #...#
+ #..............................................#                   #.........1..................#    #................................................#        #...#
+ #..............................................#                   #............................#    #..............................................c.#        #...#
+ ###############################################A                   #############################B    #################################################F        #.h.#           I#####################
+                                                                                                                                                                #...#           #....................#
+                                                                                                                                                                #...#           #...9.....1.......c..#
+                                                                                                                                                                #...#           #.....2..............#
+                                                                                                                                                                #...#############...............2....##################
+                                                                                                                                                                #....................................D...D............#
+                                                                                                                                                                #...........................9.8......D.E.D............#
+                                                                                                                                                                #.........................2..........D...D............#
+                                                                                                                                                                #################...............8.2..##################
+                                                                                                                                                                                #....................#
+                                                                                                                                                                                #......9..1........8.#
+                                                                                                                                                                                #....................#
+                                                                                                                                                                                #####################I
+[end]
+
+[entities]
+Doorlock name=Pump code_length=long
+Doorlock2 name=Airlock
+Autoaim1 shots=20
+
+[props]
+# The opening copy of the last level's last room, furnished as it was left.
+Laundry: cabinet_row 6 0 w=5
+Laundry: vat_row 24 0 w=5
+Laundry: cabinet_row 6 12 w=5
+Laundry: vat_row 30 12 w=4
+Filter: tank_row 2 0 w=4
+Filter: rack 27 0 h=3
+Filter: tank_row 16 12 w=4
+Supply: cabinet_row 0 0 w=3
+Supply: crate_row 9 0 w=3
+PumpHall: generator_blue 0 0
+PumpHall: barrels 20 12
+PumpHall: generator_blue 30 10
+PumpHall: rack 46 0 h=3
+Control: workstation_{p} 2 0 w=4
+Control: cabinet_row 12 10 w=4
+
+[spawns]
+Filter.1 = grunt length=medium staged=true trigger=enter
+PumpHall.1 = grunt staged=true trigger=enter
+Control.1 = guard staged=true trigger=enter
+Filter.2 = fast_short staged=true trigger=enter
+Supply.1 = grunt staged=true trigger=enter
+Control.2 = grunt length=medium staged=true trigger=enter
+Filter.9 = miniboss length=short offspring=brood staged=true trigger=enter
+
+[streams]
+# The pumps: no total, no valve. Only the far door gets the player out.
+PumpHall.2 = grunt every=2.5 max=5 jitter=0.3
+# The ending: words keep coming in the last room and pour in once the airlock opens,
+# so the player fights through to the airlock rather than clearing the room.
+Control.9 = grunt every=3.6 max=3 jitter=0.4 start=enter(Control)
+Control.8 = fast_short every=1.6 max=4 jitter=0.3 start=opened(Airlock)

@@ -21,7 +21,10 @@ static func _load() -> void:
 		return
 	var cfg := ConfigFile.new()
 	if cfg.load(PATH) != OK:
-		push_warning("WordTypes: cannot load %s; only built-in defaults available" % PATH)
+		# Without the presets every word is an ordinary chaser: no mini bosses, guards,
+		# shooters or final boss. An export must list this file in its include filter
+		# (export_presets.cfg); tools/test_export.gd checks that it does.
+		push_error("WordTypes: cannot load %s; only built-in defaults available" % PATH)
 	for section in cfg.get_sections():
 		var d := {}
 		for key in cfg.get_section_keys(section):

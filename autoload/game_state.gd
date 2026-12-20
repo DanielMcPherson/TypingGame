@@ -194,6 +194,22 @@ func apply_health_floor() -> void:
 	health = maxf(health, max_health * HEALTH_FLOOR)
 
 
+## The end credits (GDD 9.4, Daniel's notes of Dec 20): the simplest and hardest form of
+## the game. Grenades, special weapons and the shield are gone; the standard gun is all
+## there is. Health is not touched here.
+func strip_loadout() -> void:
+	grenades = 0
+	for w in ammo:
+		ammo[w] = 0
+		ammo_changed.emit(w, 0)
+	weapon = Weapon.STANDARD
+	weapons_seen = false
+	shield = 0.0
+	grenades_changed.emit(grenades)
+	weapon_changed.emit(weapon, "empty")
+	shield_changed.emit(shield)
+
+
 ## Called by a level once its starting conditions are settled: remember what the
 ## player came in with, so a retry can put them back exactly there.
 func snapshot_level_start() -> void:
@@ -219,6 +235,26 @@ func restore_level_start() -> void:
 	ammo = (_level_start["ammo"] as Dictionary).duplicate()
 	weapon = int(_level_start["weapon"])
 	weapons_seen = bool(_level_start["weapons_seen"])
+
+
+## Everything a checkpoint restores (GDD 9.6): the same set as a level start, plus
+## the score, so a retry from the checkpoint does not double-count the first half.
+func capture() -> Dictionary:
+	return {
+		"health": health, "grenades": grenades, "shield": shield,
+		"ammo": ammo.duplicate(), "weapon": weapon, "weapons_seen": weapons_seen,
+		"score": score,
+	}
+
+
+func restore_from(state: Dictionary) -> void:
+	health = float(state.get("health", health))
+	grenades = int(state.get("grenades", grenades))
+	shield = float(state.get("shield", shield))
+	ammo = (state.get("ammo", ammo) as Dictionary).duplicate()
+	weapon = int(state.get("weapon", weapon))
+	weapons_seen = bool(state.get("weapons_seen", weapons_seen))
+	score = int(state.get("score", score))
 
 
 ## Starting the game over from the main menu: nothing from the last run carries.

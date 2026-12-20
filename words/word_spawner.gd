@@ -31,7 +31,7 @@ func spawn_typed(global_pos: Vector2, spec: Dictionary, extra: Dictionary = {}) 
 	while recent_starts.size() > RECENT:
 		recent_starts.pop_front()
 	var kind := str(spec.get("kind", "standard"))
-	if kind not in ["standard", "miniboss", "shooter"]:
+	if kind not in ["standard", "miniboss", "shooter", "boss"]:
 		push_warning("WordSpawner: kind '%s' not implemented yet, spawning a standard word" % kind)
 	var w: Word = word_scene.instantiate()
 	var parent := get_tree().get_first_node_in_group("words_layer")
@@ -46,6 +46,9 @@ func spawn_typed(global_pos: Vector2, spec: Dictionary, extra: Dictionary = {}) 
 		w.make_miniboss(str(spec.get("offspring", "fast_short")))
 	elif kind == "shooter":
 		w.make_shooter()
+	elif kind == "boss":
+		w.make_boss(spec)
+		return w
 	_apply_behaviour(w, spec, extra)
 	return w
 
@@ -120,6 +123,19 @@ func _apply_behaviour(w: Word, spec: Dictionary, extra: Dictionary) -> void:
 			var tiles := str(spec.get("radius", "0")).to_float()
 			m.radius = tiles * TILE if tiles > 0.0 else 192.0
 			m.aggro_distance = aggro
+			w.set_mover(m)
+		"blocker":
+			var m := BlockerMover.new()
+			m.ring = str(spec.get("ring", "3")).to_float() * TILE
+			w.set_mover(m)
+		"cross":
+			var m := CrossMover.new()
+			match str(spec.get("dir", "down")):
+				"up": m.direction = Vector2.UP
+				"left": m.direction = Vector2.LEFT
+				"right": m.direction = Vector2.RIGHT
+				_: m.direction = Vector2.DOWN
+			m.provoke = str(spec.get("provoke", "true")).to_lower() in ["true", "1", "yes"]
 			w.set_mover(m)
 		"patrol":
 			var m := PatrolMover.new()

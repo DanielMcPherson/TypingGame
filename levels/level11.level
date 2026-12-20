@@ -1,0 +1,90 @@
+# Level 11 (Hive): draft from docs/LEVEL_PLAN.md "11. The hive"; GDD 5.7 (sleeping words).
+# Membrane Passage -> Gut (a few slow words, quiet) -> Comms Node (the station's message:
+# the station cannot be saved, reach the core) -> Hive -> airlock.
+# The Hive is a big flesh room with sixty sleeping words in six clumps along the banks of a
+# winding gap. A sleeper wakes when it is touched, when a bullet passes close to it, or
+# when a word dies near it, and a waking clump comes as a pack. One awake word patrols the
+# gap (group 9's markers are its route): kill it before it blunders into a clump. Three
+# pockets of loot sit deep among the sleepers for a player willing to risk the noise.
+# Remember: don't shoot unless you mean it.
+# Opens on a copy of Level 10's Gate and airlock, both doors shut behind the player (tools/py/opening.py check).
+
+[meta]
+name = Level11
+seed = 20261111
+wall_margin = 16
+void_is_solid = true
+camera_zoom = 1.0
+music = 2
+catalog = res://tiles/catalogs/organic_01.json
+tileset = res://tiles/organic_01_tileset.tres
+
+[rooms]
+A = Gate 
+M = Gut
+N = Comms
+Q = Hive camera=follow
+Passage = 40 10 20 3 camera=follow nofill
+
+[grid]
+# . floor   P player  E exit  D door  c computer  h heart  g grenade  a auto-aim ammo  f flamethrower ammo  r rifle ammo  s shield  z time freeze  t trigger  n NPC crewmate
+# 1-9 spawn group  H/V/G hazard/vent/grate floor  v vent in a wall (words come out below)  A.. room corners
+# Everything that is not floor is wall; the # outline is only a drawing aid.
+                                                                                                                  Q#########################################################
+                                                                                                                  ##..........................##############################
+                                                                                                                  ##.1.1.1.1...................###########.............#####
+                                                                                                                  ##............................##########.6.6.6.6.6.6.#####
+ A#############################                             M#############################                        ##.1.1.1...9.............9.....########..................#
+ #............................#                             #............................#                        ##.............................#######.....6.6.6h6.......#
+ #............................#                             #............................#                        #..1.1.1.......................######..............8.....#
+ #............................#                             #.......1....................#    N###############    #....g.........................#####............8........##################
+ #............................#                             #..............9.........1...#    #............g.#    #...............2.2.2..........####......................D...D............#
+ #............................#        ######################............................######..............######..............................###.....9.................D.E.D............#
+ #............................D...D...............................................................................................2.2.2....................................D...D............#
+ #............................D...DP.........................................................................................9..................4.4..................8.....##################
+ #............................D...D.............................................................................................2.2.2.2...................................c#
+ #............................#        ######################............................######..............######.............................4.4.4......................#
+ #............................#                             #............................#    #............r.#    #.............##..a.............g............5.5.5.......#
+ #............................#                             #...................1........#    ###############N    #............###.3............4.4.4................#######
+ #............................#                             #...h........................#                        #...........##.....#.......................5.5.5.5.#######
+ #............................#                             #............................#                        ##############.3.3.#............4.4................#######
+ #############################A                             #############################M                        ##############...............................5.5.5.#######
+                                                                                                                  ##############.3.3.3.3..........................h..#######
+                                                                                                                  ##############...............................##...########
+                                                                                                                  ##############.3.3.3.....9.............9.....#############
+                                                                                                                  ##############..............................##############
+                                                                                                                  ######################.....................###############
+                                                                                                                  #######################...................################
+                                                                                                                  ########################.................#################
+                                                                                                                  #########################################################Q
+[end]
+
+[prompts]
+# name = "text" show=<trigger> [hide=<trigger>] [at=x,y] [arrow=x,y[,up|down|left|right]]
+station = "CONTAINMENT FAILED. THE STATION CANNOT BE SAVED." show=enter(Comms) hide=exit(Comms) at=101,10
+station2 = "REACH THE CORE. DESTROY IT." show=enter(Comms) hide=exit(Comms) at=101,12
+
+[entities]
+Doorlock name=Airlock
+
+[props]
+# The opening copy of the last level's last room, furnished as it was left.
+Gate: rack 0 0 h=3
+Gate: rack 27 0 h=3
+
+[spawns]
+Gut.1 = slow_long staged=true trigger=enter
+Hive.1 = grunt length=short sleeping=true
+Hive.2 = grunt length=short sleeping=true
+Hive.3 = grunt length=short speed=slow sleeping=true
+Hive.4 = grunt length=short sleeping=true
+Hive.5 = grunt length=short speed=fast sleeping=true
+Hive.6 = grunt length=short sleeping=true
+Hive.9 = patrol count=1 speed=slow staged=true trigger=enter
+Gut.9 = miniboss length=medium offspring=brood staged=true trigger=enter
+
+
+[streams]
+# The ending: words keep coming in the last room and pour in once the airlock opens,
+# so the player fights through to the airlock rather than clearing the room.
+Hive.8 = fast_short every=1.6 max=4 jitter=0.3 start=opened(Airlock)

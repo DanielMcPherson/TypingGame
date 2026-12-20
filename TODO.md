@@ -13,9 +13,10 @@ named. Reorder freely; keep this file the single list.
    kit), and a decoration pass. (GDD 9.5, 13)
 2. Per-room tileset/catalog overrides or a decal ramp, so the Long Hallway can shift from
    station art to the organic ship art along its length. (GDD 9.2 Long Hallway)
-3. Level-start continuity rule: Level N+1 opens on a copy of Level N's last room and
-   airlock; either a build-time check that the copy still matches, or a camera limit that
-   shows only the airlock section. Needed before Level 3. (GDD 9.2 Level 2)
+3. ~~Level-start continuity rule~~ Done on `claude/levels-and-boss`: Levels 3-12 open on
+   a copy of the previous level's last room (`tools/py/opening.py extract`), and
+   `python3 tools/py/opening.py check` compares every copy with its original. It flags
+   Level 2's copy of Level 1's Cargo bay (one row lower). (GDD 9.2 Level 2)
 
 ## 2. Things every playtester hits
 4. ~~Pause menu and quit to menu; window mode (fullscreen default, toggle, remembered);
@@ -28,13 +29,16 @@ named. Reorder freely; keep this file the single list.
 5. Dev level select screen (the prototype had one) to start any level directly.
 
 ## 3. Levels and their pieces
-6. Level 3 onward in the station/medbay zones; the Long Hallway needs longer console
-   passwords and a mini boss guarding the console. (GDD 9.2)
-7. Crossing level pieces: through-traffic lane words (entry marker to exit marker,
-   despawn at the exit), ragged packs, and the provoke rule (decide: hit-not-finished
-   turns on the player). (GDD 9.2 Crossing level)
-8. Sleeping words: staged words that wake on noise (shot radius, death ring, grenade
-   room), with a dim sleeping style. (GDD 9.2 Sleeping words level)
+6. ~~Level 3 onward~~ Drafted on `claude/levels-and-boss` (Levels 3-12, see
+   docs/LEVEL_PLAN.md); the Long Hallway (Level 10) has `code_length=long` consoles and
+   three mini bosses at its Gate. Furniture is a first pass. (GDD 9.2)
+7. ~~Crossing level pieces~~ Done on `claude/levels-and-boss`: `faller` and `crosser`
+   types (a fixed line, leaving when they can go no further), `jitter=` on streams for
+   ragged packs, and the provoke rule (hit but not finished turns on the player).
+   Level 9 draft. (GDD 9.2 Crossing level)
+8. ~~Sleeping words~~ Done on `claude/levels-and-boss`: `sleeping=true`, dim and still,
+   woken by a bullet passing close, a death nearby, or a touch. Level 11 draft.
+   (GDD 9.2 Sleeping words level)
 9. Guard-post respawn spawn rule, only if a level wants it. (GDD 9.2 guards note)
 10. Patrol mover: use the flow field and the nearest of player/crewmate like other words.
 
@@ -45,13 +49,24 @@ named. Reorder freely; keep this file the single list.
 13. Station messages: the device that delivers story text (door locks carry none). (GDD 2 Open)
 
 ## 5. Remaining in-scope systems
-14. Time freeze powerup. (GDD 7.8)
-15. Self-destruct timer and HUD readout; the final level. (GDD 9.3, 11)
-16. Final boss. (GDD 5.6; the prototype has only a sketch)
-17. Credits scene (calm scroll, the turn, credits attack in the shuttle, endless) and a
-    Licences screen showing Godot's and SCOWL's notices; LICENSES folder in the export.
-    (GDD 9.4, CREDITS.md)
-18. Music: replace the placeholder tracks; dynamic music. (GDD 10)
+14. ~~Time freeze powerup~~ Done on `claude/levels-and-boss`: grid char `z`. (GDD 7.8)
+15. ~~Self-destruct timer and HUD readout; the final level~~ Done on
+    `claude/levels-and-boss`: `[meta] self_destruct=` and `countdown=`, the checkpoint
+    on engagement, and the Level 12 draft. (GDD 9.3, 11)
+16. ~~Final boss~~ Done on `claude/levels-and-boss`: the `boss` type
+    (`words/boss_brain.gd`): word, minions, shield that breaks as it weakens, alien
+    script while shielded, flees and returns. (GDD 5.9)
+17. ~~Credits scene and Licences screen~~ Done on `claude/levels-and-boss`:
+    `ui/Credits.tscn` (shuttle in open space; the credits scroll on and stay; then the
+    music changes, every credit word takes the enemies' font and attacks, `mcpherson` and
+    `godot` as mini bosses, with new words from the edges; standard gun only, no grenades,
+    shield or pickups; until death, then THE END with the final score),
+    also on the main menu; `ui/Licences.tscn` shows Godot's licence, SCOWL's notice and the
+    fonts' OFL. The shuttle sprite is drawn by `tools/py/draw_shuttle.py` (no outside art). (GDD 9.4)
+18. Music: dynamic music is in (`autoload/music.gd`: Ovani layered songs through Ovani's
+    player, intensity from the words on screen). The Ovani player and songs are kept out
+    of this public repo; without them the prototype tracks play. Still to do: choose the
+    final Ovani packs (Hyper Action Countdown and Back Again are placeholders). (GDD 10)
 19. CREDITS.md TODOs: confirm the origin of the prototype's sound set and effect art,
     the Commodore font licence.
 

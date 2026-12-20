@@ -1,0 +1,136 @@
+# Level 4 (Hab Ring): draft from docs/LEVEL_PLAN.md "4. Confidence, the companion and the
+# valve". Dormitory -> Quarantine Office (the companion) -> Commissary -> Valve Hall ->
+# stair -> Laundry (rifle) -> airlock.
+# The companion has barricaded himself in the Quarantine Office at 60 health with six words
+# on him; he joins the player once they reach him and follows from there.
+# The Valve Hall is wide (the camera follows sideways). A bulkhead stands open in its right
+# wall and words pour through it (every 1.5 s, up to 8 at once). The console beside the
+# bulkhead opens nothing: it shuts the bulkhead, crushing whatever is in the doorway, and
+# the flood stops. The way on is the door at the top of the hall, with its own console.
+# A player who types the valve code gets the room back; nothing says so.
+# The Laundry is long, with two guards waiting at the far end and the rifle by the stair:
+# exactly the job the rifle is for, though the way out is the other way.
+# Remember: with him beside me I can just go for the console.
+# Opens on a copy of Level 3's Isolation and airlock, both doors shut behind the player (tools/py/opening.py check).
+
+[meta]
+name = Level4
+seed = 20260404
+wall_margin = 16
+void_is_solid = true
+camera_zoom = 1.0
+music = 1
+catalog = res://tiles/catalogs/scifi_01.json
+tileset = res://tiles/scifi_01_tileset.tres
+
+[rooms]
+A = Isolation palette=white
+R = Dormitory sign="DECK 04"
+S = Quarantine
+T = Commissary
+U = ValveHall camera=lockv sign="AREA 04"
+W = Laundry camera=lockv
+Link1 = 71 32 4 3 camera=follow nofill
+Link2 = 91 32 4 3 camera=follow nofill
+Link3 = 125 32 4 3 camera=follow nofill
+Stair = 150 15 3 10 camera=follow nofill
+
+[grid]
+# . floor   P player  E exit  D door  c computer  h heart  g grenade  a auto-aim ammo  f flamethrower ammo  r rifle ammo  s shield  z time freeze  t trigger  n NPC crewmate
+# 1-9 spawn group  H/V/G hazard/vent/grate floor  v vent in a wall (words come out below)  A.. room corners
+# Everything that is not floor is wall; the # outline is only a drawing aid.
+                                                                                                                                    W###############################################
+                                                                                                                                    #..............................................#
+                                                                                                                                    #.............................2................#
+                                                                                                                                    #.....................................h........#
+                                                                                                                                    #..1.....................................8.....#
+                                                                                                                                    #..............................................##################
+                                                                                                                                    #....2..........9......................8.......D...D............#
+                                                                                                                                    #......................9......2................D.E.D............#
+                                                                                                                                    #..............................................D...D............#
+                                                                                                                                    #...........................................8..##################
+                                                                                                                                    #...1.............9...........................c#
+                                                                                                                                    #..............................................#
+                                                                                                                                    #..................r..........2................#
+                                                                                                                                    #..............................................#
+                                                                                                                                    ##################...##########################W
+                                                                                                                                                     #...#
+                                                                                                                                                     #...#
+                                                                                                                                                     #...#
+                                                                                                                                                     #...#
+                                                                                                                                                     #...#
+                                                                                                                                                     #...#
+                                                                                                                                                     #...#
+                                                                                                                                                     #...#
+                                                                                                                                                     #...#
+                                                                                                                                                     #...#
+                                                                                                                                                     #DDD#
+ A#############################          R#############################                        T#############################    U####################...########################
+ #............................#          #............................#                        #............................#    #........................c.....................#
+ #............................#          #............................#    S###############    #............................#    #...................................1..........#
+ #.......##...................#          #..................1.........#    #..............#    #..........1...1.............#    #............................1.................#
+ #.......##...................#          #............................#    #..............#    #........................1...#    #..............................................#
+ #............................#          #............................######...1.......1..######.............9...1..........######..........................................1...######
+ #............................D...D....................................................................................2..2.......................................1...........2.D....#
+ #............................D...DP........................1...................1..n..1.......................2.................................................................D....#
+ #............................D...D.........1.................................................................................................................................2.D....#
+ #...................##.......#          #.........................1..######....1.....1...######............................######..............................................######
+ #...................##.......#          #............................#    #..............#    #..........1.................#    #..............................................#
+ #............................#          #......................1.....#    #..............#    #..................1.........#    #..............1...............................#
+ #............................#          #.........1..................#    ###############S    #..h.........................#    #..............................................#
+ #............................#          #............................#                        #............................#    #...........................................c..#
+ #############################A          #############################R                        #############################T    ###############################################U
+[end]
+
+[entities]
+Npc1 health=60 max_health=150
+Doorlock2 name=Stairs
+Doorlock3 name=Valve mode=close
+Doorlock name=Airlock
+
+[props]
+# The opening copy of the last level's last room, furnished as it was left.
+Isolation: lab_units 0 0
+Isolation: rack 27 0 h=3
+Isolation: cabinet_row 20 12 w=4
+Dormitory: cabinet_row 0 0 w=4
+Dormitory: lounge_{p} 8 0
+Dormitory: cabinet_row 14 0 w=4
+Dormitory: lounge_{p} 8 12
+Dormitory: cabinet_row 18 12 w=4
+Quarantine: crate_row 0 0 w=3
+Quarantine: barrels 11 0
+Quarantine: crate_block 0 7
+Quarantine: crate_row 10 8 w=3
+Commissary: counter_{p} 2 0 w=7
+Commissary: table_{p} 12 0
+Commissary: table_{p} 18 0
+Commissary: table_{p} 6 12
+Commissary: table_{p} 14 12
+Commissary: lounge_{p} 21 12
+ValveHall: generator_blue 0 0
+ValveHall: barrels 4 0
+ValveHall: rack 0 9 h=3
+ValveHall: workstation_{p} 34 0 w=4
+Laundry: cabinet_row 6 0 w=5
+Laundry: vat_row 24 0 w=5
+Laundry: cabinet_row 6 12 w=5
+Laundry: vat_row 30 12 w=4
+
+[spawns]
+Dormitory.1 = grunt length=medium staged=true trigger=enter
+Quarantine.1 = grunt length=medium speed=slow staged=true trigger=start
+Commissary.1 = grunt staged=true trigger=enter
+ValveHall.1 = grunt length=medium staged=true trigger=enter
+Laundry.1 = guard staged=true trigger=enter
+Commissary.2 = slow_long staged=true trigger=enter
+Laundry.2 = grunt length=medium staged=true trigger=enter
+Commissary.9 = miniboss length=short offspring=brood staged=true trigger=enter
+
+[streams]
+# The flood through the open bulkhead; shutting it (the Valve console) stops it.
+ValveHall.2 = grunt length=short every=1.5 max=8 stop=opened(Valve)
+# The ending: words keep coming in the last room and pour in once the airlock opens,
+# so the player fights through to the airlock rather than clearing the room.
+Laundry.9 = grunt every=2.8 max=4 jitter=0.4 start=enter(Laundry)
+Laundry.8 = fast_short every=1.4 max=5 jitter=0.3 start=opened(Airlock)

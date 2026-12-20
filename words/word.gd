@@ -67,6 +67,12 @@ var hold := false
 ## Type of the words a mini boss sheds per hit (WordTypes name).
 var offspring_type := "fast_short"
 var grenade_immune := false
+## The final boss's state machine (words/boss_brain.gd), when this word is the boss.
+var boss_brain: Node = null
+## Set while the boss hides behind its shield: nothing can target it.
+var shielded := false
+## When not zero, the body's size regardless of the label (the boss's alien script).
+var override_size := Vector2.ZERO
 ## Percent chance to drop loot on death (the prototype's loot_probability): half hearts,
 ## half grenades. Set from a spawn line's `loot=` option; 0 by default.
 var loot_chance := 0.0
@@ -92,6 +98,21 @@ var _touching: Array[Node2D] = []
 ## wakes them, or they are hit). They look like any other word: the player never
 ## sees a word standing inactive; if it is in view, it is moving.
 var dormant := false
+## Sleeping words (GDD 5.7): dormant and drawn dim, and they do NOT wake on sight,
+## only when disturbed -- hit, touched, a shot landing or a word dying nearby, or an
+## awake word blundering into them. Disturbance spreads.
+var sleeping := false
+const SLEEP_TINT := Color(0.55, 0.6, 0.7, 0.55)
+## A word dying wakes sleepers this close; a letter landing, this close.
+const DISTURB_DEATH := 230.0
+const DISTURB_SHOT := 150.0
+## Time freeze (GDD 7.8): until this tick (msec) every word, letter and the player
+## stand still; typing still works.
+static var frozen_until := 0
+
+
+static func is_frozen() -> bool:
+	return Time.get_ticks_msec() < frozen_until
 ## Vent words start inside the wall, drawn beneath the wall tiles, and slide out into
 ## the room before they become solid and targetable.
 var emerging := false
@@ -232,6 +253,62 @@ func make_miniboss(offspring := "fast_short") -> void:
 	_spawn_animation()
 
 
+## Turn this word into the final boss (GDD 5.9; words/boss_brain.gd): huge, never
+## explodes on contact, grenade-proof, and in charge of its own cycle of words,
+## minions and shield. `spec` is its resolved WordTypes spec.
+func make_boss(spec: Dictionary) -> void:
+	kind = "boss"
+	grenade_immune = true
+	knockback_impulse = 30.0
+	contact_dps = 10.0
+	label.label_settings.font = MINIBOSS_FONT
+	label.label_settings.outline_size = 10
+	label.label_settings.outline_color = Color(0.25, 0.0, 0.3, 0.85)
+	var brain: Node = load("res://words/boss_brain.gd").new()
+	brain.configure(spec)
+	set_mover(brain)
+	boss_brain = brain
+	brain.attach(self)
+
+
+## Replace the whole word (the boss speaks a new one each cycle).
+func retext(new_text: String, size := -1, animate := true) -> void:
+	if not in_flight.is_empty() or claimed_by != null:
+		release(ReleaseReason.DISAMBIGUATED)
+	regrow_timer.stop()
+	text = new_text
+	original = new_text
+	display = new_text
+	if size > 0:
+		label.label_settings.font_size = size
+	label.text = original
+	_height = label.get_minimum_size().y
+	_refit()
+	if animate:
+		_spawn_animation()
+
+
+func refit() -> void:
+	_refit()
+
+
+func text_height() -> float:
+	return _height
+
+
+func play_spawn_animation() -> void:
+	_spawn_animation()
+
+
+## The boss's last word has been typed: a long, loud death.
+func boss_death() -> void:
+	for i in 4:
+		var at := global_position + Vector2(randf_range(-0.5, 0.5) * _size.x, randf_range(-0.5, 0.5) * _size.y)
+		get_tree().create_timer(0.12 * i).timeout.connect(func(): if is_inside_tree(): ElectricExplosion.spawn(get_parent(), at))
+	get_tree().call_group("level_camera", "shake", 1.0, 16.0)
+	die(claimed_by)
+
+
 ## Scale in from nothing, as in the prototype's Spawn animation (visual only; the
 ## collision shape is never scaled).
 func _spawn_animation() -> void:
@@ -252,7 +329,7 @@ func is_claimed() -> bool:
 
 
 func can_be_claimed_by(shooter: Node) -> bool:
-	if _dying or emerging or not is_on_screen():
+	if _dying or emerging or shielded or not is_on_screen():
 		return false
 	if claimed_by == null or claimed_by == shooter:
 		return true
@@ -285,6 +362,8 @@ func reserve_letter(shooter: Node, bullet: Node) -> void:
 func apply_hit(bullet: Node) -> void:
 	if dormant:
 		wake()
+	if bullet is Node2D:
+		Word.disturb(get_tree(), (bullet as Node2D).global_position, DISTURB_SHOT)
 	in_flight.erase(bullet)
 	if _dying or display.is_empty():
 		return
@@ -306,6 +385,8 @@ func apply_hit(bullet: Node) -> void:
 			spawner.spawn_offspring(self, letter, travel)
 	GameState.add_score(GameState.SCORE_LETTER)
 	if display.is_empty():
+		if kind == "boss" and boss_brain and boss_brain.absorb_completion():
+			return
 		GameState.add_score(GameState.SCORE_WORD)
 		GameState.record_word()
 		if bullet.get("explode"):
@@ -427,6 +508,7 @@ func die(killer: Node, exploded := false) -> void:
 	explode_timer.stop()
 	regrow_timer.stop()
 	destroyed.emit(self, killer)
+	Word.disturb(get_tree(), global_position, DISTURB_DEATH)
 	if not exploded:
 		_drop_loot()
 	var clip: Array = DEATH_SFX[randi() % DEATH_SFX.size()]
@@ -470,7 +552,25 @@ func set_dormant(value: bool) -> void:
 
 
 func wake() -> void:
+	if sleeping:
+		sleeping = false
+		var t := create_tween()
+		t.tween_property(label, "modulate", Color.WHITE, 0.2)
 	set_dormant(false)
+
+
+func sleep() -> void:
+	sleeping = true
+	set_dormant(true)
+	hurtbox.set_deferred("monitoring", true)  # a touch wakes it
+	label.modulate = SLEEP_TINT
+
+
+## Wake every sleeping word within `radius` of `pos`.
+static func disturb(tree: SceneTree, pos: Vector2, radius: float) -> void:
+	for w in tree.get_nodes_in_group("words"):
+		if is_instance_valid(w) and w.get("sleeping") and (w as Node2D).global_position.distance_to(pos) <= radius:
+			w.wake()
 
 
 ## Appear from a wall recess at `from` (a vent cell), sliding to `target` on the floor.
@@ -503,11 +603,14 @@ func _physics_process(delta: float) -> void:
 			_finish_emerge()
 		return
 	if dormant:
-		if is_on_screen():
+		if is_on_screen() and not sleeping:
 			wake()
 		else:
 			velocity = Vector2.ZERO
 			return
+	if Word.is_frozen():
+		velocity = Vector2.ZERO
+		return
 	if _grace_left > 0.0:
 		_grace_left -= delta
 	if claimed_by != null and not is_on_screen() and _grace_left <= 0.0:
@@ -528,6 +631,11 @@ func _physics_process(delta: float) -> void:
 	velocity = desired + _knockback
 	_knockback = _knockback.lerp(Vector2.ZERO, 1.0 - exp(-knockback_decay * delta))
 	move_and_slide()
+	# An awake word blundering into a sleeper wakes it.
+	for i in get_slide_collision_count():
+		var other := get_slide_collision(i).get_collider()
+		if other is Word and other.sleeping:
+			other.wake()
 	if desired.length() > 1.0 and get_real_velocity().length() < desired.length() * 0.2:
 		_stuck_time += delta
 		_wedged_total += delta
@@ -557,9 +665,11 @@ func _physics_process(delta: float) -> void:
 
 
 func _on_hurtbox_body_entered(body: Node2D) -> void:
+	if sleeping and (body.is_in_group("player") or body.is_in_group("npc")):
+		wake()
 	if (body.is_in_group("player") or body.is_in_group("npc")) and not _touching.has(body):
 		_touching.append(body)
-		if explode_timer.is_stopped() and kind != "miniboss":
+		if explode_timer.is_stopped() and kind != "miniboss" and kind != "boss":
 			explode_timer.start(explode_after)
 
 
@@ -617,6 +727,8 @@ func _refit() -> void:
 	label.text = display
 	var w := label.get_minimum_size().x if not display.is_empty() else 8.0
 	_size = Vector2(maxf(w, 8.0), _height)
+	if override_size != Vector2.ZERO:
+		_size = override_size
 	label.size = _size
 	label.position = -_size * 0.5
 	_body_shape.size = _size

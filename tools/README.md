@@ -46,7 +46,7 @@ $G --path . --script res://tools/screenshot_scene.gd -- res://levels/tutorial.ts
   .  floor        ' ' wall     # + - |  also wall (the formatter draws a # outline)
   P  player       E  exit      D  door (walkable)    c  door-lock computer
   h  heart        g  grenade   a  auto-aim ammo (shots=100)   f  flamethrower ammo (shots=50)
-  r  rifle ammo (shots=20)     s  shield bubble      t  spawn trigger      1-9 spawn group
+  r  rifle ammo (shots=20)     s  shield bubble      z  time freeze  t  spawn trigger      1-9 spawn group
   H  hazard floor V  vent      G  grate floor        A-Z room corners (not P E D H V G)
 [end]
 [entities]  overflow lines: "<char> <name> <x> <y> [k=v]" or "exit_width Exit 2"
@@ -467,6 +467,55 @@ with random single objects: every obstacle is an intentional arrangement.
   does the same with the player jumping between waypoints, for chasing-word reports:
   `$G --headless --path . --script res://tools/nav_probe.gd -- res://levels/level2.tscn 70,15 73,16 10 600`.
 
+## Later-level pieces (branch `claude/levels-and-boss`)
+
+Used by the drafts `levels/level3`, `level4`, `level9`, `level11` and `level12`; each
+draft has a headless test `tools/test_levelN.gd`, and `tools/test_mechanics.gd` and
+`tools/test_boss.gd` cover the pieces on their own.
+
+- **Final boss** (`boss` type, `words/boss_brain.gd`, GDD 5.9): a huge word that cycles
+  vulnerable -> sheds minions -> shielded (its word turns into alien script under a
+  shield) -> the shield breaks once its brood is dead -> the next, smaller word. Spawn
+  line keys: `cycles=5`, `say=hunger/unmade/...` (one word per cycle), `minions=` (per
+  cycle, `/`-joined, `+`-joined `type*N`), `leash=` (tiles), `shoot_from=` (cycle it
+  starts firing letters). One fight can be split into acts: `flee_after=2 flee=9` makes
+  it run to the room's group 9 markers after two words, raising `fled(Room.N)`; a later
+  line with `start=2` brings it back smaller at its third word. Give the flee markers a
+  rule of their own (`Core.9 = grunt trigger=never`) so nothing spawns on them.
+- **Self-destruct** (`fx/self_destruct.gd`, GDD 9.6): `[meta] self_destruct =
+  opened(Detonator)` and `countdown = 240`. When the trigger fires the countdown runs
+  without pausing, the alarm sounds, the `self_destruct` event fires (usable as a
+  spawn trigger), and `GameFlow.checkpoint` is taken; a retry restarts at that moment
+  with the full countdown. The level must be in `GameFlow.LEVELS`.
+- **Consoles**: `Doorlock name=Door1 locked=fled(Room.1)` stays LOCKED until the
+  event (`hint="..."` shows on the console meanwhile; Level 12 no longer uses a lock:
+  its boss has `leash=0` and its body bars the mouth of the shaft instead); `mode=close` shuts its door instead of opening it (crushing words in the
+  doorway; the door is built open); `door=Door4` names the door instead of the nearest.
+- **Streams** take `jitter=0.4` (each gap is `every` give or take that fraction) and
+  `stop=opened(Valve)` (off for good once the event fires).
+- **Sleeping words** (GDD 5.7): `sleeping=true` on any spawn line. Placed at level
+  start, dim and still; a bullet passing within 150 px, a death within 230 px or a
+  touch wakes one. Their default trigger is `never`; name one to wake the whole group.
+- **Phrases**: `phrase=stop_no_do_not` gives the group's markers one word each, read
+  top to bottom then left to right (underscores are spaces).
+- **Traffic** (GDD 5.8): `faller` (dir down) and `crosser` (`dir=right|left|up|down`)
+  hold a fixed line, ignore the player and leave when they can go no further; hit but
+  not finished, one turns on the player (`provoke=false` to turn that off).
+- **Blockers** (GDD 5.4): `blocker` holds a ring `ring=3` tiles from the player, ahead
+  of where the player is heading.
+- **Level openings**: every level from 3 on starts on a copy of the previous level's
+  last room. `python3 tools/py/opening.py extract levels/levelN.level [--letter A]`
+  prints the copy (walls, floor, both airlock doors, three hall cells) to paste into
+  the next level's grid; `python3 tools/py/opening.py check` compares every copy in
+  `GameFlow.LEVELS` with its original.
+- **Long console codes**: `Doorlock name=Gate code_length=long` picks a long word
+  (`code=` still sets one outright).
+- **Streams that start late**: `start=looted(Loot)` holds a stream until the event;
+  `looted(Room)` fires when any pickup in that room is taken.
+- **Time freeze**: grid char `z` (`seconds=` on its entity line, default 5).
+- **Dying crewmate**: `Npc1 doomed=true doom_after=2.5`: it fades once on screen and
+  dies, never rescued.
+
 ## Word navigation
 
 `navigation/flow_field.gd` (added to every level by `scenes/level.gd`) runs a
@@ -502,3 +551,9 @@ Bullets aim at the frontmost displayed letter that has a clear line from the
 shooter (`Word.aim_point`: three physics rays, centre and 6 px to either side, so a
 grazing corner does not count as clear), so a word half hidden behind a wall is hit
 on its visible part; the front letter is still the one removed.
+
+## Automated player
+
+`tools/autoplay.gd` plays levels with an automated player (`tools/autoplay/bot.gd`) at a
+chosen typing speed and reports finishes, deaths and the damage taken in each room. See
+`docs/AUTOPLAY.md`. `tools/test_exits.gd` checks that every level has a working exit.

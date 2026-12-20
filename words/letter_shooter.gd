@@ -51,6 +51,9 @@ func _start_moving() -> void:
 
 
 func _on_timer() -> void:
+	if Word.is_frozen():
+		_timer.start(0.2)
+		return
 	match state:
 		State.MOVING:
 			if word.get("dormant") or word.get("emerging") or not word.is_on_screen():

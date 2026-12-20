@@ -33,6 +33,13 @@ func _ready() -> void:
 	GameState.companion_at_level_start = GameState.companion.duplicate()
 	if not GameState.companion.is_empty():
 		call_deferred("_spawn_companion")
+	# The final level's countdown (GDD 9.6); it also restores the checkpoint on a retry.
+	if has_meta("self_destruct"):
+		var sd := SelfDestruct.new()
+		sd.name = "SelfDestruct"
+		sd.trigger = str(get_meta("self_destruct"))
+		sd.countdown = float(get_meta("countdown", 240.0))
+		add_child.call_deferred(sd)
 
 
 func _restore_shield(fraction: float) -> void:
@@ -56,5 +63,22 @@ func _spawn_companion() -> void:
 	npc.set("max_health", float(GameState.companion.get("max_health", 60.0)))
 	npc.set("health", float(GameState.companion.get("health", 60.0)))
 	npc.set("rescued", true)
-	npc.position = player.position + Vector2(-96, 0)
+	npc.position = player.position + _companion_offset(player.position)
 	holder.add_child(npc)
+
+
+## Where the companion stands at the start: a step and a half from the player, on the
+## player's side of the nearest door. Every level opens just past an airlock that shuts
+## behind the player, so a fixed step back would put the companion inside it.
+func _companion_offset(at: Vector2) -> Vector2:
+	var nearest: Node2D = null
+	for d in get_tree().get_nodes_in_group("doors"):
+		if d is Node2D and (nearest == null or d.global_position.distance_to(at) < nearest.global_position.distance_to(at)):
+			nearest = d
+	if nearest == null or nearest.global_position.distance_to(at) > 256.0:
+		return Vector2(-96, 0)
+	var away := at - nearest.global_position
+	# Step along the axis that leads away from the door (doors are horizontal or vertical runs).
+	if absf(away.x) >= absf(away.y):
+		return Vector2(96.0 * signf(away.x), 0)
+	return Vector2(0, 96.0 * signf(away.y))

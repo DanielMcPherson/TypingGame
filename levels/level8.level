@@ -1,0 +1,104 @@
+# Level 8 (Breach): draft from docs/LEVEL_PLAN.md "8. Alien transition". The first alien level.
+# Opens on a copy of Level 7's Dome and airlock, both doors shut behind the player.
+# Docking Ring (station crates and furniture still, on the alien floor) -> the Breach (a hole
+# torn into the alien hull, ragged) -> Hull Gallery -> Crossing -> Spine -> airlock.
+# First phrases: in the Hull Gallery two staged words sit one above the other across the
+# corridor and wake together as the player walks up: GO / BACK. Further on, NOT / HERE.
+# Nothing comments on them.
+# Traffic glimpsed: in the Crossing a column of words falls down the far end of the room,
+# top to bottom, ignoring the player unless the player gets in the way (or shoots one and
+# leaves it alive, when it turns). The way on is across the column.
+# Remember: wait. Did those words just say something?
+
+[meta]
+name = Level8
+seed = 20260808
+wall_margin = 16
+void_is_solid = true
+camera_zoom = 1.0
+music = 1
+catalog = res://tiles/catalogs/alien_01.json
+tileset = res://tiles/alien_01_tileset.tres
+
+[rooms]
+B = DockingRing sign="DECK 08"
+F = Crossing camera=lockh
+J = Spine sign="AREA 08"
+Arrival = 46 17 4 3 camera=follow nofill
+Breach = 79 14 15 9 camera=follow nofill
+HullGallery = 94 16 48 5 camera=follow nofill
+Link = 172 17 4 3 camera=follow nofill
+A = Dome camera=follow palette=white sign="AREA 07"
+
+[grid]
+# . floor   P player  E exit  D door  c computer  h heart  g grenade  a auto-aim ammo  f flamethrower ammo  r rifle ammo  s shield  z time freeze  t trigger  n NPC crewmate
+# 1-9 spawn group  H/V/G hazard/vent/grate floor  v vent in a wall (words come out below)  A.. room corners
+# Everything that is not floor is wall; the # outline is only a drawing aid.
+
+
+
+
+
+
+                                                                                                                                              F#############################
+ A#####################################                                                                                                       #...................2..2..2..#
+ #....................................#                                                                                                       #............................#
+ #....................................#                                                                                                       #............................#
+ #....................................#                                                                                                       #.......1....................#
+ #....................................#           B#############################                                                              #............................#    J#############################
+ #....................................#           #............................#                                                              #............................#    #............................#
+ #....................................#           #............................# ##### #####                                                  #............................#    #............................#
+ #....................................#           #...........1.....1..........###...# #...####                                               #............................#    #....9......1..1..9.......8..#
+ #....................................#           #.......................1..........###......#################################################............................#    #............................#
+ #....................................#############...................9...............................t...................t................................................######.........9.2.........8......##################
+ #....................................D...D.......................................1..1...1............t.....1.............t.....2.........................................................................2..D...D............#
+ #....................................D...DP..........................................................t...................t...........................................................................1......D.E.D............#
+ #....................................D...D.......................1...................................t.....1.............t.....2.....................1.................................................2....D...D............#
+ #....................................#############...................................................t...................t...........h....................................######............................##################
+ #....................................#           #.........1.....................###.........#################################################............................#    #............................#
+ #....................................#           #...................1...........# ####...####                                               #............................#    #...............1............#
+ #....................................#           #.....h......................####    #####                                                  #...1........................#    #...................1....8...#
+ #....................................#           #............................#                                                              #............................#    #..........................c.#
+ #....................................#           #############################B                                                              #...9........................#    #############################J
+ #....................................#                                                                                                       #.........1..................#
+ #....................................#                                                                                                       #............................#
+ #....................................#                                                                                                       #.........................1..#
+ #####################################A                                                                                                       #............................#
+                                                                                                                                              #############################F
+[end]
+
+[entities]
+Doorlock name=Airlock
+
+[props]
+# The opening copy of the last level's last room, furnished as it was left.
+Dome: planter_{p} 8 0 w=4
+Dome: planter_{p} 22 0 w=4
+Dome: planter_{p} 8 20 w=4
+Dome: planter_{p} 22 20 w=4
+DockingRing: crate_row 0 0 w=4
+DockingRing: crate_block 8 0
+DockingRing: barrels 20 0
+DockingRing: crate_block 0 11
+DockingRing: crate_row 14 12 w=4
+DockingRing: blue_barrels 24 12
+Spine: rack 0 0 h=3
+
+[spawns]
+DockingRing.1 = grunt length=medium staged=true trigger=enter
+HullGallery.1 = grunt speed=slow phrase=go_back staged=true trigger=HullGallery.t1
+HullGallery.2 = grunt speed=slow phrase=not_here staged=true trigger=HullGallery.t2
+Crossing.1 = grunt length=medium staged=true trigger=enter
+Spine.1 = slow_long staged=true trigger=enter
+Breach.1 = grunt staged=true trigger=enter
+Spine.2 = grunt length=medium staged=true trigger=enter
+DockingRing.9 = miniboss length=medium offspring=brood staged=true trigger=enter
+Crossing.9 = miniboss length=medium staged=true trigger=enter
+
+[streams]
+# The column at the far end: words fall top to bottom and leave.
+Crossing.2 = faller every=1.1 max=7 jitter=0.4
+# The ending: words keep coming in the last room and pour in once the airlock opens,
+# so the player fights through to the airlock rather than clearing the room.
+Spine.9 = grunt every=3.4 max=3 jitter=0.4 start=enter(Spine)
+Spine.8 = fast_short every=2.0 max=3 jitter=0.3 start=opened(Airlock)

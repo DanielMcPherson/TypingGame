@@ -1,0 +1,134 @@
+# Automated player
+
+`tools/autoplay/bot.gd` plays the game through the real controls, and
+`tools/autoplay.gd` runs it through the levels and reports how each attempt went.
+Nothing in it ships: the web and desktop presets leave `tools/` out.
+
+```
+G=~/bin/Godot_v4.6.1-stable_linux.x86_64
+$G --headless --fixed-fps 60 --path . --script res://tools/autoplay.gd -- \
+    levels=1-12 mode=fresh wpm=50 accuracy=0.96 seed=1 tries=1 limit=600 out=/tmp/run.json
+```
+
+`--fixed-fps 60` runs game time as fast as the machine allows: all twelve levels take
+about a minute and a half. Options:
+
+| option | default | meaning |
+|---|---|---|
+| `wpm` | 45 | typing speed, five letters a word |
+| `accuracy` | 0.96 | chance each key is the right one; a wrong key is a real misfire |
+| `levels` | 1-12 | e.g. `3`, `5,7,10`, `1-12` |
+| `mode` | campaign | `campaign`: health, grenades, ammo, weapons and the companion carry over and a death retries the level (from the checkpoint in Level 12) up to `tries` times. `fresh`: every level starts from a new game, so each is measured on its own |
+| `tries` | 3 | attempts per level in campaign mode |
+| `limit` | 900 | most seconds of game time per attempt |
+| `trace` | 0 | `1` prints a line a second: position, health, words close, what it is doing |
+| `out` | | write every attempt as JSON |
+
+Each attempt prints one JSON line: outcome (`complete`, `died`, `timeout`), game time,
+damage taken and healed, lowest health, words, keys, mistakes, grenades, the most
+words close at once, and `rooms`, the damage taken in each room. `rooms` is the
+quickest way to find what makes a level hard.
+
+## How it plays
+
+It plays like a person with two hands and a keyboard, and sees only what a player sees:
+
+- Letters are real key events at `wpm`, with a pause before each new word and a wrong
+  key now and then. Incoming letters from shooters are answered first, mid-word, as
+  the game allows.
+- It types at the nearest awake word on screen and leaves sleeping, dormant, shielded
+  and emerging words alone.
+- It either walks or types. It stands to fight while a word is on screen within about
+  six cells, and backs off from a word about to touch it (unless backing off does not
+  open a gap). After nine seconds standing with nothing very close, it pushes on for a
+  moment, as a player gives up on clearing a flood.
+- It walks a shortest path to the exit airlock, through shut doors to their consoles
+  (typing the code), waits at a door that opens on an event, steers round sleeping
+  words, and detours for pickups in plain sight (hearts only when hurt).
+- It throws a grenade when under a third of its health with three words close.
+
+It does not dodge cleverly, use the rifle or flamethrower on purpose, or play for
+score, so it is weaker than a good player at the same speed. Read its numbers as a
+comparison between levels, not as what a person will feel.
+
+## Results (December 20, 2026)
+
+`mode=fresh`, four runs per speed, accuracy 0.96. Finished runs out of runs, and
+median damage taken (100 is a death). The target is the wave in the design (GDD 9.2):
+1 to 3 climb gently, 4 empowering, 5 harder, 6 a breather, 7 to 9 climb again, 10 the
+peak, 11 quiet but tense, 12 climactic but below 10.
+
+| level | 35 wpm | 50 wpm | 65 wpm |
+|---|---|---|---|
+| 1 | 4/4, 0 | 4/4, 0 | 4/4, 0 |
+| 2 | 2/4, 63 | 2/4, 62 | 3/4, 85 |
+| 3 | 4/4, 21 | 4/4, 10 | 4/4, 0 |
+| 4 | 3/4, 18 | 4/4, 0 | 4/4, 13 |
+| 5 | 1/4, 100 | 3/4, 38 | 4/4, 1 |
+| 6 | 3/4, 26 | 3/4, 11 | 4/4, 0 |
+| 7 | 3/4, 63 | 4/4, 20 | 4/4, 46 |
+| 8 | 3/4, 60 | 4/4, 16 | 3/4, 28 |
+| 9 | 4/4, 88 | 4/4, 39 | 4/4, 0 |
+| 10 | 0/4, 70 | 3/4, 87 | 4/4, 35 |
+| 11 | 4/4, 1 | 4/4, 1 | 4/4, 1 |
+| 12 | 3/4, 77 | 4/4, 65 | 3/4, 31 |
+
+Damage varies a lot from run to run, because the words and their arrival differ each
+time; a single run says little. At 35 wpm Levels 5 and 10 are out of reach, as a slow
+typist would find them; at 50 wpm Level 10 is the only one that kills more often than
+Level 2 does.
+
+The automated player handles mini bosses worse than a person does (it keeps typing the
+mini boss while its brood closes in), so rooms with mini bosses read harder here than
+they will play.
+
+### End credits and Level 12's boss (December 20)
+
+`levels=13` plays the end credits: the bot types until it dies, and `time` is how long it
+lasted (about 19 s of that is the roll and the pause before the turn). Three seeds each:
+
+| wpm | lasted (s) | words |
+|---|---|---|
+| 40 | 77 to 79 | 22 to 25 |
+| 50 | 79 to 85 | 26 to 27 |
+| 65 | 85 to 95 | 31 to 52 |
+
+Level 12 with the boss holding the shaft's mouth (`leash=0`, no lock on the console):
+finished in all six runs at 40, 50 and 60 wpm (two seeds each), median damage 58 at 50.
+
+### Endings and mini bosses (December 19 and 20)
+
+- Every level from 3 to 11 ends under fire: a stream in the last room starts when the
+  player walks in (`<Room>.9 ... start=enter(Room)`), and a faster burst of short words
+  comes out near the airlock the moment its console opens (`<Room>.8 ...
+  start=opened(Airlock)`, the Gate's console in Level 10; in the Hive the burst comes
+  from near the airlock only, away from the sleepers). The streams
+  only run while the player is in that room, so stepping into the airlock is the
+  relief. The rates climb with the level and back off for 6 and 11; Level 7's Dome has
+  only the burst, because its four shooters are already the event.
+- Mini bosses throughout from Level 4: one each in 4 (Commissary), 5 (Filter), 6
+  (Relay), 7 (Telescope Room), 9 (Platform) and 11 (Gut), two in 8 (Docking Ring,
+  Crossing), four in 10 (one in the First Hallway and the Gate's three, as in the
+  GDD), with Level 2's and Level 3's mini bosses before them. Most shed `brood` words
+  that walk, and the early ones have short words.
+- The final boss speaks: each word typed sends out a sentence as part of its brood,
+  in a row that reads left to right (`speak=do_not_do_this/stop/you_will_die_too/
+  you_are_alone/no`), and its later broods hold mini bosses again (`lesser`, a mini
+  boss with medium words and a walking brood).
+- Level 10's Gate console has an ordinary code now, not a long one, since it has its
+  three mini bosses back.
+- The automated player runs for the airlock once it is open and close by, and its
+  report counts the words still close when the airlock seals (`left`).
+
+### Earlier tuning (December 19)
+
+- Level 5, Pump Hall: the vents poured faster (every 1.2 s, up to 10) than a 50 wpm
+  player can type. Now every 2.5 s, up to 5.
+- Level 7: the Dome has four shooters, not six.
+- Level 10: the hallway streams stop once the player is through to the next part.
+- Level 12: the final boss's brood is set per cycle (`minions=`), and the escape run
+  streams a little slower.
+
+Two whole playthroughs in `mode=campaign` at 45 wpm (before the endings were added)
+finished all twelve levels without a death: carried grenades, ammo and weapons make a
+run through the game easier than each level on its own.
