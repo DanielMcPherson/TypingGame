@@ -87,8 +87,8 @@ they will play.
 - Every level from 3 to 11 ends under fire: a stream in the last room starts when the
   player walks in (`<Room>.9 ... start=enter(Room)`), and a faster burst of short words
   comes out near the airlock the moment its console opens (`<Room>.8 ...
-  start=opened(Airlock)`; the Gate's console in Level 10, the first keystroke at the
-  console in the Hive is not used, so the sleepers are not woken early). The streams
+  start=opened(Airlock)`, the Gate's console in Level 10; in the Hive the burst comes
+  from near the airlock only, away from the sleepers). The streams
   only run while the player is in that room, so stepping into the airlock is the
   relief. The rates climb with the level and back off for 6 and 11; Level 7's Dome has
   only the burst, because its four shooters are already the event.
