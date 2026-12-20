@@ -88,19 +88,23 @@ func _ready() -> void:
 		_door.call_deferred("open")  # a hand-placed valve whose door was not built open
 	if not locked_until.is_empty():
 		locked = true
+		# Several triggers may be given, joined by "|": any one of them unlocks it
+		# (Level 12: the boss flees, or its group is gone however that happened).
+		var events := []
+		for t in locked_until.split("|", false):
+			events.append(EncounterDirector.event_for(t.strip_edges(), ""))
 		var director := get_tree().get_first_node_in_group("encounter_director")
-		var event := EncounterDirector.event_for(locked_until, "")
 		if director:
-			director.event_fired.connect(func(e): if e == event: unlock_console())
+			director.event_fired.connect(func(e): if events.has(e): unlock_console())
 		else:
-			call_deferred("_connect_lock", event)
+			call_deferred("_connect_lock", events)
 	deactivate()
 
 
-func _connect_lock(event: String) -> void:
+func _connect_lock(events: Array) -> void:
 	var director := get_tree().get_first_node_in_group("encounter_director")
 	if director:
-		director.event_fired.connect(func(e): if e == event: unlock_console())
+		director.event_fired.connect(func(e): if events.has(e): unlock_console())
 
 
 ## The lock's event has happened: the console comes alive (and takes a player

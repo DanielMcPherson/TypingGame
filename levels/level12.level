@@ -78,7 +78,7 @@ EscapeRun = 120 29 40 5 camera=follow nofill
 [end]
 
 [entities]
-Doorlock name=Detonator locked=fled(Core.1) hint="Drive it off"
+Doorlock name=Detonator locked=fled(Core.1)|cleared(Core.1) hint="Drive it off"
 # No console at the shuttle airlock: the boss's last word opens it.
 Exit open_on=cleared(ShuttleBay.1)
 

@@ -67,6 +67,13 @@ func _check(level: String) -> void:
 			var d := p.get_node_or_null(p.get("door_path"))
 			if d:
 				panelled[d] = true
+	# A console locked until an event must also open when its guard's group is gone
+	# however that happened, so no run can end at a console that never unlocks.
+	if panels:
+		for p in panels.get_children():
+			var lu := str(p.get("locked_until"))
+			if not lu.is_empty():
+				_expect(lu.contains("cleared("), "%s: %s is locked until %s with no cleared() fallback" % [level, p.name, lu])
 	var far_doors := {}
 	var airlocks := 0
 	if doors:

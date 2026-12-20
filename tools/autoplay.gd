@@ -110,7 +110,7 @@ func _finish_attempt() -> void:
 		"words": _gs.words, "keys": _gs.keys, "mistakes": _gs.mistakes,
 		"grenades": _bot.get("grenades_thrown"), "pushes": _bot.get("pushes"), "retreats": _bot.get("retreats"), "left": _bot.get("left_at_seal"), "escapes": _bot.get("escapes"),
 		"max_close": _bot.get("max_close"), "stand": snappedf(_bot.get("stand_time_total"), 0.1),
-		"note": _bot.get("note"), "rooms": _bot.get("room_damage"), "pos": str((_scene.get_node("Player") as Node2D).global_position / 64.0),
+		"note": _bot.get("note"), "rooms": _bot.get("room_damage"), "seen": (_bot.get("seen") as Dictionary).keys(), "pos": str((_scene.get_node("Player") as Node2D).global_position / 64.0),
 	}
 	_results.append(r)
 	print(JSON.stringify(r))

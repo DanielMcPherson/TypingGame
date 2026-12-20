@@ -55,6 +55,9 @@ var stand_time_total := 0.0
 var note := ""  # why it is waiting, for the report
 ## Damage taken in each room (by the director's enter events), for the report.
 var room_damage := {}
+## Kinds of word and movers seen in the level (miniboss, shooter, boss, guard, ...).
+var seen := {}
+var _seen_clock := 0.0
 var _room := "start"
 var _hp := -1.0
 
@@ -121,6 +124,16 @@ func _physics_process(delta: float) -> void:
 	if _hp >= 0.0 and _gs.health < _hp:
 		room_damage[_room] = snappedf(float(room_damage.get(_room, 0.0)) + _hp - _gs.health, 0.1)
 	_hp = _gs.health
+	_seen_clock -= delta
+	if _seen_clock <= 0.0:
+		_seen_clock = 1.0
+		for w in get_tree().get_nodes_in_group("words"):
+			if not is_instance_valid(w):
+				continue
+			seen[str(w.get("kind"))] = true
+			var mv = w.get("mover")
+			if mv != null and mv.get_script() != null:
+				seen[str(mv.get_script().resource_path).get_file().get_basename()] = true
 	if field == null:
 		field = level.get_node_or_null("FlowField")
 	_replan -= delta
