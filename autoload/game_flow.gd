@@ -144,6 +144,11 @@ func show_licences() -> void:
 	_go(LICENCES)
 
 
+## The scene last asked for (tests read it when transitions are off).
+var last_scene := ""
+
+
 func _go(path: String) -> void:
+	last_scene = path
 	if transitions_enabled:
 		get_tree().change_scene_to_file.call_deferred(path)

@@ -206,8 +206,8 @@ station message: the station must be destroyed) -> **Hive** -> airlock.
 Remember: *don't shoot unless you mean it.*
 
 ### 12. The core (organic_01)
-Approach (phrases: STOP, NO, DO NOT) -> **Core Chamber**: the boss blocks the
-self-destruct console; two cycles and it flees through a membrane -> the
+Approach (phrases: STOP, NO, DO NOT) -> **Core Chamber**: the boss sits in the mouth
+of the shaft, its body barring the self-destruct console; two cycles and it flees through a membrane -> the
 player engages self-destruct (checkpoint, 4:00 timer) -> **Escape**: a new route
 opened by the first explosions, streams everywhere -> **Shuttle Bay**: the boss
 returns and blocks the shuttle, three more cycles; its last word is the last
@@ -228,7 +228,7 @@ All of these are on the `claude/levels-and-boss` branch, each with a headless te
 | 8 | phrases (`phrase=go_back` across a group's markers) | encounter director; Level 12 draft opens on one |
 | 9 | falling and crossing words (`faller`, `crosser`), ragged packs (`jitter=`), provoke rule | `words/movers/cross_mover.gd`; Level 9 draft |
 | 11 | sleeping words (`sleeping=true`), station message (a `[prompts]` pair for now) | `words/word.gd`; Level 11 draft |
-| 12 | final boss (`boss`), console locked until it flees (`locked=fled(Core.1)`), self-destruct timer and checkpoint (`self_destruct=` / `countdown=` in `[meta]`) | `words/boss_brain.gd`, `words/alien_script.gd`, `fx/self_destruct.gd`; Level 12 draft, `tools/test_boss.gd` |
+| 12 | final boss (`boss`), holding the shaft's mouth until it flees (`leash=0`), self-destruct timer and checkpoint (`self_destruct=` / `countdown=` in `[meta]`) | `words/boss_brain.gd`, `words/alien_script.gd`, `fx/self_destruct.gd`; Level 12 draft, `tools/test_boss.gd` |
 
 ## Endings and mini bosses (December 20)
 
