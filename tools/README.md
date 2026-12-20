@@ -487,8 +487,9 @@ draft has a headless test `tools/test_levelN.gd`, and `tools/test_mechanics.gd` 
   without pausing, the alarm sounds, the `self_destruct` event fires (usable as a
   spawn trigger), and `GameFlow.checkpoint` is taken; a retry restarts at that moment
   with the full countdown. The level must be in `GameFlow.LEVELS`.
-- **Consoles**: `Doorlock name=Detonator locked=fled(Core.1)` stays LOCKED until the
-  event; `mode=close` shuts its door instead of opening it (crushing words in the
+- **Consoles**: `Doorlock name=Door1 locked=fled(Room.1)` stays LOCKED until the
+  event (`hint="..."` shows on the console meanwhile; Level 12 no longer uses a lock:
+  its boss has `leash=0` and its body bars the mouth of the shaft instead); `mode=close` shuts its door instead of opening it (crushing words in the
   doorway; the door is built open); `door=Door4` names the door instead of the nearest.
 - **Streams** take `jitter=0.4` (each gap is `every` give or take that fraction) and
   `stop=opened(Valve)` (off for good once the event fires).

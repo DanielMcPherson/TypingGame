@@ -1,10 +1,10 @@
 # Level 12 (The Core): the end of the game, inside the organic ship. Draft built from
 # docs/LEVEL_PLAN.md "12. The core"; GDD 5.9 (final boss) and 9.6 (self-destruct).
 # Approach: a gullet where the words left in the way spell STOP NO DO NOT, read from left
-# to right as the player walks into them -> Core: the boss sits between the player and the
-# Detonator console, which stays locked while it lives. Two words and it breaks off and
-# runs for the membrane in the far corner (fled(Core.1)); the console unlocks. Opening the
-# console arms the ship (self_destruct, 4:00 that never pauses; the checkpoint is taken
+# to right as the player walks into them -> Core: the boss sits in the mouth of the shaft,
+# its body barring the way to the Detonator console just inside (leash=0: it holds the
+# gap and never chases). Two words and it breaks off and runs for the membrane in the far
+# corner (fled(Core.1)), leaving the way open. Opening the console arms the ship (self_destruct, 4:00 that never pauses; the checkpoint is taken
 # here) and opens the shaft door; the first brood pours out of the walls -> Escape: the
 # shaft and the long run, streams the whole way, hearts and a grenade to spend -> Shuttle
 # Bay: the boss is back between the player and the shuttle airlock, smaller, three more
@@ -45,14 +45,14 @@ EscapeRun = 120 29 40 5 camera=follow nofill
  #..............................######....................#                                     #............................#
  #..............................#####.....................#        ##############################............................#
  #..............................####......................D...D...........h..................................................#
- #..............................###.......................D...DP..............1...1...1...1...................1..............#
+ #..............................###.......................D...DP..............1...1...1...1..................................#
  #........................................................D...D..............................................................#
  #........................................................#        ##############################............................#
  #........................................................#                                     #.....................2......#
  #........................................................#                                     #.....2......................#
  #.............##.........................................#                                     #............................#
- #............###...................................#######                                     #.g.......h.....a..........c.#
- #...........##.....#...............................#######                                     ########################...##K
+ #............###...................................#######                                     #.g.......h.....a........1...#
+ #...........##.....#...............................#######                                     ########################..c##K
  ##############.....#...............................#######                                                            #DDD#
  ##############.....................................#######                                                            #...#
  ##############.....................................#######                                                            #...#
@@ -78,13 +78,13 @@ EscapeRun = 120 29 40 5 camera=follow nofill
 [end]
 
 [entities]
-Doorlock name=Detonator locked=fled(Core.1)|cleared(Core.1) hint="Drive it off"
+Doorlock name=Detonator
 # No console at the shuttle airlock: the boss's last word opens it.
 Exit open_on=cleared(ShuttleBay.1)
 
 [spawns]
 Approach.1 = grunt speed=slow staged=true phrase=stop_no_do_not trigger=start
-Core.1 = boss cycles=5 flee_after=2 flee=9 say=hunger/unmade/everything/remember/silence minions=grunt*2+fast_short/grunt*2+fast_short*2+shooter/fast_short*2/fast_short+shooter+lesser/grunt*3+fast_short*2+shooter speak=do_not_do_this/stop/you_will_die_too/you_are_alone/no staged=true trigger=enter
+Core.1 = boss cycles=5 flee_after=2 flee=9 leash=0 say=hunger/unmade/everything/remember/silence minions=grunt*2+fast_short/grunt*2+fast_short*2+shooter/fast_short*2/fast_short+shooter+lesser/grunt*3+fast_short*2+shooter speak=do_not_do_this/stop/you_will_die_too/you_are_alone/no staged=true trigger=enter
 # The flee markers (group 9) only say where it runs; nothing spawns there.
 Core.9 = grunt trigger=never
 Core.2 = fast_short speed=fast count=3 trigger=self_destruct

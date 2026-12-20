@@ -1,6 +1,6 @@
 extends SceneTree
-## Headless walk through Level 12 (the core): the approach phrase, the boss guarding the
-## locked Detonator and fleeing after two words, the console unlocking, engaging the
+## Headless walk through Level 12 (the core): the approach phrase, the boss holding the
+## mouth of the shaft where the Detonator is and fleeing after two words, engaging the
 ## self-destruct (countdown, checkpoint, brood), a retry from the checkpoint, the boss's
 ## return in the Shuttle Bay (smaller, three words, "silence" last), and the countdown
 ## killing the player at zero.
@@ -151,15 +151,14 @@ func _physics_process(_delta: float) -> bool:
 
 
 func _build_steps() -> void:
-	_step("start: the approach spells STOP NO DO NOT, the console is locked, no countdown", Callable(), func():
+	_step("start: the approach spells STOP NO DO NOT, no lock on the console, no countdown", Callable(), func():
 		if _frames < 10:
 			return false
 		var ws := _words_in("Approach.1")
 		ws.sort_custom(func(a, b): return a.global_position.x < b.global_position.x)
 		var texts := ws.map(func(w): return w.original)
 		_expect(texts == ["stop", "no", "do", "not"], "phrase reads stop no do not, got %s" % [texts])
-		_expect(_panel().locked, "the Detonator is locked while the boss lives")
-		_expect(str(_panel().locked_hint) == "Drive it off", "the locked Detonator says what it waits for")
+		_expect(not _panel().locked, "the Detonator has no lock: the boss's body is what bars the way")
 		_expect(_sd() != null and not _sd().running, "the self-destruct is waiting, not running")
 		_expect(_words_in("Core.9").is_empty(), "nothing spawns on the flee markers")
 		return true, 30)
@@ -176,13 +175,13 @@ func _build_steps() -> void:
 			_expect(bs[0].original == "hunger", "its first word is 'hunger', got '%s'" % bs[0].original)
 			return true, 90)
 
-	_step("two words and it flees for the membrane; the Detonator unlocks", Callable(), func():
+	_step("two words and it flees for the membrane, leaving the way open", Callable(), func():
 		_fight("Core.1", 2)
 		if not _events.has("fled:Core.1"):
 			return false
 		_expect(_boss_words.size() == 2, "it fled after two words, typed %s" % [_boss_words])
 		_expect(_words_in("Core.1").is_empty(), "the boss is gone from the core")
-		return not _panel().locked, 2400)
+		return true, 2400)
 
 	_step("the Detonator arms the ship: countdown, checkpoint, shaft door open, brood", func():
 			_cull()

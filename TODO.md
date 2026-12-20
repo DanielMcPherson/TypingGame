@@ -57,8 +57,10 @@ named. Reorder freely; keep this file the single list.
     (`words/boss_brain.gd`): word, minions, shield that breaks as it weakens, alien
     script while shielded, flees and returns. (GDD 5.9)
 17. ~~Credits scene and Licences screen~~ Done on `claude/levels-and-boss`:
-    `ui/Credits.tscn` (shuttle in open space; calm roll; the names attack, `godot` and
-    `dithart` as mini bosses; endless until death, then THE END with the final score),
+    `ui/Credits.tscn` (shuttle in open space; the credits scroll on and stay; then the
+    music changes, every credit word takes the enemies' font and attacks, `mcpherson` and
+    `godot` as mini bosses, with new words from the edges; standard gun only, no grenades,
+    shield or pickups; until death, then THE END with the final score),
     also on the main menu; `ui/Licences.tscn` shows Godot's licence, SCOWL's notice and the
     fonts' OFL. The shuttle sprite is drawn by `tools/py/draw_shuttle.py` (no outside art). (GDD 9.4)
 18. Music: dynamic music is in (`autoload/music.gd`: Ovani layered songs through Ovani's

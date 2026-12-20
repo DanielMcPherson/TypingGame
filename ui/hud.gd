@@ -60,6 +60,8 @@ func _on_grenades_changed(count: int) -> void:
 	grenades_label.text = str(count)
 	if count > 0:
 		grenades_panel.visible = true
+	elif GameFlow.in_credits:
+		grenades_panel.visible = false  # none in the credits, and none to come
 
 
 ## Weapon panel as in the prototype: hidden until a second weapon has been picked up,

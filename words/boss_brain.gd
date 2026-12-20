@@ -27,7 +27,8 @@ extends Node
 ##               words joined by "_" ("you_will_die_too"); the words come out as part
 ##               of the brood, in a row that reads left to right (GDD 5.9: "the boss
 ##               itself speaks in whole fragments")
-##   leash       tiles it will stray from home toward the player (default 5)
+##   leash       tiles it will stray from home toward the player (default 5); 0 holds a
+##               doorway: it rests on the floor of its home cell, barring the gap below
 ##   shoot_from  first cycle at which it fires letters at the player (default 2)
 
 enum Phase { VULNERABLE, SHIELDED, FLEEING, DEAD }
@@ -488,9 +489,16 @@ func desired_velocity(w: CharacterBody2D, delta: float) -> Vector2:
 	var player := FlowField.prey_for(w)
 	var home: Vector2 = w.get("home")
 	var target := home
-	if player:
-		target = home + (player.global_position - home).limit_length(leash)
-	target += Vector2(sin(_bob * 0.7) * 40.0, sin(_bob * 1.1) * 18.0)
+	if leash <= 0.0:
+		# leash=0: it holds a doorway. It rests on the floor of its home cell (the wall
+		# below the gap it guards) with no vertical bob, so there is no slot under it.
+		var size: Vector2 = w.get("_size")
+		var floor_y := (floorf(home.y / 64.0) + 1.0) * 64.0
+		target = Vector2(home.x + sin(_bob * 0.7) * 8.0, floor_y - size.y * 0.5 - 1.0)
+	else:
+		if player:
+			target = home + (player.global_position - home).limit_length(leash)
+		target += Vector2(sin(_bob * 0.7) * 40.0, sin(_bob * 1.1) * 18.0)
 	var to := target - w.global_position
 	if to.length() < 6.0:
 		return Vector2.ZERO

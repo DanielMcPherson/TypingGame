@@ -30,10 +30,12 @@ func _process(_delta: float) -> bool:
 	root.get_node("GameState").health = 100.0
 	if not _music.layered():
 		print("  ok  no Ovani player or songs here: the prototype track plays (layered music not tested)")
-		_expect(_music.current == 2, "the credits' prototype track plays")
+		_expect(_music.current == _scene.MUSIC_ROLL, "the credits' calm prototype track plays while they roll")
 		return _finish()
 	if _stage == 0 and _frames == 30:
 		_expect(_music.intensity < 0.05, "calm with no words on screen (%.2f)" % _music.intensity)
+		# The credits' attack music, as when they turn on the player.
+		_music.play(_scene.MUSIC_ATTACK)
 		var spawner := _scene.get_node("WordSpawner")
 		for i in 8:
 			var w: Node = spawner.spawn_typed(Vector2(300 + i * 160, 300), (load("res://words/word_types.gd") as Script).call("resolve", "grunt"))

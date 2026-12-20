@@ -5,6 +5,7 @@ extends SceneTree
 ##   godot --headless --fixed-fps 60 --path . --script res://tools/autoplay.gd -- \
 ##       [wpm=45] [accuracy=0.96] [levels=1-12] [mode=campaign|fresh] [seed=1] \
 ##       [tries=3] [limit=900] [out=/tmp/autoplay.json]
+## Level 13 is the end credits (levels=13): the bot types until it dies.
 ##
 ## campaign: one run through the game as a player would have it: health, grenades, ammo,
 ##   weapons and the companion carry from level to level, and a death retries the level
@@ -66,7 +67,9 @@ func _start(index: int, first_attempt: bool) -> void:
 	_outcome = ""
 	_time = 0.0
 	_healed = 0.0
-	_scene = (load(_flow.LEVELS[index]) as PackedScene).instantiate()
+	if index == 13:
+		_flow.in_credits = true
+	_scene = (load(_level_path(index)) as PackedScene).instantiate()
 	root.add_child(_scene)
 	current_scene = _scene
 	_bot = BOT.new()
@@ -79,6 +82,11 @@ func _start(index: int, first_attempt: bool) -> void:
 	_bot.call("setup", _scene)
 	_min_health = _gs.health
 	_last_health = _gs.health
+
+
+## Level 13 is the end credits: the bot types until it dies, and "time" is how long it lasted.
+func _level_path(index: int) -> String:
+	return _flow.CREDITS if index == 13 else _flow.LEVELS[index]
 
 
 func _physics_process(delta: float) -> bool:
@@ -102,7 +110,7 @@ func _finish_attempt() -> void:
 		quit(1)
 		return
 	var index: int = _flow.current_level
-	var name: String = _flow.LEVELS[index].get_file().get_basename()
+	var name: String = _level_path(index).get_file().get_basename()
 	var r := {
 		"level": name, "attempt": _attempt, "outcome": _outcome, "time": snappedf(_time, 0.1),
 		"damage": snappedf(_gs.damage_taken, 0.1), "healed": snappedf(_healed, 0.1),

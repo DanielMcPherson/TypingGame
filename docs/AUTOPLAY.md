@@ -82,6 +82,20 @@ The automated player handles mini bosses worse than a person does (it keeps typi
 mini boss while its brood closes in), so rooms with mini bosses read harder here than
 they will play.
 
+### End credits and Level 12's boss (December 20)
+
+`levels=13` plays the end credits: the bot types until it dies, and `time` is how long it
+lasted (about 19 s of that is the roll and the pause before the turn). Three seeds each:
+
+| wpm | lasted (s) | words |
+|---|---|---|
+| 40 | 77 to 79 | 22 to 25 |
+| 50 | 79 to 85 | 26 to 27 |
+| 65 | 85 to 95 | 31 to 52 |
+
+Level 12 with the boss holding the shaft's mouth (`leash=0`, no lock on the console):
+finished in all six runs at 40, 50 and 60 wpm (two seeds each), median damage 58 at 50.
+
 ### Endings and mini bosses (December 19 and 20)
 
 - Every level from 3 to 11 ends under fire: a stream in the last room starts when the
