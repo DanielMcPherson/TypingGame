@@ -15,6 +15,16 @@ extends Node
 ##  - it throws a grenade when badly hurt and crowded.
 ## It never reads anything a player could not see except the word's next letter, which
 ## is on screen, and the console code, which the console shows.
+##
+## `style` picks how it plays (tools/playtest.gd runs them side by side):
+##  - normal: as above.
+##  - pacifist: never types at a word, not even a letter fired at it. It walks round
+##    awake words, steps away from any that get close and types only door consoles.
+##    It should never finish a level.
+##  - lazy: walks round words like the pacifist and types one only when it has to: a
+##    word about to touch it, or a letter fired at it. It should never finish a level.
+##  - aggressive: types every awake word it can see, near or far, and stands its ground
+##    until the screen is clear; it only gives up on a flood after a long stand.
 
 const CELL := 64.0
 const LETTERS := "abcdefghijklmnopqrstuvwxyz"
@@ -37,6 +47,10 @@ const LETTERS := "abcdefghijklmnopqrstuvwxyz"
 @export var grenade_health := 0.35
 @export var grenade_crowd := 3
 @export var seed := 1
+## normal, pacifist, lazy or aggressive (see above).
+@export var style := "normal"
+## Lazy: a word this close is a threat it has to type.
+@export var lazy_radius := 2.2 * CELL
 ## Print a line every second: where it is, health, what is close, what it is doing.
 @export var trace := false
 var _trace_clock := 0.0
@@ -91,6 +105,9 @@ var _retreat_from := -1.0
 
 func _ready() -> void:
 	rng.seed = seed
+	if style == "aggressive":
+		fight_radius = 40.0 * CELL  # anything on screen
+		push_after = 30.0
 	_gs = get_node("/root/GameState")
 	process_physics_priority = -10  # decide before the player moves
 
@@ -145,6 +162,9 @@ func _physics_process(delta: float) -> void:
 	max_close = maxi(max_close, close.size())
 	_maybe_grenade(close)
 	var fighting := panel == null and (not close.is_empty() or _typing_in_progress())
+	if _avoider():
+		# Pacifist and lazy players walk on; the lazy one stops only for a threat.
+		fighting = panel == null and style == "lazy" and (not _threats(close).is_empty() or _typing_in_progress())
 	if _dash and _nearest(close) > 1.2 * CELL:
 		fighting = false  # the airlock is open: run for it
 	var walk := Vector2.ZERO
@@ -233,6 +253,8 @@ func _type(delta: float, panel: Node) -> void:
 			return
 		letter = code[typed.length()]
 	else:
+		if style == "pacifist":
+			return
 		var shooter: Node = player.get("shooter")
 		var incoming := _incoming_letter(shooter)
 		if incoming != null:
@@ -333,11 +355,16 @@ func _awake(w: Node) -> bool:
 
 
 ## Next word to start: incoming letters first, then the nearest awake word on screen.
+## The lazy player starts only a word that is about to touch it.
 func _choose(shooter: Node) -> Node:
 	var best: Node = null
 	var best_score := INF
 	for w in get_tree().get_nodes_in_group("words"):
 		if not _awake(w) or w.peek_next(shooter).is_empty():
+			continue
+		if style == "lazy" and _dist(w) > lazy_radius:
+			continue
+		if style == "aggressive" and not w.is_on_screen():
 			continue
 		var d: float = (w as Node2D).global_position.distance_to(player.global_position)
 		if w.get("kind") == "letter":
@@ -364,6 +391,20 @@ func _close_words() -> Array:
 		if not is_instance_valid(w) or w.is_queued_for_deletion() or w.get("sleeping") or w.get("dormant") or w.get("_dying"):
 			continue
 		if w.is_on_screen() and _dist(w) < fight_radius:
+			out.append(w)
+	return out
+
+
+## Pacifist and lazy players walk round words instead of fighting them.
+func _avoider() -> bool:
+	return style == "pacifist" or style == "lazy"
+
+
+## Awake words close enough that the lazy player has to deal with them.
+func _threats(close: Array) -> Array:
+	var out := []
+	for w in close:
+		if _awake(w) and _dist(w) <= lazy_radius:
 			out.append(w)
 	return out
 
@@ -395,6 +436,8 @@ func _away(close: Array) -> Vector2:
 
 
 func _maybe_grenade(close: Array) -> void:
+	if style == "pacifist":
+		return
 	if _gs.grenades <= 0 or _gs.health > _gs.max_health * grenade_health:
 		return
 	var n := 0
@@ -624,6 +667,16 @@ func _bfs(start: Vector2i, goal: Vector2i, door_at: Dictionary) -> Array[Vector2
 			for dy in range(-2, 3):
 				for dx in range(-3, 4):
 					quiet[wc + Vector2i(dx, dy)] = true
+	if _avoider():
+		# Route round awake words: the cells near each one cost more, the nearer the dearer.
+		for w in get_tree().get_nodes_in_group("words"):
+			if _awake(w) and w.is_on_screen():
+				var wc := _cell((w as Node2D).global_position)
+				for dy in range(-2, 3):
+					for dx in range(-2, 3):
+						var k := wc + Vector2i(dx, dy)
+						if k != start:
+							quiet[k] = true
 	if not walk.has(goal) and not door_at.has(goal):
 		# Aim for a walkable neighbour of the goal (a console stands on a wall cell).
 		for d in [Vector2i.DOWN, Vector2i.UP, Vector2i.LEFT, Vector2i.RIGHT, Vector2i(1, 1), Vector2i(-1, 1)]:

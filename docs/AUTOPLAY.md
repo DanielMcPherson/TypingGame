@@ -21,6 +21,7 @@ about a minute and a half. Options:
 | `mode` | campaign | `campaign`: health, grenades, ammo, weapons and the companion carry over and a death retries the level (from the checkpoint in Level 12) up to `tries` times. `fresh`: every level starts from a new game, so each is measured on its own |
 | `tries` | 3 | attempts per level in campaign mode |
 | `limit` | 900 | most seconds of game time per attempt |
+| `style` | normal | how it plays: `normal`, `pacifist`, `lazy` or `aggressive` (below) |
 | `trace` | 0 | `1` prints a line a second: position, health, words close, what it is doing |
 | `out` | | write every attempt as JSON |
 
@@ -50,6 +51,69 @@ It plays like a person with two hands and a keyboard, and sees only what a playe
 It does not dodge cleverly, use the rifle or flamethrower on purpose, or play for
 score, so it is weaker than a good player at the same speed. Read its numbers as a
 comparison between levels, not as what a person will feel.
+
+## Playing styles
+
+`style=` changes how the automated player plays, so one run can ask whether a level can
+be beaten by ignoring it:
+
+| style | plays like |
+|---|---|
+| `normal` | the player described above: stands and types what is close, walks on otherwise |
+| `pacifist` | never types at a word, not even a letter fired at it. It routes round awake words, steps away from any that get close and types only door consoles. No grenades |
+| `lazy` | routes round words like the pacifist, and types one only when it has to: a word within 2.2 cells (`lazy_radius`), or a letter fired at it |
+| `aggressive` | types every awake word on screen, near or far, and stands its ground until the screen is clear; it gives up on a flood only after 30 seconds |
+
+A pacifist or lazy player finishing a level means the level can be walked through, which
+it never should be.
+
+`tools/py/playtest.py` runs every style at several speeds and accuracies, all levels
+fresh, in parallel, and prints a table per style (finished runs out of runs, and median
+damage) for each level and setting. `--check` exits 1 if a pacifist or lazy run finished
+any level, so it can be run after every level change:
+
+```
+python3 tools/py/playtest.py --godot $G --check
+python3 tools/py/playtest.py --godot $G --styles lazy --levels 4-6 --wpm 50 --accuracy 0.95 --seeds 1,2,3
+```
+
+Defaults: all four styles, 35, 50 and 70 wpm, 90% and 97% accuracy, two seeds, Levels
+1 to 12, 600 seconds of game time per level. The full default run is 48 games of twelve
+levels and takes about 45 minutes on four cores. It is not part of the `tools/test_*.gd`
+suite, which stays quick and green; `--check` fails today (below).
+
+### Results (December 22, 2026, main at a5e7d0c)
+
+Finished runs out of 12 per level (two seeds at each of the six speed and accuracy
+settings):
+
+| level | pacifist | lazy | normal | aggressive |
+|---|---|---|---|---|
+| 1 | 0 | 11 | 12 | 12 |
+| 2 | 2 | 7 | 12 | 11 |
+| 3 | 4 | 10 | 12 | 12 |
+| 4 | 1 | 7 | 10 | 11 |
+| 5 | 0 | 7 | 7 | 6 |
+| 6 | 0 | 7 | 10 | 8 |
+| 7 | 0 | 2 | 8 | 12 |
+| 8 | 4 | 7 | 7 | 12 |
+| 9 | 8 | 9 | 12 | 11 |
+| 10 | 0 | 0 | 7 | 8 |
+| 11 | 12 | 12 | 12 | 11 |
+| 12 | 0 | 0 | 9 | 6 |
+
+- **Level 11 (Hive)** is walked through by every pacifist and lazy run, with almost no
+  damage: tiptoeing round the sleepers is all it asks.
+- **Level 9 (Transit)** lets the pacifist through 8 times in 12: the traffic can be
+  dodged without typing a word.
+- **The lazy player gets through most of Levels 1 to 9.** Chasers come to it one or two at
+  a time, and typing only those that reach it is enough. Only Level 7 (shooters), Level 10
+  (the Long Hallway) and Level 12 stop it.
+- **Level 12** stops both: the creature bars the shaft until it is typed, so they wait
+  there until the time runs out ("plan gave up").
+- **Aggressive does about as well as normal or better**, most clearly in Levels 7 and 8:
+  typing words before they come close costs less than waiting for them. Slow aggressive
+  players (35 wpm) do worse in the floods (Levels 5 and 10), where they stand too long.
 
 ## Results (December 20, 2026)
 

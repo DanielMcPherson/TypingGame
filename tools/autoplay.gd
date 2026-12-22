@@ -4,8 +4,9 @@ extends SceneTree
 ##
 ##   godot --headless --fixed-fps 60 --path . --script res://tools/autoplay.gd -- \
 ##       [wpm=45] [accuracy=0.96] [levels=1-12] [mode=campaign|fresh] [seed=1] \
-##       [tries=3] [limit=900] [out=/tmp/autoplay.json]
+##       [tries=3] [limit=900] [style=normal] [out=/tmp/autoplay.json]
 ## Level 13 is the end credits (levels=13): the bot types until it dies.
+## style: normal, pacifist, lazy or aggressive (see tools/autoplay/bot.gd).
 ##
 ## campaign: one run through the game as a player would have it: health, grenades, ammo,
 ##   weapons and the companion carry from level to level, and a death retries the level
@@ -17,7 +18,7 @@ extends SceneTree
 
 var BOT: Script
 
-var _opts := {"wpm": "45", "accuracy": "0.96", "levels": "1-12", "mode": "campaign", "seed": "1", "tries": "3", "limit": "900", "out": "", "trace": "0", "wpm_list": ""}
+var _opts := {"wpm": "45", "accuracy": "0.96", "levels": "1-12", "mode": "campaign", "seed": "1", "tries": "3", "limit": "900", "out": "", "trace": "0", "wpm_list": "", "style": "normal"}
 var _queue: Array[int] = []
 var _flow: Node
 var _gs: Node
@@ -78,6 +79,7 @@ func _start(index: int, first_attempt: bool) -> void:
 	_bot.set("accuracy", float(_opts.accuracy))
 	_bot.set("seed", int(_opts.seed) * 100 + index * 7 + _attempt)
 	_bot.set("trace", _opts.trace == "1")
+	_bot.set("style", str(_opts.style))
 	_scene.add_child(_bot)
 	_bot.call("setup", _scene)
 	_min_health = _gs.health
@@ -112,7 +114,7 @@ func _finish_attempt() -> void:
 	var index: int = _flow.current_level
 	var name: String = _level_path(index).get_file().get_basename()
 	var r := {
-		"level": name, "attempt": _attempt, "outcome": _outcome, "time": snappedf(_time, 0.1),
+		"level": name, "style": str(_opts.style), "wpm": float(_opts.wpm), "accuracy": float(_opts.accuracy), "attempt": _attempt, "outcome": _outcome, "time": snappedf(_time, 0.1),
 		"damage": snappedf(_gs.damage_taken, 0.1), "healed": snappedf(_healed, 0.1),
 		"min_health": snappedf(_min_health, 0.1), "health_end": snappedf(_gs.health, 0.1),
 		"words": _gs.words, "keys": _gs.keys, "mistakes": _gs.mistakes,
