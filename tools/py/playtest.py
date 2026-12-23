@@ -7,7 +7,7 @@ for every level, how many runs finished and the median damage taken.
 
   python3 tools/py/playtest.py --godot ~/bin/Godot_v4.6.1-stable_linux.x86_64 \
       [--styles pacifist,lazy,normal,aggressive] [--wpm 35,50,70] [--accuracy 0.9,0.97] \
-      [--levels 1-12] [--seeds 1,2] [--jobs 4] [--limit 600] [--out /tmp/playtest] [--check]
+      [--levels 1-12] [--seeds 1,2] [--jobs 4] [--limit 600] [--out /tmp/playtest] [--check] [--heat]
 
 Styles (tools/autoplay/bot.gd):
   pacifist    never types at a word; walks round them; types only door consoles
@@ -18,6 +18,7 @@ Styles (tools/autoplay/bot.gd):
 
 --check exits 1 if a pacifist or lazy run finished any level: a player who ignores the
 enemies must never get through. Run it after changing a level.
+--heat logs where each run went, for tools/py/heatmap.py.
 """
 import argparse, json, os, statistics, subprocess, sys
 from concurrent.futures import ThreadPoolExecutor
@@ -26,11 +27,11 @@ ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)
 MUST_FAIL = ("pacifist", "lazy")
 
 
-def run(godot, style, wpm, acc, seed, levels, limit, out):
+def run(godot, style, wpm, acc, seed, levels, limit, out, heat=False):
     path = os.path.join(out, f"{style}_{wpm}_{acc}_{seed}.json")
     cmd = [godot, "--headless", "--fixed-fps", "60", "--path", ROOT, "--script", "res://tools/autoplay.gd", "--",
            f"levels={levels}", "mode=fresh", "tries=1", f"limit={limit}", f"style={style}",
-           f"wpm={wpm}", f"accuracy={acc}", f"seed={seed}", f"out={path}"]
+           f"wpm={wpm}", f"accuracy={acc}", f"seed={seed}", f"out={path}", "heat=" + ("1" if heat else "0")]
     subprocess.run(cmd, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, timeout=3600)
     try:
         rows = json.load(open(path))
@@ -53,12 +54,13 @@ def main():
     ap.add_argument("--limit", type=int, default=600, help="most seconds of game time per level")
     ap.add_argument("--out", default="/tmp/playtest")
     ap.add_argument("--check", action="store_true")
+    ap.add_argument("--heat", action="store_true", help="log trails for tools/py/heatmap.py")
     a = ap.parse_args()
     os.makedirs(a.out, exist_ok=True)
     jobs = [(s, w, c, d) for s in a.styles.split(",") for w in a.wpm.split(",")
             for c in a.accuracy.split(",") for d in a.seeds.split(",")]
     with ThreadPoolExecutor(a.jobs) as ex:
-        results = [r for rows in ex.map(lambda j: run(a.godot, *j, a.levels, a.limit, a.out), jobs) for r in rows]
+        results = [r for rows in ex.map(lambda j: run(a.godot, *j, a.levels, a.limit, a.out, a.heat), jobs) for r in rows]
     json.dump(results, open(os.path.join(a.out, "all.json"), "w"), indent=1)
 
     levels = []

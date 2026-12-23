@@ -22,6 +22,7 @@ about a minute and a half. Options:
 | `tries` | 3 | attempts per level in campaign mode |
 | `limit` | 900 | most seconds of game time per attempt |
 | `style` | normal | how it plays: `normal`, `pacifist`, `lazy` or `aggressive` (below) |
+| `heat` | 0 | `1` adds a `heat` record to each attempt for the heat maps (below) |
 | `trace` | 0 | `1` prints a line a second: position, health, words close, what it is doing |
 | `out` | | write every attempt as JSON |
 
@@ -114,6 +115,42 @@ settings):
 - **Aggressive does about as well as normal or better**, most clearly in Levels 7 and 8:
   typing words before they come close costs less than waiting for them. Slow aggressive
   players (35 wpm) do worse in the floods (Levels 5 and 10), where they stand too long.
+
+## Heat maps
+
+A heat map shows, over a level's map, where the automated players spent their time,
+where they were hurt, where they died, where they stood still and which words they left
+alive, one panel per playing style. It is the quickest way to see a level's dead zones
+and the route a pacifist or lazy player slips through.
+
+Play the levels with heat logging, then draw:
+
+```
+G=~/bin/Godot_v4.6.1-stable_linux.x86_64
+python3 tools/py/playtest.py --godot $G --heat --wpm 50,70 --accuracy 0.95 \
+    --seeds 1,2,3,4,5 --out /tmp/heat
+python3 tools/py/heatmap.py /tmp/heat --out /tmp/heat/maps
+```
+
+That is ten runs per style per level (two speeds, five seeds), about 40 minutes for all
+twelve levels on four cores. For one level you are working on, narrow it and play it more:
+`--levels 9 --seeds 1,2,3,4,5,6,7,8,9,10`. The maps are drawn from the `.level` files, so
+they follow your edits. Everything is in cells, so a heat map of an edited level lines up
+with its new map.
+
+`/tmp/heat/maps` gets one `levelN.png` per level and `summary.md` (how each style's runs
+ended). In each panel:
+
+| mark | meaning |
+|---|---|
+| yellow haze | where the player spent its time, summed over the runs |
+| red blobs | where it took damage; bigger is more |
+| white X on red | where a run died |
+| cyan rings | where it stood still three seconds or more; bigger is longer |
+| magenta dots | where words still alive at the end were first seen: what it walked past |
+| green lines | the whole path of a pacifist or lazy run that finished, which should never happen |
+
+A panel whose title bar is red is a pacifist or lazy panel with a finished run.
 
 ## Results (December 20, 2026)
 
