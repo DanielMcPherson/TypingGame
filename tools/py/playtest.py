@@ -9,7 +9,7 @@ for every level, how many runs finished and the median damage taken.
       [--styles pacifist,lazy,normal,aggressive] [--wpm 35,50,70] [--accuracy 0.9,0.97] \
       [--levels 1-12] [--seeds 1,2] [--jobs 4] [--limit 600] [--out /tmp/playtest] [--check] [--heat]
 
-Styles (tools/autoplay/bot.gd):
+Styles (autoplay/bot.gd):
   pacifist    never types at a word; walks round them; types only door consoles
   lazy        walks round words; types one only when it is about to touch, or a letter
               fired at it

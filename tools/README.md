@@ -554,6 +554,6 @@ on its visible part; the front letter is still the one removed.
 
 ## Automated player
 
-`tools/autoplay.gd` plays levels with an automated player (`tools/autoplay/bot.gd`) at a
+`tools/autoplay.gd` plays levels with an automated player (`autoplay/bot.gd`) at a
 chosen typing speed and reports finishes, deaths and the damage taken in each room. See
 `docs/AUTOPLAY.md`. `tools/test_exits.gd` checks that every level has a working exit.

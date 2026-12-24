@@ -1,6 +1,6 @@
 # Automated player
 
-`tools/autoplay/bot.gd` plays the game through the real controls, and
+`autoplay/bot.gd` plays the game through the real controls, and
 `tools/autoplay.gd` runs it through the levels and reports how each attempt went.
 Nothing in it ships: the web and desktop presets leave `tools/` out.
 
@@ -115,6 +115,38 @@ settings):
 - **Aggressive does about as well as normal or better**, most clearly in Levels 7 and 8:
   typing words before they come close costs less than waiting for them. Slow aggressive
   players (35 wpm) do worse in the floods (Levels 5 and 10), where they stand too long.
+
+## Watching a bot in the game
+
+The same automated player can play inside the real game, so you can watch it in a
+browser or a desktop window (`autoload/bot_watch.gd`, the `BotWatch` autoload). The bot
+now lives in `autoplay/bot.gd`, outside `tools/`, so the web and desktop exports carry it.
+Nothing changes for a normal player: with no options the game starts at the main menu.
+
+Three ways to start a run:
+
+- **Level select:** pick a style on the Bot row (None, Normal, Pacifist, Lazy,
+  Aggressive), then a level. Every level starts as a new game, as before.
+- **Web address:** `index.html?bot=lazy&level=9`, or the short form `index.html#lazy-9`.
+  A claude.ai page passes only a plain `#name` to the game, so use the short form there:
+  `#pacifist-11`, `#normal-credits`, `#lazy-9-70` (the last part is wpm). Served from
+  your own server, either form works.
+- **Command line:** `typing.x86_64 -- bot=lazy level=9`, or from the project with
+  `godot --path . -- bot=lazy level=9`.
+
+| option | default | meaning |
+|---|---|---|
+| `bot` | | `normal`, `pacifist`, `lazy` or `aggressive`; anything else plays as usual |
+| `level` | 1 | `tutorial` or `0`, `1` to `12`, `credits` or `13` |
+| `wpm` | 50 | typing speed |
+| `accuracy` | 0.96 | chance each key is the right one |
+| `speed` | 1 | game speed, 0.5 to 3 |
+| `seed` | 1 | the bot's random seed, for a different run of the same level |
+
+A line at the top of the screen says which bot is playing, the level and its speed. When
+the level ends the usual results screen shows; choose Next Level or Retry and the bot plays
+on, or go back to the main menu to stop it. `tools/test_bot_watch.gd` covers the options
+and checks that a watched bot walks and types.
 
 ## Heat maps
 

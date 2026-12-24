@@ -48,6 +48,8 @@ func _show_options() -> void:
 
 var _levels: VBoxContainer
 var _first_level: Button
+## The bot that plays the chosen level ("" for you).
+var _bot_style := ""
 
 
 func _build_levels() -> void:
@@ -69,11 +71,35 @@ func _build_levels() -> void:
 	title.add_theme_font_size_override("font_size", 48)
 	_levels.add_child(title)
 	var note := Label.new()
-	note.text = "For testing: each starts as a new game, with nothing carried"
+	note.text = "For testing: each starts as a new game, with nothing carried. Pick a bot to watch it play"
 	note.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	note.add_theme_font_size_override("font_size", 20)
 	note.modulate = Color(1, 1, 1, 0.7)
 	_levels.add_child(note)
+	# Watch a bot play instead (BotWatch): pick a style, then a level.
+	var bots := HBoxContainer.new()
+	bots.name = "Bots"
+	bots.alignment = BoxContainer.ALIGNMENT_CENTER
+	bots.add_theme_constant_override("separation", 10)
+	_levels.add_child(bots)
+	var bl := Label.new()
+	bl.text = "Bot:"
+	bl.add_theme_font_override("font", font)
+	bl.add_theme_font_size_override("font_size", 22)
+	bots.add_child(bl)
+	var group := ButtonGroup.new()
+	for st in ["none", "normal", "pacifist", "lazy", "aggressive"]:
+		var t := Button.new()
+		t.name = "Bot" + st.capitalize()
+		t.text = st.capitalize()
+		t.toggle_mode = true
+		t.button_group = group
+		t.button_pressed = st == "none"
+		t.custom_minimum_size = Vector2(0, 52)
+		t.add_theme_font_override("font", font)
+		t.add_theme_font_size_override("font_size", 18)
+		t.toggled.connect(func(on: bool): if on: _bot_style = "" if st == "none" else st)
+		bots.add_child(t)
 	var grid := GridContainer.new()
 	grid.columns = 4
 	grid.add_theme_constant_override("h_separation", 16)
@@ -112,11 +138,7 @@ func _show_levels() -> void:
 	_first_level.grab_focus()
 
 
-## Index past the last level is the end credits.
+## Index past the last level is the end credits. With a bot chosen, it plays the level.
 func _jump(index: int) -> void:
-	GameState.new_game()
-	GameFlow.checkpoint = {}
-	if index >= GameFlow.LEVELS.size():
-		GameFlow.play_credits()
-	else:
-		GameFlow.start_level(index)
+	BotWatch.speed = 1.0
+	BotWatch.start(_bot_style, index)

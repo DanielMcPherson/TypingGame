@@ -1,12 +1,12 @@
 extends SceneTree
-## Playtest every level with the automated player (tools/autoplay/bot.gd) and report
+## Playtest every level with the automated player (autoplay/bot.gd) and report
 ## how it went: finished or not, deaths, time, damage taken, words and mistakes.
 ##
 ##   godot --headless --fixed-fps 60 --path . --script res://tools/autoplay.gd -- \
 ##       [wpm=45] [accuracy=0.96] [levels=1-12] [mode=campaign|fresh] [seed=1] \
 ##       [tries=3] [limit=900] [style=normal] [heat=0] [out=/tmp/autoplay.json]
 ## Level 13 is the end credits (levels=13): the bot types until it dies.
-## style: normal, pacifist, lazy or aggressive (see tools/autoplay/bot.gd).
+## style: normal, pacifist, lazy or aggressive (see autoplay/bot.gd).
 ## heat=1 adds a "heat" record to each attempt, in cells: the player's trail (a sample
 ## every half second), where damage was taken, where it stood still, and where the words
 ## it left alive were first seen. tools/py/heatmap.py draws them over the level map.
@@ -50,7 +50,7 @@ func _initialize() -> void:
 		var kv := a.split("=", true, 1)
 		if kv.size() == 2:
 			_opts[kv[0]] = kv[1]
-	BOT = load("res://tools/autoplay/bot.gd")
+	BOT = load("res://autoplay/bot.gd")
 	_flow = root.get_node("GameFlow")
 	_gs = root.get_node("GameState")
 	_flow.transitions_enabled = false

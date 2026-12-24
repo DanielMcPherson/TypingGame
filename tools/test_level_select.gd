@@ -24,7 +24,7 @@ func _initialize() -> void:
 	(menu.get_node("VBox/LevelSelect") as Button).pressed.emit()
 	var levels: Control = menu.get_node("Levels")
 	_expect(levels.visible and not (menu.get_node("VBox") as Control).visible, "the level select replaces the menu")
-	var buttons := levels.find_children("*", "Button", true, false).filter(func(b): return b.name != "Back")
+	var buttons := levels.find_children("*", "Button", true, false).filter(func(b): return b.name != "Back" and not str(b.name).begins_with("Bot"))
 	_expect(buttons.size() == flow.LEVELS.size() + 1, "a button per level plus the credits (%d)" % buttons.size())
 	for i in buttons.size():
 		gs.grenades = 3
